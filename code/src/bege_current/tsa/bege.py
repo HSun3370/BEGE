@@ -18,8 +18,8 @@ from scipy.optimize import OptimizeResult
 from ..base.optimizer import DifferentialEvolution, MaximumLikelihood, local_methods
 from ..distributions.bege import BEGEDistribution
 from ..iolib.summary import ModelSpecification
-from .data import frequency_name, set_time_index
 from ._symbols import symbol
+from .data import frequency_name, set_time_index
 from .mean import MEANS, ARXMean, ForecastMean, MeanModel
 from .volatility import (
     INNOVATION,
@@ -997,7 +997,9 @@ class BEGE:
 
         box = b
         if is_global and not np.isfinite(b).all():
-            box = self._search_box(b, [a for _, a, value in scored if np.isfinite(value)])
+            box = self._search_box(
+                b, [a for _, a, value in scored if np.isfinite(value)]
+            )
 
         attempts, rows = [], []
 
