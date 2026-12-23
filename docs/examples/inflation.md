@@ -4,8 +4,8 @@ This example fits all five BEGE volatility processes to quarterly US
 inflation, with the same five steps as the
 [getting-started guide](../getting-started.md): load the data, specify the
 model, estimate, report and analyze. Each step is one or two calls to the
-package. At the end we compare the fits with the archived research
-estimates shown on the [model illustration page](../models.md).
+package. At the end we compare the fits with the archived estimates of the
+research project, which are summarized after the notebook output.
 
 Install the local package with `pip install -e "./code[plots,performance]"`
 before running the notebook. The tables and figures below are saved outputs
@@ -51,67 +51,55 @@ import pandas as pd
 import bege_current.api as bg
 
 data = bg.datasets.load_quarterly_inflation(presample=True)
-data[["Inflation", "SPF"]].head()
+data[["Inflation", "SPF"]].head().style.format("{:.3f}", na_rep="–")
 ```
 
 
 ```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [1]:</div><div class="bege-nb-output"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
+<div class="bege-nb-prompt bege-nb-out">Out [1]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table border="1" class="dataframe">
+<table id="T_0a429">
   <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>Inflation</th>
-      <th>SPF</th>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_0a429_level0_col0" class="col_heading level0 col0" >Inflation</th>
+      <th id="T_0a429_level0_col1" class="col_heading level0 col1" >SPF</th>
     </tr>
     <tr>
-      <th>Date</th>
-      <th></th>
-      <th></th>
+      <th class="index_name level0" >Date</th>
+      <th class="blank col0" >&nbsp;</th>
+      <th class="blank col1" >&nbsp;</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>1968Q4</th>
-      <td>1.424501</td>
-      <td>NaN</td>
+      <th id="T_0a429_level0_row0" class="row_heading level0 row0" >1968Q4</th>
+      <td id="T_0a429_row0_col0" class="data row0 col0" >1.425</td>
+      <td id="T_0a429_row0_col1" class="data row0 col1" >–</td>
     </tr>
     <tr>
-      <th>1969Q1</th>
-      <td>1.404494</td>
-      <td>0.813008</td>
+      <th id="T_0a429_level0_row1" class="row_heading level0 row1" >1969Q1</th>
+      <td id="T_0a429_row1_col0" class="data row1 col0" >1.404</td>
+      <td id="T_0a429_row1_col1" class="data row1 col1" >0.813</td>
     </tr>
     <tr>
-      <th>1969Q2</th>
-      <td>1.385042</td>
-      <td>0.800000</td>
+      <th id="T_0a429_level0_row2" class="row_heading level0 row2" >1969Q2</th>
+      <td id="T_0a429_row2_col0" class="data row2 col0" >1.385</td>
+      <td id="T_0a429_row2_col1" class="data row2 col1" >0.800</td>
     </tr>
     <tr>
-      <th>1969Q3</th>
-      <td>1.366120</td>
-      <td>0.793651</td>
+      <th id="T_0a429_level0_row3" class="row_heading level0 row3" >1969Q3</th>
+      <td id="T_0a429_row3_col0" class="data row3 col0" >1.366</td>
+      <td id="T_0a429_row3_col1" class="data row3 col1" >0.794</td>
     </tr>
     <tr>
-      <th>1969Q4</th>
-      <td>1.617251</td>
-      <td>0.775194</td>
+      <th id="T_0a429_level0_row4" class="row_heading level0 row4" >1969Q4</th>
+      <td id="T_0a429_row4_col0" class="data row4 col0" >1.617</td>
+      <td id="T_0a429_row4_col1" class="data row4 col1" >0.775</td>
     </tr>
   </tbody>
 </table>
-</div></div>
+</div>
 ```
 
 :::::
@@ -129,90 +117,73 @@ follow later.
 
 ```python
 sample = data.loc["1969Q2":, ["Inflation", "SPF"]]
-summary = sample.describe()
+summary = sample.describe().drop("count")
 summary.loc["skewness"] = sample.skew()
 summary.loc["kurtosis"] = sample.kurt() + 3
-summary.round(3)
+summary.style.format("{:.3f}")
 ```
 
 
 ```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [2]:</div><div class="bege-nb-output"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
+<div class="bege-nb-prompt bege-nb-out">Out [2]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table border="1" class="dataframe">
+<table id="T_3fffc">
   <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>Inflation</th>
-      <th>SPF</th>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_3fffc_level0_col0" class="col_heading level0 col0" >Inflation</th>
+      <th id="T_3fffc_level0_col1" class="col_heading level0 col1" >SPF</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>count</th>
-      <td>230.000</td>
-      <td>230.000</td>
+      <th id="T_3fffc_level0_row0" class="row_heading level0 row0" >mean</th>
+      <td id="T_3fffc_row0_col0" class="data row0 col0" >0.978</td>
+      <td id="T_3fffc_row0_col1" class="data row0 col1" >0.821</td>
     </tr>
     <tr>
-      <th>mean</th>
-      <td>0.978</td>
-      <td>0.821</td>
+      <th id="T_3fffc_level0_row1" class="row_heading level0 row1" >std</th>
+      <td id="T_3fffc_row1_col0" class="data row1 col0" >0.836</td>
+      <td id="T_3fffc_row1_col1" class="data row1 col1" >0.483</td>
     </tr>
     <tr>
-      <th>std</th>
-      <td>0.836</td>
-      <td>0.483</td>
+      <th id="T_3fffc_level0_row2" class="row_heading level0 row2" >min</th>
+      <td id="T_3fffc_row2_col0" class="data row2 col0" >-3.417</td>
+      <td id="T_3fffc_row2_col1" class="data row2 col1" >0.105</td>
     </tr>
     <tr>
-      <th>min</th>
-      <td>-3.417</td>
-      <td>0.105</td>
+      <th id="T_3fffc_level0_row3" class="row_heading level0 row3" >25%</th>
+      <td id="T_3fffc_row3_col0" class="data row3 col0" >0.526</td>
+      <td id="T_3fffc_row3_col1" class="data row3 col1" >0.481</td>
     </tr>
     <tr>
-      <th>25%</th>
-      <td>0.526</td>
-      <td>0.481</td>
+      <th id="T_3fffc_level0_row4" class="row_heading level0 row4" >50%</th>
+      <td id="T_3fffc_row4_col0" class="data row4 col0" >0.791</td>
+      <td id="T_3fffc_row4_col1" class="data row4 col1" >0.631</td>
     </tr>
     <tr>
-      <th>50%</th>
-      <td>0.791</td>
-      <td>0.631</td>
+      <th id="T_3fffc_level0_row5" class="row_heading level0 row5" >75%</th>
+      <td id="T_3fffc_row5_col0" class="data row5 col0" >1.269</td>
+      <td id="T_3fffc_row5_col1" class="data row5 col1" >0.984</td>
     </tr>
     <tr>
-      <th>75%</th>
-      <td>1.269</td>
-      <td>0.984</td>
+      <th id="T_3fffc_level0_row6" class="row_heading level0 row6" >max</th>
+      <td id="T_3fffc_row6_col0" class="data row6 col0" >4.161</td>
+      <td id="T_3fffc_row6_col1" class="data row6 col1" >2.457</td>
     </tr>
     <tr>
-      <th>max</th>
-      <td>4.161</td>
-      <td>2.457</td>
+      <th id="T_3fffc_level0_row7" class="row_heading level0 row7" >skewness</th>
+      <td id="T_3fffc_row7_col0" class="data row7 col0" >0.407</td>
+      <td id="T_3fffc_row7_col1" class="data row7 col1" >1.449</td>
     </tr>
     <tr>
-      <th>skewness</th>
-      <td>0.407</td>
-      <td>1.449</td>
-    </tr>
-    <tr>
-      <th>kurtosis</th>
-      <td>7.206</td>
-      <td>4.532</td>
+      <th id="T_3fffc_level0_row8" class="row_heading level0 row8" >kurtosis</th>
+      <td id="T_3fffc_row8_col0" class="data row8 col0" >7.206</td>
+      <td id="T_3fffc_row8_col1" class="data row8 col1" >4.532</td>
     </tr>
   </tbody>
 </table>
-</div></div>
+</div>
 ```
 
 :::::
@@ -225,14 +196,18 @@ summary.round(3)
 ```
 
 ```python
-fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
+fig, ax = plt.subplots(figsize=(9.5, 3.4), layout="constrained")
 dates = sample.index.to_timestamp()
-ax.plot(dates, sample["Inflation"], color="#257de0", lw=1.4, label="CPI inflation")
-ax.plot(dates, sample["SPF"], color="#f47230", lw=1.4, label="SPF forecast")
+ax.plot(dates, sample["Inflation"], color="#257de0", lw=1.2, label="CPI inflation")
+ax.plot(dates, sample["SPF"], color="#f47230", lw=1.2, label="SPF forecast")
 ax.axhline(0, color="#8f8f8f", lw=0.8, ls=(0, (6, 4)))
-ax.set(ylabel="pp per quarter", title="Quarterly CPI inflation and the SPF forecast")
-ax.legend(frameon=False, loc="upper right")
-ax.spines[["top", "right"]].set_visible(False)
+ax.set_title("Quarterly CPI inflation and the SPF forecast", loc="left", fontweight="bold")
+ax.set_ylabel("Percentage points per quarter", color="#666666")
+ax.grid(axis="y", color="#e7e7e7", lw=0.8)
+ax.spines[["top", "right", "left"]].set_visible(False)
+ax.spines["bottom"].set_color("#c2c2c2")
+ax.tick_params(length=0, colors="#666666")
+ax.legend(frameon=False, loc="upper right", ncols=2)
 plt.show()
 ```
 
@@ -307,115 +282,83 @@ reproducible. Robust standard errors follow each converged fit.
 names = ["constant", "badgood", "inflationdeflation", "full", "egarch"]
 results = {name: bg.BEGE(data, volatility=name, **spec).fit(seed=20261222) for name in names}
 comparison = bg.compare_results(results)
-comparison.round(3)
+comparison[["Parameters", "Log likelihood", "AIC", "BIC", "HQIC"]].style.format(precision=2)
 ```
 
 
 ```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [5]:</div><div class="bege-nb-output"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
+<div class="bege-nb-prompt bege-nb-out">Out [5]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table border="1" class="dataframe">
+<table id="T_5ede5">
   <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>N</th>
-      <th>Parameters</th>
-      <th>Log likelihood</th>
-      <th>AIC</th>
-      <th>BIC</th>
-      <th>HQIC</th>
-      <th>Converged</th>
-      <th>Seconds</th>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_5ede5_level0_col0" class="col_heading level0 col0" >Parameters</th>
+      <th id="T_5ede5_level0_col1" class="col_heading level0 col1" >Log likelihood</th>
+      <th id="T_5ede5_level0_col2" class="col_heading level0 col2" >AIC</th>
+      <th id="T_5ede5_level0_col3" class="col_heading level0 col3" >BIC</th>
+      <th id="T_5ede5_level0_col4" class="col_heading level0 col4" >HQIC</th>
     </tr>
     <tr>
-      <th>Model</th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
+      <th class="index_name level0" >Model</th>
+      <th class="blank col0" >&nbsp;</th>
+      <th class="blank col1" >&nbsp;</th>
+      <th class="blank col2" >&nbsp;</th>
+      <th class="blank col3" >&nbsp;</th>
+      <th class="blank col4" >&nbsp;</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>constant</th>
-      <td>230</td>
-      <td>7</td>
-      <td>-191.397</td>
-      <td>396.793</td>
-      <td>420.860</td>
-      <td>406.501</td>
-      <td>True</td>
-      <td>1.790</td>
+      <th id="T_5ede5_level0_row0" class="row_heading level0 row0" >constant</th>
+      <td id="T_5ede5_row0_col0" class="data row0 col0" >7</td>
+      <td id="T_5ede5_row0_col1" class="data row0 col1" >-191.40</td>
+      <td id="T_5ede5_row0_col2" class="data row0 col2" >396.79</td>
+      <td id="T_5ede5_row0_col3" class="data row0 col3" >420.86</td>
+      <td id="T_5ede5_row0_col4" class="data row0 col4" >406.50</td>
     </tr>
     <tr>
-      <th>badgood</th>
-      <td>230</td>
-      <td>11</td>
-      <td>-177.472</td>
-      <td>376.945</td>
-      <td>414.763</td>
-      <td>392.200</td>
-      <td>True</td>
-      <td>5.352</td>
+      <th id="T_5ede5_level0_row1" class="row_heading level0 row1" >badgood</th>
+      <td id="T_5ede5_row1_col0" class="data row1 col0" >11</td>
+      <td id="T_5ede5_row1_col1" class="data row1 col1" >-177.47</td>
+      <td id="T_5ede5_row1_col2" class="data row1 col2" >376.94</td>
+      <td id="T_5ede5_row1_col3" class="data row1 col3" >414.76</td>
+      <td id="T_5ede5_row1_col4" class="data row1 col4" >392.20</td>
     </tr>
     <tr>
-      <th>inflationdeflation</th>
-      <td>230</td>
-      <td>11</td>
-      <td>-176.252</td>
-      <td>374.503</td>
-      <td>412.322</td>
-      <td>389.759</td>
-      <td>True</td>
-      <td>6.457</td>
+      <th id="T_5ede5_level0_row2" class="row_heading level0 row2" >inflationdeflation</th>
+      <td id="T_5ede5_row2_col0" class="data row2 col0" >11</td>
+      <td id="T_5ede5_row2_col1" class="data row2 col1" >-176.25</td>
+      <td id="T_5ede5_row2_col2" class="data row2 col2" >374.50</td>
+      <td id="T_5ede5_row2_col3" class="data row2 col3" >412.32</td>
+      <td id="T_5ede5_row2_col4" class="data row2 col4" >389.76</td>
     </tr>
     <tr>
-      <th>full</th>
-      <td>230</td>
-      <td>13</td>
-      <td>-171.620</td>
-      <td>369.239</td>
-      <td>413.934</td>
-      <td>387.268</td>
-      <td>True</td>
-      <td>4.900</td>
+      <th id="T_5ede5_level0_row3" class="row_heading level0 row3" >full</th>
+      <td id="T_5ede5_row3_col0" class="data row3 col0" >13</td>
+      <td id="T_5ede5_row3_col1" class="data row3 col1" >-171.62</td>
+      <td id="T_5ede5_row3_col2" class="data row3 col2" >369.24</td>
+      <td id="T_5ede5_row3_col3" class="data row3 col3" >413.93</td>
+      <td id="T_5ede5_row3_col4" class="data row3 col4" >387.27</td>
     </tr>
     <tr>
-      <th>egarch</th>
-      <td>230</td>
-      <td>13</td>
-      <td>-171.435</td>
-      <td>368.870</td>
-      <td>413.565</td>
-      <td>386.899</td>
-      <td>True</td>
-      <td>14.620</td>
+      <th id="T_5ede5_level0_row4" class="row_heading level0 row4" >egarch</th>
+      <td id="T_5ede5_row4_col0" class="data row4 col0" >13</td>
+      <td id="T_5ede5_row4_col1" class="data row4 col1" >-171.43</td>
+      <td id="T_5ede5_row4_col2" class="data row4 col2" >368.87</td>
+      <td id="T_5ede5_row4_col3" class="data row4 col3" >413.56</td>
+      <td id="T_5ede5_row4_col4" class="data row4 col4" >386.90</td>
     </tr>
   </tbody>
 </table>
-</div></div>
+</div>
 ```
 
 :::::
 
-All five fits use the same 230 quarters, so their likelihoods and
-information criteria are comparable. Full BEGE and BEGE-EGARCH have the
+All five fits converged on the same 230 quarters, so their
+likelihoods and information criteria are comparable. `comparison` also
+holds the sample size, the convergence flag and the run time of each fit. Full BEGE and BEGE-EGARCH have the
 highest log likelihood and the lowest AIC. BIC penalizes their two extra
 parameters more heavily and slightly prefers InflationDeflation. Constant
 BEGE trails on every criterion: inflation risk changes over time.
@@ -810,88 +753,76 @@ The paths are also available as data, indexed by quarter:
 ```
 
 ```python
-full.paths[["variance", "skewness", "kurtosis", "p", "n"]].tail().round(3)
+full.paths[["variance", "skewness", "kurtosis", "p", "n"]].tail().style.format("{:.3f}")
 ```
 
 
 ```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [20]:</div><div class="bege-nb-output"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
+<div class="bege-nb-prompt bege-nb-out">Out [20]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table border="1" class="dataframe">
+<table id="T_479a5">
   <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>variance</th>
-      <th>skewness</th>
-      <th>kurtosis</th>
-      <th>p</th>
-      <th>n</th>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_479a5_level0_col0" class="col_heading level0 col0" >variance</th>
+      <th id="T_479a5_level0_col1" class="col_heading level0 col1" >skewness</th>
+      <th id="T_479a5_level0_col2" class="col_heading level0 col2" >kurtosis</th>
+      <th id="T_479a5_level0_col3" class="col_heading level0 col3" >p</th>
+      <th id="T_479a5_level0_col4" class="col_heading level0 col4" >n</th>
     </tr>
     <tr>
-      <th>Date</th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
+      <th class="index_name level0" >Date</th>
+      <th class="blank col0" >&nbsp;</th>
+      <th class="blank col1" >&nbsp;</th>
+      <th class="blank col2" >&nbsp;</th>
+      <th class="blank col3" >&nbsp;</th>
+      <th class="blank col4" >&nbsp;</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>2025Q3</th>
-      <td>0.174</td>
-      <td>0.762</td>
-      <td>6.883</td>
-      <td>1.722</td>
-      <td>0.113</td>
+      <th id="T_479a5_level0_row0" class="row_heading level0 row0" >2025Q3</th>
+      <td id="T_479a5_row0_col0" class="data row0 col0" >0.174</td>
+      <td id="T_479a5_row0_col1" class="data row0 col1" >0.762</td>
+      <td id="T_479a5_row0_col2" class="data row0 col2" >6.883</td>
+      <td id="T_479a5_row0_col3" class="data row0 col3" >1.722</td>
+      <td id="T_479a5_row0_col4" class="data row0 col4" >0.113</td>
     </tr>
     <tr>
-      <th>2025Q4</th>
-      <td>0.167</td>
-      <td>0.859</td>
-      <td>6.902</td>
-      <td>1.701</td>
-      <td>0.094</td>
+      <th id="T_479a5_level0_row1" class="row_heading level0 row1" >2025Q4</th>
+      <td id="T_479a5_row1_col0" class="data row1 col0" >0.167</td>
+      <td id="T_479a5_row1_col1" class="data row1 col1" >0.859</td>
+      <td id="T_479a5_row1_col2" class="data row1 col2" >6.902</td>
+      <td id="T_479a5_row1_col3" class="data row1 col3" >1.701</td>
+      <td id="T_479a5_row1_col4" class="data row1 col4" >0.094</td>
     </tr>
     <tr>
-      <th>2026Q1</th>
-      <td>0.165</td>
-      <td>0.881</td>
-      <td>6.923</td>
-      <td>1.689</td>
-      <td>0.091</td>
+      <th id="T_479a5_level0_row2" class="row_heading level0 row2" >2026Q1</th>
+      <td id="T_479a5_row2_col0" class="data row2 col0" >0.165</td>
+      <td id="T_479a5_row2_col1" class="data row2 col1" >0.881</td>
+      <td id="T_479a5_row2_col2" class="data row2 col2" >6.923</td>
+      <td id="T_479a5_row2_col3" class="data row2 col3" >1.689</td>
+      <td id="T_479a5_row2_col4" class="data row2 col4" >0.091</td>
     </tr>
     <tr>
-      <th>2026Q2</th>
-      <td>0.315</td>
-      <td>-0.536</td>
-      <td>6.404</td>
-      <td>1.670</td>
-      <td>0.685</td>
+      <th id="T_479a5_level0_row3" class="row_heading level0 row3" >2026Q2</th>
+      <td id="T_479a5_row3_col0" class="data row3 col0" >0.315</td>
+      <td id="T_479a5_row3_col1" class="data row3 col1" >-0.536</td>
+      <td id="T_479a5_row3_col2" class="data row3 col2" >6.404</td>
+      <td id="T_479a5_row3_col3" class="data row3 col3" >1.670</td>
+      <td id="T_479a5_row3_col4" class="data row3 col4" >0.685</td>
     </tr>
     <tr>
-      <th>2026Q3</th>
-      <td>0.226</td>
-      <td>-0.067</td>
-      <td>6.976</td>
-      <td>1.653</td>
-      <td>0.341</td>
+      <th id="T_479a5_level0_row4" class="row_heading level0 row4" >2026Q3</th>
+      <td id="T_479a5_row4_col0" class="data row4 col0" >0.226</td>
+      <td id="T_479a5_row4_col1" class="data row4 col1" >-0.067</td>
+      <td id="T_479a5_row4_col2" class="data row4 col2" >6.976</td>
+      <td id="T_479a5_row4_col3" class="data row4 col3" >1.653</td>
+      <td id="T_479a5_row4_col4" class="data row4 col4" >0.341</td>
     </tr>
   </tbody>
 </table>
-</div></div>
+</div>
 ```
 
 :::::
@@ -914,72 +845,60 @@ rows = {}
 for name, result in results.items():
     archived = bg.datasets.archived_parameters(name, "ARX(1,1)")
     rows[name] = {
-        "this fit (5 starts)": result.loglikelihood,
-        "archived estimate": result.model.fix(archived).loglikelihood,
-        "fit from archived start": result.model.fit(start_params=archived, cov_type=None).loglikelihood,
+        "This fit (5 starts)": result.loglikelihood,
+        "Archived estimate": result.model.fix(archived).loglikelihood,
+        "Fit from archived start": result.model.fit(start_params=archived, cov_type=None).loglikelihood,
     }
-pd.DataFrame(rows).T.round(3)
+pd.DataFrame(rows).T.style.format("{:.3f}")
 ```
 
 
 ```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [21]:</div><div class="bege-nb-output"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
+<div class="bege-nb-prompt bege-nb-out">Out [21]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table border="1" class="dataframe">
+<table id="T_d74a8">
   <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>this fit (5 starts)</th>
-      <th>archived estimate</th>
-      <th>fit from archived start</th>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_d74a8_level0_col0" class="col_heading level0 col0" >This fit (5 starts)</th>
+      <th id="T_d74a8_level0_col1" class="col_heading level0 col1" >Archived estimate</th>
+      <th id="T_d74a8_level0_col2" class="col_heading level0 col2" >Fit from archived start</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>constant</th>
-      <td>-191.397</td>
-      <td>-191.397</td>
-      <td>-191.397</td>
+      <th id="T_d74a8_level0_row0" class="row_heading level0 row0" >constant</th>
+      <td id="T_d74a8_row0_col0" class="data row0 col0" >-191.397</td>
+      <td id="T_d74a8_row0_col1" class="data row0 col1" >-191.397</td>
+      <td id="T_d74a8_row0_col2" class="data row0 col2" >-191.397</td>
     </tr>
     <tr>
-      <th>badgood</th>
-      <td>-177.472</td>
-      <td>-176.457</td>
-      <td>-176.457</td>
+      <th id="T_d74a8_level0_row1" class="row_heading level0 row1" >badgood</th>
+      <td id="T_d74a8_row1_col0" class="data row1 col0" >-177.472</td>
+      <td id="T_d74a8_row1_col1" class="data row1 col1" >-176.457</td>
+      <td id="T_d74a8_row1_col2" class="data row1 col2" >-176.457</td>
     </tr>
     <tr>
-      <th>inflationdeflation</th>
-      <td>-176.252</td>
-      <td>-176.297</td>
-      <td>-176.252</td>
+      <th id="T_d74a8_level0_row2" class="row_heading level0 row2" >inflationdeflation</th>
+      <td id="T_d74a8_row2_col0" class="data row2 col0" >-176.252</td>
+      <td id="T_d74a8_row2_col1" class="data row2 col1" >-176.297</td>
+      <td id="T_d74a8_row2_col2" class="data row2 col2" >-176.252</td>
     </tr>
     <tr>
-      <th>full</th>
-      <td>-171.620</td>
-      <td>-171.587</td>
-      <td>-171.579</td>
+      <th id="T_d74a8_level0_row3" class="row_heading level0 row3" >full</th>
+      <td id="T_d74a8_row3_col0" class="data row3 col0" >-171.620</td>
+      <td id="T_d74a8_row3_col1" class="data row3 col1" >-171.587</td>
+      <td id="T_d74a8_row3_col2" class="data row3 col2" >-171.579</td>
     </tr>
     <tr>
-      <th>egarch</th>
-      <td>-171.435</td>
-      <td>-167.342</td>
-      <td>-167.230</td>
+      <th id="T_d74a8_level0_row4" class="row_heading level0 row4" >egarch</th>
+      <td id="T_d74a8_row4_col0" class="data row4 col0" >-171.435</td>
+      <td id="T_d74a8_row4_col1" class="data row4 col1" >-167.342</td>
+      <td id="T_d74a8_row4_col2" class="data row4 col2" >-167.230</td>
     </tr>
   </tbody>
 </table>
-</div></div>
+</div>
 ```
 
 :::::
@@ -1004,7 +923,7 @@ unbounded, and that quarter's innovation lies almost exactly at the spike:
 ```python
 spike = results["egarch"].model.fix(bg.datasets.archived_parameters("egarch", "ARX(1,1)"))
 print(f"smallest scaled distance to the spike: {spike.diagnostics['minimum_scaled_gap']:.1e}")
-spike.paths.loc[["1986Q3", "1986Q4", "1987Q1"], ["residual", "p", "n", "log_density"]].round(3)
+spike.paths.loc[["1986Q3", "1986Q4", "1987Q1"], ["residual", "p", "n", "log_density"]].style.format("{:.3f}")
 ```
 
 
@@ -1015,62 +934,50 @@ spike.paths.loc[["1986Q3", "1986Q4", "1987Q1"], ["residual", "p", "n", "log_dens
 
 
 ```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [22]:</div><div class="bege-nb-output"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
+<div class="bege-nb-prompt bege-nb-out">Out [22]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table border="1" class="dataframe">
+<table id="T_91f02">
   <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>residual</th>
-      <th>p</th>
-      <th>n</th>
-      <th>log_density</th>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_91f02_level0_col0" class="col_heading level0 col0" >residual</th>
+      <th id="T_91f02_level0_col1" class="col_heading level0 col1" >p</th>
+      <th id="T_91f02_level0_col2" class="col_heading level0 col2" >n</th>
+      <th id="T_91f02_level0_col3" class="col_heading level0 col3" >log_density</th>
     </tr>
     <tr>
-      <th>Date</th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
+      <th class="index_name level0" >Date</th>
+      <th class="blank col0" >&nbsp;</th>
+      <th class="blank col1" >&nbsp;</th>
+      <th class="blank col2" >&nbsp;</th>
+      <th class="blank col3" >&nbsp;</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>1986Q3</th>
-      <td>-0.140</td>
-      <td>0.216</td>
-      <td>0.962</td>
-      <td>-0.478</td>
+      <th id="T_91f02_level0_row0" class="row_heading level0 row0" >1986Q3</th>
+      <td id="T_91f02_row0_col0" class="data row0 col0" >-0.140</td>
+      <td id="T_91f02_row0_col1" class="data row0 col1" >0.216</td>
+      <td id="T_91f02_row0_col2" class="data row0 col2" >0.962</td>
+      <td id="T_91f02_row0_col3" class="data row0 col3" >-0.478</td>
     </tr>
     <tr>
-      <th>1986Q4</th>
-      <td>0.174</td>
-      <td>0.257</td>
-      <td>0.582</td>
-      <td>4.086</td>
+      <th id="T_91f02_level0_row1" class="row_heading level0 row1" >1986Q4</th>
+      <td id="T_91f02_row1_col0" class="data row1 col0" >0.174</td>
+      <td id="T_91f02_row1_col1" class="data row1 col1" >0.257</td>
+      <td id="T_91f02_row1_col2" class="data row1 col2" >0.582</td>
+      <td id="T_91f02_row1_col3" class="data row1 col3" >4.086</td>
     </tr>
     <tr>
-      <th>1987Q1</th>
-      <td>0.448</td>
-      <td>0.410</td>
-      <td>0.546</td>
-      <td>-1.251</td>
+      <th id="T_91f02_level0_row2" class="row_heading level0 row2" >1987Q1</th>
+      <td id="T_91f02_row2_col0" class="data row2 col0" >0.448</td>
+      <td id="T_91f02_row2_col1" class="data row2 col1" >0.410</td>
+      <td id="T_91f02_row2_col2" class="data row2 col2" >0.546</td>
+      <td id="T_91f02_row2_col3" class="data row2 col3" >-1.251</td>
     </tr>
   </tbody>
 </table>
-</div></div>
+</div>
 ```
 
 :::::
@@ -1079,7 +986,7 @@ A typical quarter contributes a log density near −0.7; 1986Q4
 contributes 4.1. A routine search does not end at such a point, which is why
 the EGARCH summary above notes a higher value seen during the search.
 
-The illustration page reports the Full BEGE-GJR model with an ARX(2,2) mean,
+The research project's reference Full BEGE-GJR fit has an ARX(2,2) mean,
 which adds a second inflation lag and lagged SPF. `exog_lags=1` adds the
 lagged regressor, and the archived coefficients reproduce the research log
 likelihood:
@@ -1148,6 +1055,9 @@ print(f"Saved {len(results)} models and {len(sample)} quarterly observations.")
 ```
 
 :::::
+
+```{include} ../_includes/inflation-reference.md
+```
 
 ## Downloads
 

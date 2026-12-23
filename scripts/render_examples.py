@@ -1,14 +1,15 @@
 """Refresh the example pages and their downloads from saved notebooks and results.
 
 Renders 1. Synthetic data (iid BEGE and Full BEGE-GJR, with their notebook
-bundles) and 2. Inflation dynamics (with its reference models and result
-archive). Run it after ``build_synthetic_notebooks.py`` or
+bundles), 2. Inflation dynamics (with its reference models and result
+archive) and the thumbnails of the Examples gallery. Run it after ``build_synthetic_notebooks.py`` or
 ``build_inflation_notebook.py``; it does not estimate anything.
 """
 
 import zipfile
 from pathlib import Path
 
+from build_gallery import build_gallery
 from build_reference_models import build_reference_models
 from build_synthetic_notebooks import render as render_synthetic_pages
 from render_inflation import render_inflation_page
@@ -29,3 +30,4 @@ if __name__ == "__main__":
     build_reference_models()
     render_inflation_page()
     render_synthetic_pages()
+    build_gallery()

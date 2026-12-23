@@ -51,19 +51,19 @@ SYMBOLS = {
 
 
 def table(frame):
+    """Markdown table with numeric columns right-aligned and true minus signs."""
+    def cell(v):
+        if isinstance(v, (float, np.floating)):
+            return f"{v:.4f}".replace("-", "−")
+        return str(v)
+
+    align = ["---:" if pd.api.types.is_numeric_dtype(frame[c]) else "---" for c in frame.columns]
     lines = [
         "| " + " | ".join(map(str, frame.columns)) + " |",
-        "| " + " | ".join(["---"] * len(frame.columns)) + " |",
+        "| " + " | ".join(align) + " |",
     ]
     for row in frame.itertuples(index=False, name=None):
-        lines.append(
-            "| "
-            + " | ".join(
-                f"{v:.4f}" if isinstance(v, (float, np.floating)) else str(v)
-                for v in row
-            )
-            + " |"
-        )
+        lines.append("| " + " | ".join(cell(v) for v in row) + " |")
     return "\n".join(lines)
 
 
@@ -72,24 +72,15 @@ def plot_references(results):
     from matplotlib.dates import AutoDateLocator, ConciseDateFormatter
     from matplotlib.ticker import MaxNLocator
 
-    with plt.rc_context(
-        {
-            "font.size": 10,
-            "axes.spines.top": False,
-            "axes.spines.right": False,
-            "axes.spines.left": False,
-            "figure.facecolor": "white",
-            "axes.facecolor": "white",
-            "text.color": "#253c45",
-            "axes.labelcolor": "#526b72",
-        }
-    ):
+    from bege_current.graphics.tsaplots import COLORS, _style
+
+    with plt.rc_context(_style()):
         fig, axes = plt.subplots(
             3, 1, figsize=(10, 8), sharex=True, layout="constrained"
         )
         for key, color, style in [
-            ("full", "#17656b", "-"),
-            ("egarch", "#c47732", "--"),
+            ("full", COLORS["blue"], "-"),
+            ("egarch", COLORS["orange"], (0, (5, 2.5))),
         ]:
             paths = results[key].paths
             for ax, column in zip(axes, ["variance", "skewness", "kurtosis"]):
@@ -98,7 +89,7 @@ def plot_references(results):
                     paths[column],
                     color=color,
                     linestyle=style,
-                    lw=1.35,
+                    lw=1.3,
                     label=MODELS[key][0],
                 )
         for ax, label in zip(
@@ -109,27 +100,30 @@ def plot_references(results):
                 "Conditional kurtosis",
             ],
         ):
-            ax.set_title(label, loc="left", fontsize=11, pad=10)
-            ax.grid(axis="y", color="#e5ebec", lw=0.7)
+            ax.set_title(label, loc="left", pad=8)
+            ax.grid(axis="y", color=COLORS["grid"], lw=0.8)
             ax.set_axisbelow(True)
-            ax.tick_params(length=0, colors="#526b72")
+            ax.spines[["top", "right", "left"]].set_visible(False)
+            ax.tick_params(length=0)
             ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
             ax.margins(x=0.01, y=0.12)
         axes[0].set_ylim(bottom=0)
         axes[0].legend(frameon=False, ncols=2, loc="upper right")
-        axes[1].axhline(0, color="#839197", lw=0.9, linestyle=":")
-        axes[2].axhline(3, color="#839197", lw=0.9, linestyle=":", label="Normal = 3")
-        axes[2].legend(frameon=False, loc="upper right", fontsize=9)
+        axes[1].axhline(0, color=COLORS["muted"], lw=1.0, linestyle=(0, (6, 4)))
+        normal = axes[2].axhline(3, color=COLORS["muted"], lw=1.0, linestyle=(0, (6, 4)), label="Normal = 3")
+        axes[2].legend(handles=[normal], frameon=False, loc="upper right")
         locator = AutoDateLocator(minticks=4, maxticks=7)
         axes[2].xaxis.set_major_locator(locator)
         axes[2].xaxis.set_major_formatter(ConciseDateFormatter(locator))
         fig.suptitle(
-            "Quarterly inflation · selected research estimates\n1969Q2–2026Q3 · 230 observations",
-            x=0.02,
+            "Quarterly inflation · selected research estimates",
+            x=0.01,
             ha="left",
-            fontsize=13,
+            fontsize=12,
+            fontweight="bold",
+            color=COLORS["ink"],
         )
-        fig.supxlabel("Quarter", fontsize=10)
+        fig.supxlabel("1969Q2–2026Q3 · 230 quarters", fontsize=8.5, color=COLORS["muted"])
         fig.savefig(ASSETS / "inflation-reference-paths.svg")
         fig.savefig(ASSETS / "inflation-reference-paths.png", dpi=170)
         plt.close(fig)
@@ -248,7 +242,7 @@ def build_reference_models():
     plot_references(results)
     a, e = metadata["full"]["parameters"], metadata["egarch"]["parameters"]
     content = (
-        """## Selected quarterly inflation estimates
+        """## Research reference estimates
 
 These are the **saved likelihood-best admissible estimates within each of
 the Full BEGE-GJR and BEGE-EGARCH families** in `Inflation_Dynamics`.
@@ -261,7 +255,7 @@ mean stationarity, and finite positive shape and variance paths.
 Here “best” refers to that recorded within-family likelihood selection.
 It does not assert a global maximum or select the winner under every
 information criterion. These are reference estimates from the research
-search, rather than the short estimation run in the later tutorial.
+search, rather than the five-start fits on this page.
 
 """
         + table(comparison)
@@ -280,7 +274,7 @@ different models.
 The selected mean is ARX(2,2):
 
 $$\hat\pi_t={a["c"]:.4f}+{a["rho_1"]:.4f}\pi_{{t-1}}+{a["rho_2"]:.4f}\pi_{{t-2}}
-+{a["phi_1"]:.4f}SPF_{{t-1}}+{a["phi_2"]:.4f}SPF_{{t-2}}.$$
++{a["phi_1"]:.4f}\mathrm{{SPF}}_{{t-1}}+{a["phi_2"]:.4f}\mathrm{{SPF}}_{{t-2}}.$$
 
 """
         + table(parameters["full"])
@@ -303,7 +297,7 @@ not standard errors newly computed by the package.
 
 The selected mean is ARX(1,1):
 
-$$\hat\pi_t={e["c"]:.4f}+{e["rho_1"]:.4f}\pi_{{t-1}}+{e["phi_1"]:.4f}SPF_{{t-1}}.$$
+$$\hat\pi_t={e["c"]:.4f}+{e["rho_1"]:.4f}\pi_{{t-1}}+{e["phi_1"]:.4f}\mathrm{{SPF}}_{{t-1}}.$$
 
 """
         + table(parameters["egarch"])
@@ -328,7 +322,7 @@ methods should be kept in mind when reading the two parameter tables.
 
 ### What the conditional paths show
 
-```{{image}} _static/reference/inflation-reference-paths.svg
+```{{image}} ../_static/reference/inflation-reference-paths.svg
 :alt: Conditional variance, skewness and kurtosis for the selected quarterly Full BEGE-GJR and BEGE-EGARCH research estimates.
 :width: 100%
 ```
@@ -359,12 +353,8 @@ EGARCH seed **9**, draw **35**.
 
 - [Source Full BEGE estimate](https://github.com/HSun3370/Inflation_Dynamics/blob/main/BEGE_GARCH/Full_BEGE/results/best_model.md)
 - [Source BEGE-EGARCH estimate](https://github.com/HSun3370/Inflation_Dynamics/blob/main/BEGE_GARCH/BEGE_EGARCH/results/best_model.md)
-- [Download source rows, parameter tables, quarterly paths and provenance](_static/reference/inflation-reference-results.zip)
-- [Download the path figure as SVG](_static/reference/inflation-reference-paths.svg)
-
-Continue to the [inflation estimation tutorial](examples/inflation.md), which
-starts with the data, demonstrates the fitting workflow, and returns to
-these research benchmarks after the initial estimation exercise.
+- [Download source rows, parameter tables, quarterly paths and provenance](../_static/reference/inflation-reference-results.zip)
+- [Download the path figure as SVG](../_static/reference/inflation-reference-paths.svg)
 """
     )
     include = ROOT / "docs/_includes/inflation-reference.md"

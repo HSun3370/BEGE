@@ -6,10 +6,20 @@ them. Both pages below simulate BEGE data, estimate the model with the
 package's default `fit` and compare the estimates with the truth, first on
 one sample and then in a simulation study in which the sample size T grows.
 
-| Page | Model | Parameters | Study sample sizes T |
-|---|---|---|---|
-| [iid BEGE](iid.md) | zero mean, Constant BEGE | 4 | 250 to 100,000 |
-| [Full BEGE-GJR](gjr-garch.md) | constant mean, Full BEGE-GJR | 11 | 500 to 32,000 |
+```{raw} html
+<div class="bege-gallery">
+  <a class="bege-gallery-card" href="iid.html">
+    <img src="../../_static/examples/gallery-synthetic-iid.png" alt="Histogram of a simulated iid BEGE sample with the true and the estimated density." loading="lazy">
+    <strong>iid BEGE</strong>
+    <span>Zero mean and constant shapes: 4 parameters, study sample sizes from 250 to 100,000.</span>
+  </a>
+  <a class="bege-gallery-card" href="gjr-garch.html">
+    <img src="../../_static/examples/gallery-synthetic-gjr.png" alt="True and estimated shapes and conditional volatility of a simulated Full BEGE-GJR path." loading="lazy">
+    <strong>Full BEGE-GJR</strong>
+    <span>Constant mean and time-varying shapes: 11 parameters, study sample sizes from 500 to 32,000.</span>
+  </a>
+</div>
+```
 
 The iid page also shows how the density is evaluated. Start there if the
 BEGE density is new to you; the Full BEGE-GJR page adds time-varying shapes.

@@ -8,7 +8,7 @@ Listed alphabetically.
 |---|---|
 | Geert Bekaert | Columbia Business School and NBER |
 | Eric Engstrom | Federal Reserve Board |
-| Andrey Ermolov | Columbia Business School |
+| Andrey Ermolov | Fordham University |
 | Haoyang Sun | Fisher College of Business, The Ohio State University |
 | Justin Hanzhao Yu | Gies College of Business, University of Illinois Urbana-Champaign |
 

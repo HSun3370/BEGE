@@ -1,5 +1,27 @@
 # Change log
 
+## Learn BEGE rewritten for economists
+
+- The home page presents the BEGE model in paragraphs: notation, the
+  cumulants and their two-factor structure, the Gaussian limit, and the
+  density as a convolution with a positive and a negative branch written
+  with Tricomi's function, linked to the Whittaker form of Bekaert, Engstrom
+  and Ermolov (2015). Four cards lead to Learn BEGE, the user manual, the
+  examples and the reference.
+- The interactive density explorer sits in the probability-density section,
+  with figures of the two gamma components and four cases (Gaussian limit,
+  excess kurtosis, bad and good environment) that are also its presets.
+- "BEGE-GARCH and BEGE-EGARCH" and "Other BEGE volatility models" are merged
+  into one page, Volatility dynamics: the model $y_t=\mu_{t-1}+u_t$ with all
+  notation, the log likelihood, Full BEGE-GJR, its three restrictions and
+  BEGE-EGARCH. The archived inflation estimates moved to the inflation example.
+- A new Examples gallery shows a figure for each example.
+- Tables use one booktabs style across the site, and the example notebooks
+  label parameters with their symbols and format every number. The
+  inflation example formats its tables, keeps the model comparison to the
+  information criteria and draws the data in the package's plot style; the
+  research reference figure uses the same palette.
+
 ## Examples restructure
 
 - The Examples section now has three entries: 1. Synthetic data, 2.

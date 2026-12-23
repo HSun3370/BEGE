@@ -69,8 +69,8 @@ This example fits all five BEGE volatility processes to quarterly US
 inflation, with the same five steps as the
 [getting-started guide](../getting-started.md): load the data, specify the
 model, estimate, report and analyze. Each step is one or two calls to the
-package. At the end we compare the fits with the archived research
-estimates shown on the [model illustration page](../models.md).
+package. At the end we compare the fits with the archived estimates of the
+research project, which are summarized after the notebook output.
 
 Install the local package with `pip install -e "./code[plots,performance]"`
 before running the notebook. The tables and figures below are saved outputs
@@ -108,25 +108,29 @@ import pandas as pd
 import bege_current.api as bg
 
 data = bg.datasets.load_quarterly_inflation(presample=True)
-data[["Inflation", "SPF"]].head()
+data[["Inflation", "SPF"]].head().style.format("{:.3f}", na_rep="–")
 """)
     md("""Summarize the 230 estimation quarters. Kurtosis includes 3, the normal
 value. These are full-sample statistics; the model's conditional moments
 follow later.""")
     code("""sample = data.loc["1969Q2":, ["Inflation", "SPF"]]
-summary = sample.describe()
+summary = sample.describe().drop("count")
 summary.loc["skewness"] = sample.skew()
 summary.loc["kurtosis"] = sample.kurt() + 3
-summary.round(3)
+summary.style.format("{:.3f}")
 """)
-    code("""fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
+    code("""fig, ax = plt.subplots(figsize=(9.5, 3.4), layout="constrained")
 dates = sample.index.to_timestamp()
-ax.plot(dates, sample["Inflation"], color="#257de0", lw=1.4, label="CPI inflation")
-ax.plot(dates, sample["SPF"], color="#f47230", lw=1.4, label="SPF forecast")
+ax.plot(dates, sample["Inflation"], color="#257de0", lw=1.2, label="CPI inflation")
+ax.plot(dates, sample["SPF"], color="#f47230", lw=1.2, label="SPF forecast")
 ax.axhline(0, color="#8f8f8f", lw=0.8, ls=(0, (6, 4)))
-ax.set(ylabel="pp per quarter", title="Quarterly CPI inflation and the SPF forecast")
-ax.legend(frameon=False, loc="upper right")
-ax.spines[["top", "right"]].set_visible(False)
+ax.set_title("Quarterly CPI inflation and the SPF forecast", loc="left", fontweight="bold")
+ax.set_ylabel("Percentage points per quarter", color="#666666")
+ax.grid(axis="y", color="#e7e7e7", lw=0.8)
+ax.spines[["top", "right", "left"]].set_visible(False)
+ax.spines["bottom"].set_color("#c2c2c2")
+ax.tick_params(length=0, colors="#666666")
+ax.legend(frameon=False, loc="upper right", ncols=2)
 plt.show()
 """)
 
@@ -160,10 +164,11 @@ reproducible. Robust standard errors follow each converged fit.""")
     code(f"""names = ["constant", "badgood", "inflationdeflation", "full", "egarch"]
 results = {{name: bg.BEGE(data, volatility=name, **spec).fit(seed={SEED}) for name in names}}
 comparison = bg.compare_results(results)
-comparison.round(3)
+comparison[["Parameters", "Log likelihood", "AIC", "BIC", "HQIC"]].style.format(precision=2)
 """)
-    md("""All five fits use the same 230 quarters, so their likelihoods and
-information criteria are comparable. Full BEGE and BEGE-EGARCH have the
+    md("""All five fits converged on the same 230 quarters, so their
+likelihoods and information criteria are comparable. `comparison` also
+holds the sample size, the convergence flag and the run time of each fit. Full BEGE and BEGE-EGARCH have the
 highest log likelihood and the lowest AIC. BIC penalizes their two extra
 parameters more heavily and slightly prefers InflationDeflation. Constant
 BEGE trails on every criterion: inflation risk changes over time.""")
@@ -199,7 +204,7 @@ full.plot_shapes();""")
 on a subsample or `columns` to choose the panels.""")
     code('full.plot(units="pp");')
     md("""The paths are also available as data, indexed by quarter:""")
-    code('full.paths[["variance", "skewness", "kurtosis", "p", "n"]].tail().round(3)')
+    code('full.paths[["variance", "skewness", "kurtosis", "p", "n"]].tail().style.format("{:.3f}")')
 
     # Archived estimates --------------------------------------------------------
     md("""## Compare with the archived research estimates
@@ -211,11 +216,11 @@ The `Inflation_Dynamics` project estimated the same models with a
 for name, result in results.items():
     archived = bg.datasets.archived_parameters(name, "ARX(1,1)")
     rows[name] = {
-        "this fit (5 starts)": result.loglikelihood,
-        "archived estimate": result.model.fix(archived).loglikelihood,
-        "fit from archived start": result.model.fit(start_params=archived, cov_type=None).loglikelihood,
+        "This fit (5 starts)": result.loglikelihood,
+        "Archived estimate": result.model.fix(archived).loglikelihood,
+        "Fit from archived start": result.model.fit(start_params=archived, cov_type=None).loglikelihood,
     }
-pd.DataFrame(rows).T.round(3)
+pd.DataFrame(rows).T.style.format("{:.3f}")
 """)
     md("""The five-start fits match the archived estimate for Constant BEGE,
 come within 0.05 of it for Full BEGE and InflationDeflation (above it for
@@ -228,13 +233,13 @@ reason. In 1986Q4 its shapes sum to less than one, where the density is
 unbounded, and that quarter's innovation lies almost exactly at the spike:""")
     code("""spike = results["egarch"].model.fix(bg.datasets.archived_parameters("egarch", "ARX(1,1)"))
 print(f"smallest scaled distance to the spike: {spike.diagnostics['minimum_scaled_gap']:.1e}")
-spike.paths.loc[["1986Q3", "1986Q4", "1987Q1"], ["residual", "p", "n", "log_density"]].round(3)
+spike.paths.loc[["1986Q3", "1986Q4", "1987Q1"], ["residual", "p", "n", "log_density"]].style.format("{:.3f}")
 """)
     md("""A typical quarter contributes a log density near −0.7; 1986Q4
 contributes 4.1. A routine search does not end at such a point, which is why
 the EGARCH summary above notes a higher value seen during the search.
 
-The illustration page reports the Full BEGE-GJR model with an ARX(2,2) mean,
+The research project's reference Full BEGE-GJR fit has an ARX(2,2) mean,
 which adds a second inflation lag and lagged SPF. `exog_lags=1` adds the
 lagged regressor, and the archived coefficients reproduce the research log
 likelihood:""")

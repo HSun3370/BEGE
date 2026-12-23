@@ -1,4 +1,4 @@
-## Selected quarterly inflation estimates
+## Research reference estimates
 
 These are the **saved likelihood-best admissible estimates within each of
 the Full BEGE-GJR and BEGE-EGARCH families** in `Inflation_Dynamics`.
@@ -11,12 +11,12 @@ mean stationarity, and finite positive shape and variance paths.
 Here “best” refers to that recorded within-family likelihood selection.
 It does not assert a global maximum or select the winner under every
 information criterion. These are reference estimates from the research
-search, rather than the short estimation run in the later tutorial.
+search, rather than the five-start fits on this page.
 
 | Model | Mean | Parameters | Log likelihood | AIC | BIC |
-| --- | --- | --- | --- | --- | --- |
-| Full BEGE-GJR | ARX(2,2) | 15 | -168.9699 | 367.9398 | 419.5110 |
-| BEGE-EGARCH | ARX(1,1) | 13 | -167.3416 | 360.6832 | 405.3783 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Full BEGE-GJR | ARX(2,2) | 15 | −168.9699 | 367.9398 | 419.5110 |
+| BEGE-EGARCH | ARX(1,1) | 13 | −167.3416 | 360.6832 | 405.3783 |
 
 Among these two selected fits, BEGE-EGARCH improves log likelihood by
 **1.6283** while using two fewer parameters;
@@ -31,10 +31,10 @@ different models.
 The selected mean is ARX(2,2):
 
 $$\hat\pi_t=0.1986+0.0611\pi_{t-1}+0.1222\pi_{t-2}
-+0.3420SPF_{t-1}+0.3609SPF_{t-2}.$$
++0.3420\mathrm{SPF}_{t-1}+0.3609\mathrm{SPF}_{t-2}.$$
 
 | Parameter | Estimate | Source std. error |
-| --- | --- | --- |
+| --- | ---: | ---: |
 | $c$ | 0.1986 | 0.0055 |
 | $\rho_1$ | 0.0611 | 0.0245 |
 | $\rho_2$ | 0.1222 | 0.0784 |
@@ -68,15 +68,15 @@ not standard errors newly computed by the package.
 
 The selected mean is ARX(1,1):
 
-$$\hat\pi_t=0.1057+0.2237\pi_{t-1}+0.7446SPF_{t-1}.$$
+$$\hat\pi_t=0.1057+0.2237\pi_{t-1}+0.7446\mathrm{SPF}_{t-1}.$$
 
 | Parameter | Estimate | Source std. error |
-| --- | --- | --- |
+| --- | ---: | ---: |
 | $c$ | 0.1057 | 0.0271 |
 | $\rho_1$ | 0.2237 | 0.0349 |
 | $\phi_1$ | 0.7446 | 0.0431 |
 | $\omega_p$ | 0.0070 | 0.0532 |
-| $\omega_n$ | -0.1198 | 0.0883 |
+| $\omega_n$ | −0.1198 | 0.0883 |
 | $\beta_p$ | 0.7997 | 0.0250 |
 | $\beta_n$ | 0.5281 | 0.0371 |
 | $\alpha_p$ | 0.0203 | 0.0811 |
@@ -105,7 +105,7 @@ methods should be kept in mind when reading the two parameter tables.
 
 ### What the conditional paths show
 
-```{image} _static/reference/inflation-reference-paths.svg
+```{image} ../_static/reference/inflation-reference-paths.svg
 :alt: Conditional variance, skewness and kurtosis for the selected quarterly Full BEGE-GJR and BEGE-EGARCH research estimates.
 :width: 100%
 ```
@@ -115,12 +115,12 @@ The table below summarizes the plotted paths across dates; the 5% and 95%
 columns are **time-series quantiles, not confidence intervals**.
 
 | Model | Moment | 5% | Median | 95% |
-| --- | --- | --- | --- | --- |
+| --- | --- | ---: | ---: | ---: |
 | Full BEGE-GJR | Variance (pp²) | 0.1492 | 0.2606 | 1.2520 |
-| Full BEGE-GJR | Skewness | -0.6209 | 0.5824 | 1.5047 |
+| Full BEGE-GJR | Skewness | −0.6209 | 0.5824 | 1.5047 |
 | Full BEGE-GJR | Kurtosis (normal = 3) | 3.9344 | 6.4563 | 8.6947 |
 | BEGE-EGARCH | Variance (pp²) | 0.1644 | 0.2939 | 1.1183 |
-| BEGE-EGARCH | Skewness | -1.1949 | 0.0332 | 0.4545 |
+| BEGE-EGARCH | Skewness | −1.1949 | 0.0332 | 0.4545 |
 | BEGE-EGARCH | Kurtosis (normal = 3) | 3.8860 | 6.6916 | 9.6137 |
 
 The GJR reference has median skewness **0.5824**, while the EGARCH reference
@@ -141,9 +141,5 @@ EGARCH seed **9**, draw **35**.
 
 - [Source Full BEGE estimate](https://github.com/HSun3370/Inflation_Dynamics/blob/main/BEGE_GARCH/Full_BEGE/results/best_model.md)
 - [Source BEGE-EGARCH estimate](https://github.com/HSun3370/Inflation_Dynamics/blob/main/BEGE_GARCH/BEGE_EGARCH/results/best_model.md)
-- [Download source rows, parameter tables, quarterly paths and provenance](_static/reference/inflation-reference-results.zip)
-- [Download the path figure as SVG](_static/reference/inflation-reference-paths.svg)
-
-Continue to the [inflation estimation tutorial](examples/inflation.md), which
-starts with the data, demonstrates the fitting workflow, and returns to
-these research benchmarks after the initial estimation exercise.
+- [Download source rows, parameter tables, quarterly paths and provenance](../_static/reference/inflation-reference-results.zip)
+- [Download the path figure as SVG](../_static/reference/inflation-reference-paths.svg)

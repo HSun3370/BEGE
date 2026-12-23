@@ -229,8 +229,11 @@ for lags in (1, 2):
 ## Volatility processes
 
 The innovation is $u_t=\sigma_p(G_{p,t}-p_t)-\sigma_n(G_{n,t}-n_t)$ with
-$G_{p,t}\sim\Gamma(p_t,1)$ and $G_{n,t}\sim\Gamma(n_t,1)$. The volatility
-process says how the shapes respond to past innovations:
+$G_{p,t}\sim\Gamma(p_t,1)$ and $G_{n,t}\sim\Gamma(n_t,1)$. Here, as in all
+package output, each shape is dated by the observation it governs;
+[volatility dynamics](../models.md#dates-in-the-package-output) writes the
+same shapes $p_{t-1}$ and $n_{t-1}$, after the date at which they are known.
+The volatility process says how the shapes respond to past innovations:
 
 | `volatility=` | Process | Shapes respond to |
 |---|---|---|

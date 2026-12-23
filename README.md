@@ -7,8 +7,8 @@ reporting and plots.
 **Website:** <https://hsun3370.github.io/BEGE/>
 
 **Authors** (alphabetical): Geert Bekaert (Columbia Business School and NBER),
-Eric Engstrom (Federal Reserve Board), Andrey Ermolov (Columbia Business
-School), Haoyang Sun (Fisher College of Business, The Ohio State University)
+Eric Engstrom (Federal Reserve Board), Andrey Ermolov (Fordham
+University), Haoyang Sun (Fisher College of Business, The Ohio State University)
 and Justin Hanzhao Yu (Gies College of Business, University of Illinois
 Urbana-Champaign).
 

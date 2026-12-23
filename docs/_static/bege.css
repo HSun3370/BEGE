@@ -24,11 +24,23 @@
 .bege-nb-out{color:var(--md-accent-fg-color);margin-top:.7rem}
 .md-typeset .bege-nb-cell .highlight{border:1px solid #8baba64d;border-radius:3px;margin-top:.2rem}
 .bege-nb-output{max-width:100%;min-width:0;overflow-x:auto;margin:.5rem 0 1rem;padding:.15rem 0}
-.md-typeset .bege-nb-output table{display:table;font-size:.69rem;border-collapse:collapse;margin:0;width:auto;min-width:65%;font-variant-numeric:tabular-nums}
-.md-typeset .bege-nb-output th,.md-typeset .bege-nb-output td{padding:.35rem .6rem;border-bottom:1px solid #8baba64d;white-space:nowrap}
-.md-typeset .bege-nb-output thead{border-top:1px solid #617b79;border-bottom:1px solid #617b79}
+/* Tables in the booktabs style: a rule above and below, a thinner rule under the header, no vertical lines. */
+.md-typeset table.data:not(.plain),.md-typeset .bege-nb-output table{border:0;border-top:1.5px solid var(--md-default-fg-color--light);border-bottom:1.5px solid var(--md-default-fg-color--light);border-radius:0;border-collapse:collapse;background:transparent;box-shadow:none;font-size:.7rem;line-height:1.5;font-variant-numeric:tabular-nums lining-nums}
+.md-typeset .bege-nb-output table{display:table;margin:0;width:auto}
+.md-typeset table.data:not(.plain) th,.md-typeset .bege-nb-output th{min-width:0;padding:.5em .95em;border:0;background:transparent;font-weight:600;vertical-align:bottom}
+.md-typeset table.data:not(.plain) thead th,.md-typeset .bege-nb-output thead th{border-bottom:1px solid var(--md-default-fg-color--light)}
+.md-typeset table.data:not(.plain) td,.md-typeset .bege-nb-output td,.md-typeset .bege-nb-output tbody th{padding:.36em .95em;border:0;border-top:1px solid var(--md-default-fg-color--lightest);vertical-align:baseline}
+.md-typeset table.data:not(.plain) tbody tr:first-child td,.md-typeset .bege-nb-output tbody tr:first-child td,.md-typeset .bege-nb-output tbody tr:first-child th{border-top:0}
+.md-typeset table.data:not(.plain) tbody tr:hover,.md-typeset .bege-nb-output tbody tr:hover{background:#8baba614}
+.md-typeset .bege-nb-output th,.md-typeset .bege-nb-output td{white-space:nowrap;text-align:right}
+.md-typeset .bege-nb-output table:not([id^="T_"]) thead th:first-child,.md-typeset .bege-nb-output tbody th{text-align:left}
+.md-typeset .bege-nb-output tbody th{font-weight:500}
+.md-typeset .bege-nb-output thead th.index_name{text-align:left;font-weight:500;color:var(--md-default-fg-color--light)}
+.md-typeset .bege-nb-output caption{caption-side:top;text-align:left;font-size:.68rem;color:var(--md-default-fg-color--light);padding:0 0 .45rem;white-space:normal}
 .md-typeset .bege-nb-output pre{font-size:.58rem;line-height:1.5}
 .bege-nb-output .bege-summary{overflow-x:visible}
+.bege-nb-output .bege-spec>div:not(.bege-spec-label){min-width:0;overflow-x:auto;font-size:.88em}
+.md-typeset .bege-nb-output .bege-summary table:has(td.bege-term) thead th:nth-child(2){text-align:left}
 .bege-nb-output .bege-summary h2{color:var(--md-default-fg-color);font-size:.95rem;margin:.4rem 0 .8rem;letter-spacing:normal}
 .bege-nb-output .bege-summary table{width:100%}
 .md-typeset .bege-nb-output .bege-summary th,.md-typeset .bege-nb-output .bege-summary td{padding:.3rem .35rem}
@@ -101,3 +113,19 @@ details.bege-code[open] .bege-code-preview{visibility:hidden}
 @media print{details.bege-code>div[class*=highlight-]{display:block}}
 .bege-byline{color:#617b79;font-size:.72rem;margin:-.6rem 0 1.4rem}
 .bege-byline a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* Home page entry cards and closing note. */
+.bege-grid.bege-grid-2{grid-template-columns:repeat(2,1fr);gap:.9rem;margin:1.6rem 0 2.2rem}
+.bege-card .bege-card-icon{display:block;width:1.6rem;height:1.6rem;color:var(--md-accent-fg-color);margin-bottom:.55rem}
+.bege-card:hover strong{color:var(--md-accent-fg-color)}
+.md-typeset .bege-disclaimer{margin:2rem 0 1rem;padding-top:.9rem;border-top:1px solid #8baba64d;font-size:.72rem;font-style:italic;color:var(--md-default-fg-color--light)}
+@media(max-width:700px){.bege-grid.bege-grid-2{grid-template-columns:1fr}}
+/* Examples gallery: a figure and a title per example, as in the statsmodels example index. */
+.bege-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:1rem;margin:1rem 0 2rem}
+.md-typeset a.bege-gallery-card{display:flex;flex-direction:column;border:1px solid #8baba666;border-radius:8px;overflow:hidden;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
+.md-typeset a.bege-gallery-card:hover{border-color:var(--md-accent-fg-color);box-shadow:0 4px 14px #123e431f;transform:translateY(-2px)}
+.bege-gallery-card img,.bege-gallery-placeholder{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:white;padding:.45rem;border-bottom:1px solid #8baba640}
+.bege-gallery-card strong{display:block;padding:.7rem .85rem .15rem;font-size:.8rem}
+.bege-gallery-card span{display:block;padding:0 .85rem .9rem;font-size:.68rem;line-height:1.55;opacity:.85}
+.bege-gallery-placeholder{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,#8baba614 0 10px,transparent 10px 20px);color:var(--md-default-fg-color--light);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.md-typeset a.bege-gallery-pending{opacity:.8}
+.md-typeset table.data:not(.plain) td.text-right,.md-typeset table.data:not(.plain) th.text-right{text-align:right}.md-typeset table.data:not(.plain) td.text-center,.md-typeset table.data:not(.plain) th.text-center{text-align:center}

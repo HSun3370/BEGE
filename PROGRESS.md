@@ -41,7 +41,7 @@ Haoyang Sun and Justin Hanzhao Yu.
   (`scripts/build_inflation_notebook.py`).
 - Every code block folds into a click-to-open bar
   (`docs/_static/code-fold.js`).
-- "Other BEGE volatility models" writes out each model's equations,
+- "Volatility dynamics" (`docs/models.md`) writes out each model's equations,
   parameters, restrictions and starting state.
 - The five authors, in alphabetical order, are listed on the home page,
   the "Authors and citation" page, `docs/conf.py`, `code/pyproject.toml`
@@ -80,6 +80,45 @@ Removed: `docs/density.md`, `docs/examples/{density,synthetic,dynamic-recovery,i
 notebooks and static assets they produced, and `examples/results/density`.
 `examples/density_recovery.py` and `examples/synthetic_recovery.py` (with
 their results) remain as command-line examples but no page uses them.
+
+## Done on `UserManuel`: Learn BEGE for economists
+
+- Notation follows the coauthors' convention: $y_t=\mu_{t-1}+u_t$, with the
+  shapes $p_{t-1}, n_{t-1}$ of $u_t$ dated when they are known (as in BEE
+  2015). Package output still dates shapes by the observation they govern;
+  `docs/models.md#dates-in-the-package-output` explains the mapping. Still open:
+  $G$ or $\Gamma$ for the gamma variables (the site uses $G$ for the
+  variables and $\Gamma(k,1)$ for the distribution).
+- Home page (`docs/index.md`): notation in paragraphs, cumulants, density
+  with the Tricomi branches (checked against `bege_pdf` to 6e-8), the
+  explorer inside the density section, four entry cards, and an authors
+  block ending with the Bee Gees disclaimer. The explorer presets and the
+  two figures (`bege-components.png`, `bege-examples.png`, from
+  `scripts/density_explorer.py`) follow the four examples of the BEGE
+  lecture slides; the parameter values were fitted to the slide curves (same variance,
+  different shapes). Slide decks are git-ignored (`*.pptx`).
+- `docs/estimation/specifications.md` merged into `docs/models.md`; the
+  inflation reference section is now included at the end of
+  `docs/examples/inflation.md` (`scripts/render_inflation.py`).
+- Examples gallery `docs/examples/index.md`, thumbnails from
+  `scripts/build_gallery.py` (also run by `render_examples.py`).
+- Booktabs table CSS in `docs/_static/bege.css`; the synthetic notebooks use
+  a `table()` helper (Styler) and the package's plot style. The inflation
+  notebook formats its tables with `DataFrame.style` (no helper, to keep the
+  tutorial short).
+- Inflation notebook outputs are still the Mac run. Re-executing it on the
+  Linux server (2026-12-23, same seed) reached different optima: Full BEGE
+  −172.91 instead of −171.62, EGARCH and some standard errors also differ.
+  So only the display cells (data tables, data figure, comparison, paths
+  tail, archived comparison) were refreshed, the fit-dependent ones from the
+  saved Mac results in `examples/results/inflation`. Rerun the notebook on
+  the Mac before changing estimation cells.
+- `scripts/build_reference_models.py`: right-aligned numbers, true minus
+  signs, $\mathrm{SPF}$, and the reference path figure in the package palette
+  and style. Running it rewrites the archived reference CSVs with last-digit
+  float noise; restore `examples/results/inflation_reference` and the copies
+  in `docs/_static/reference` (zip, manifest, quantiles) with git afterwards.
+- Andrey Ermolov's affiliation is now Fordham University.
 
 ## Simulation studies (`examples/recovery_study.py`)
 
@@ -130,7 +169,8 @@ To rerun a study: `python examples/recovery_study.py <design> --jobs 10`
 | Synthetic data (iid BEGE, Full BEGE-GJR) | `python scripts/build_synthetic_notebooks.py` (`--which iid`/`gjr`, `--render`) |
 | Inflation dynamics | `python scripts/build_inflation_notebook.py && python scripts/render_examples.py` (see the platform note below) |
 | All example pages from saved notebooks | `python scripts/render_examples.py` |
-| Density explorer data (home page) | `python scripts/density_explorer.py` |
+| Density explorer data and figures (home page) | `python scripts/density_explorer.py` |
+| Examples gallery thumbnails | `python scripts/build_gallery.py` |
 | Site | `python scripts/docs.py build` then `python scripts/docs.py serve` |
 
 ## Known numerical points

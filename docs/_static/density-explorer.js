@@ -2,8 +2,8 @@
 (() => {
   "use strict";
   const NS = "http://www.w3.org/2000/svg";
-  const labels = {p: "p · positive shape", n: "n · negative shape",
-    sigma_p: "σp · positive scale", sigma_n: "σn · negative scale"};
+  const labels = {p: "p · good-environment shape", n: "n · bad-environment shape",
+    sigma_p: "σp · good-environment scale", sigma_n: "σn · bad-environment scale"};
   const names = {p: "p", n: "n", sigma_p: "sigma_p", sigma_n: "sigma_n"};
   function svgNode(tag, attributes, text) {
     const node = document.createElementNS(NS, tag);
@@ -53,11 +53,14 @@
         const X = x => margin.left + (x + limit) / (2 * limit) * width;
         const Y = y => margin.top + height - y / ymax * height;
         const group = svgNode("g", {"data-plot": ""});
-        for (let tick = 0; tick <= 4; tick++) {
-          const value = ymax * tick / 4;
+        // Round tick steps (1, 2 or 5 times a power of ten), about four per axis.
+        const magnitude = 10 ** Math.floor(Math.log10(ymax / 4));
+        const step = [1, 2, 5, 10].map(m => m * magnitude).find(s => s >= ymax / 4);
+        const decimals = Math.max(0, Math.ceil(-Math.log10(step) - 1e-9));
+        for (let value = 0; value <= ymax + 1e-12; value += step) {
           const y = Y(value);
           group.append(svgNode("line", {x1: margin.left, x2: chartWidth-margin.right, y1: y, y2: y, class: "bege-chart-grid"}));
-          group.append(svgNode("text", {x: margin.left-10, y: y+4, "text-anchor": "end", class: "bege-chart-tick"}, value.toFixed(2)));
+          group.append(svgNode("text", {x: margin.left-10, y: y+4, "text-anchor": "end", class: "bege-chart-tick"}, value.toFixed(decimals)));
         }
         const tickCount = chartWidth < 450 ? 2 : 3;
         for (let tick = -tickCount; tick <= tickCount; tick++) {
@@ -71,8 +74,8 @@
         }
         if (compare.checked) curve(base.pdf, "bege-chart-baseline");
         curve(current.pdf, "bege-chart-selected");
-        group.append(svgNode("text", {x: margin.left+width/2, y: chartHeight-7, "text-anchor": "middle", class: "bege-chart-label"}, "Centered innovation u"));
-        group.append(svgNode("text", {transform: `translate(15,${margin.top+height/2}) rotate(-90)`, "text-anchor": "middle", class: "bege-chart-label"}, "Probability density"));
+        group.append(svgNode("text", {x: margin.left+width/2, y: chartHeight-7, "text-anchor": "middle", class: "bege-chart-label"}, "Shock u"));
+        group.append(svgNode("text", {transform: `translate(15,${margin.top+height/2}) rotate(-90)`, "text-anchor": "middle", class: "bege-chart-label"}, "Density"));
         const previous = svg.querySelector("[data-plot]");
         if (previous) previous.remove();
         svg.append(group);
