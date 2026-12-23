@@ -1,0 +1,64 @@
+=======================================================================================
+                             BEGE model results: Inflation
+=======================================================================================
+Model specification
+---------------------------------------------------------------------------------------
+Mean         Inflationₜ = c + ρ₁ Inflationₜ₋₁ + φ₁ SPFₜ + uₜ
+Innovation   uₜ = σₚ(Gₚ,ₜ − pₜ) − σₙ(Gₙ,ₜ − nₜ),   Gₚ,ₜ ~ Γ(pₜ, 1),  Gₙ,ₜ ~ Γ(nₜ, 1)
+Shapes       pₜ = p₀ + ρₚ pₜ₋₁ + [φₚ⁺ (uₜ₋₁⁺)² + φₚ⁻ (uₜ₋₁⁻)²] / (2σₚ²)
+             nₜ = n₀ + ρₙ nₜ₋₁ + [φₙ⁺ (uₜ₋₁⁺)² + φₙ⁻ (uₜ₋₁⁻)²] / (2σₙ²)
+             uₜ⁺ = max(uₜ, 0),  uₜ⁻ = min(uₜ, 0)
+Moments      Vₜ = pₜσₚ² + nₜσₙ²
+             Sₜ = 2(pₜσₚ³ − nₜσₙ³) / Vₜ^(3/2)
+             Kₜ = 3 + 6(pₜσₚ⁴ + nₜσₙ⁴) / Vₜ²
+=======================================================================================
+Mean model
+---------------------------------------------------------------------------------------
+                           coef   std err       z  P>|z|    [0.025    0.975]
+c      Intercept         0.1810    0.0672   2.694  0.007    0.0493    0.3126
+rho_1  Inflation[t-1]    0.1079    0.0538   2.005  0.045    0.0024    0.2134
+phi_1  SPF               0.7936    0.0891   8.905  0.000    0.6189    0.9683
+=======================================================================================
+Volatility model
+---------------------------------------------------------------------------------------
+                                   coef   std err       z  P>|z|    [0.025    0.975]
+p0           p intercept         0.0566    0.0170   3.325  0.001    0.0233    0.0900
+n0           n intercept         0.0440    0.0416   1.058  0.290   -0.0376    0.1256
+rho_p        p persistence       0.9546    0.0132  72.113  0.000    0.9286    0.9805
+rho_n        n persistence       0.4319    0.0429  10.076  0.000    0.3479    0.5159
+phi_p_plus   p loading, u > 0    0.0006    0.0044   0.140  0.889   -0.0081    0.0093
+phi_p_minus  p loading, u ≤ 0    0.0258    0.0115   2.242  0.025    0.0032    0.0484
+phi_n_plus   n loading, u > 0    1.0552    0.0908  11.625  0.000    0.8773    1.2332
+phi_n_minus  n loading, u ≤ 0    0.0508    0.0737   0.689  0.491   -0.0937    0.1952
+sigma_p      positive scale      0.2902    0.0615   4.722  0.000    0.1697    0.4106
+sigma_n      negative scale      0.5051    0.0871   5.801  0.000    0.3344    0.6757
+=======================================================================================
+Estimation
+---------------------------------------------------------------------------------------
+Dep. variable:                   Inflation   Log likelihood:                   -171.620
+Mean model:                         ARX(1)   AIC:                               369.239
+Volatility model:                Full BEGE   BIC:                               413.934
+Distribution:                         BEGE   HQIC:                              387.268
+Method:                 Maximum likelihood   Df model:                               13
+Optimizer:                           SLSQP   Converged:                             Yes
+Sample:                    1969Q2 – 2026Q3   Local searches:               5 (best: #4)
+Frequency:                       Quarterly   Screened starts:                       260
+No. observations:                      230   Random seed:                      20261222
+Covariance:              Robust (sandwich)   Time:                               4.90 s
+=======================================================================================
+Conditional moments over the sample
+---------------------------------------------------------------------------------------
+                        Mean      Min       5%      25%  Median     75%     95%     Max
+Variance               0.395    0.150    0.158    0.191   0.247   0.405   1.164   2.842
+Volatility             0.583    0.387    0.397    0.437   0.497   0.636   1.079   1.686
+Skewness              0.0983  -0.8735  -0.8075  -0.5526  0.1794  0.7069  0.8882  0.9460
+Kurtosis               6.117    3.523    4.197    5.467   6.297   6.951   7.384   7.672
+p (positive shape)     1.919    1.440    1.488    1.568   1.733   2.048   3.085   4.253
+n (negative shape)     0.914    0.080    0.089    0.126   0.284   0.876   4.016  10.654
+=======================================================================================
+Notes:
+[1] Optimizer message: Optimization terminated successfully
+[2] Standard errors use the robust sandwich covariance from numerical scores and
+    Hessian.
+[3] Kurtosis includes 3, the normal value. Moment quantiles describe variation over the
+    sample, not parameter uncertainty.

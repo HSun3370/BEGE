@@ -1,0 +1,222 @@
+{
+  "constant": {
+    "ARX(1,1)": {
+      "source": "BEGE_GARCH/Constant_BEGE/results/by_mean/ARX_1_1.csv",
+      "seed": 10,
+      "draw": 2,
+      "archived_loglik": -191.39670605360743
+    },
+    "ARX(1,0)": {
+      "source": "BEGE_GARCH/Constant_BEGE/results/by_mean/ARX_1_0.csv",
+      "seed": 2,
+      "draw": 36,
+      "archived_loglik": -211.85973824245949
+    },
+    "Zero": {
+      "source": "BEGE_GARCH/Constant_BEGE/results/by_mean/zero.csv",
+      "seed": 6,
+      "draw": 13,
+      "archived_loglik": -317.1831772428337
+    },
+    "ARX(2,2)": {
+      "source": "BEGE_GARCH/Constant_BEGE/results/by_mean/ARX_2_2.csv",
+      "seed": 1,
+      "draw": 27,
+      "archived_loglik": -188.24889526540056
+    },
+    "ARX(2,0)": {
+      "source": "BEGE_GARCH/Constant_BEGE/results/by_mean/ARX_2_0.csv",
+      "seed": 9,
+      "draw": 1,
+      "archived_loglik": -197.8919172371588
+    },
+    "Forecast": {
+      "source": "BEGE_GARCH/Constant_BEGE/results/by_mean/constant.csv",
+      "seed": 7,
+      "draw": 8,
+      "archived_loglik": -206.48058517145552
+    },
+    "ARX(2,1)": {
+      "source": "BEGE_GARCH/Constant_BEGE/results/by_mean/ARX_2_1.csv",
+      "seed": 2,
+      "draw": 35,
+      "archived_loglik": -188.30453144531705
+    }
+  },
+  "badgood": {
+    "ARX(1,1)": {
+      "source": "BEGE_GARCH/BadGood_BEGE/results/by_mean/ARX_1_1.csv",
+      "seed": 1,
+      "draw": 19,
+      "archived_loglik": -176.45701469396374
+    },
+    "ARX(1,0)": {
+      "source": "BEGE_GARCH/BadGood_BEGE/results/by_mean/ARX_1_0.csv",
+      "seed": 1,
+      "draw": 6,
+      "archived_loglik": -197.95640832020862
+    },
+    "Zero": {
+      "source": "BEGE_GARCH/BadGood_BEGE/results/by_mean/zero.csv",
+      "seed": 2,
+      "draw": 2,
+      "archived_loglik": -264.2974563486712
+    },
+    "ARX(2,2)": {
+      "source": "BEGE_GARCH/BadGood_BEGE/results/by_mean/ARX_2_2.csv",
+      "seed": 8,
+      "draw": 25,
+      "archived_loglik": -171.7231103181665
+    },
+    "ARX(2,0)": {
+      "source": "BEGE_GARCH/BadGood_BEGE/results/by_mean/ARX_2_0.csv",
+      "seed": 8,
+      "draw": 14,
+      "archived_loglik": -182.99671451763135
+    },
+    "Forecast": {
+      "source": "BEGE_GARCH/BadGood_BEGE/results/by_mean/constant.csv",
+      "seed": 8,
+      "draw": 15,
+      "archived_loglik": -184.0884335482482
+    },
+    "ARX(2,1)": {
+      "source": "BEGE_GARCH/BadGood_BEGE/results/by_mean/ARX_2_1.csv",
+      "seed": 10,
+      "draw": 29,
+      "archived_loglik": -173.1955788534259
+    }
+  },
+  "inflationdeflation": {
+    "ARX(1,1)": {
+      "source": "BEGE_GARCH/InflationDeflation_BEGE/results/by_mean/ARX_1_1.csv",
+      "seed": 5,
+      "draw": 37,
+      "archived_loglik": -176.3213481694145
+    },
+    "ARX(1,0)": {
+      "source": "BEGE_GARCH/InflationDeflation_BEGE/results/by_mean/ARX_1_0.csv",
+      "seed": 7,
+      "draw": 16,
+      "archived_loglik": -194.04682638540635
+    },
+    "Zero": {
+      "source": "BEGE_GARCH/InflationDeflation_BEGE/results/by_mean/zero.csv",
+      "seed": 4,
+      "draw": 38,
+      "archived_loglik": -271.5813833582378
+    },
+    "ARX(2,2)": {
+      "source": "BEGE_GARCH/InflationDeflation_BEGE/results/by_mean/ARX_2_2.csv",
+      "seed": 2,
+      "draw": 40,
+      "archived_loglik": -173.82894886734044
+    },
+    "ARX(2,0)": {
+      "source": "BEGE_GARCH/InflationDeflation_BEGE/results/by_mean/ARX_2_0.csv",
+      "seed": 7,
+      "draw": 38,
+      "archived_loglik": -182.09048696929278
+    },
+    "Forecast": {
+      "source": "BEGE_GARCH/InflationDeflation_BEGE/results/by_mean/constant.csv",
+      "seed": 5,
+      "draw": 21,
+      "archived_loglik": -183.51305248146457
+    },
+    "ARX(2,1)": {
+      "source": "BEGE_GARCH/InflationDeflation_BEGE/results/by_mean/ARX_2_1.csv",
+      "seed": 6,
+      "draw": 12,
+      "archived_loglik": -173.85006217641038
+    }
+  },
+  "full": {
+    "ARX(1,1)": {
+      "source": "BEGE_GARCH/Full_BEGE/results/by_mean/ARX_1_1.csv",
+      "seed": 8,
+      "draw": 12,
+      "archived_loglik": -171.58693226995126
+    },
+    "ARX(1,0)": {
+      "source": "BEGE_GARCH/Full_BEGE/results/by_mean/ARX_1_0.csv",
+      "seed": 5,
+      "draw": 37,
+      "archived_loglik": -194.03164968705002
+    },
+    "Zero": {
+      "source": "BEGE_GARCH/Full_BEGE/results/by_mean/zero.csv",
+      "seed": 2,
+      "draw": 5,
+      "archived_loglik": -247.90101742326596
+    },
+    "ARX(2,2)": {
+      "source": "BEGE_GARCH/Full_BEGE/results/by_mean/ARX_2_2.csv",
+      "seed": 10,
+      "draw": 27,
+      "archived_loglik": -168.96990449473282
+    },
+    "ARX(2,0)": {
+      "source": "BEGE_GARCH/Full_BEGE/results/by_mean/ARX_2_0.csv",
+      "seed": 5,
+      "draw": 4,
+      "archived_loglik": -180.09115370751243
+    },
+    "Forecast": {
+      "source": "BEGE_GARCH/Full_BEGE/results/by_mean/constant.csv",
+      "seed": 2,
+      "draw": 20,
+      "archived_loglik": -178.5526977531009
+    },
+    "ARX(2,1)": {
+      "source": "BEGE_GARCH/Full_BEGE/results/by_mean/ARX_2_1.csv",
+      "seed": 10,
+      "draw": 40,
+      "archived_loglik": -170.6852111438929
+    }
+  },
+  "egarch": {
+    "ARX(1,1)": {
+      "source": "BEGE_GARCH/BEGE_EGARCH/results/by_mean/ARX_1_1.csv",
+      "seed": 9,
+      "draw": 35,
+      "archived_loglik": -167.34162478364283
+    },
+    "ARX(1,0)": {
+      "source": "BEGE_GARCH/BEGE_EGARCH/results/by_mean/ARX_1_0.csv",
+      "seed": 6,
+      "draw": 1,
+      "archived_loglik": -184.01771063286714
+    },
+    "Zero": {
+      "source": "BEGE_GARCH/BEGE_EGARCH/results/by_mean/zero.csv",
+      "seed": 4,
+      "draw": 35,
+      "archived_loglik": -237.5217297515962
+    },
+    "ARX(2,2)": {
+      "source": "BEGE_GARCH/BEGE_EGARCH/results/by_mean/ARX_2_2.csv",
+      "seed": 10,
+      "draw": 12,
+      "archived_loglik": -169.78273935445375
+    },
+    "ARX(2,0)": {
+      "source": "BEGE_GARCH/BEGE_EGARCH/results/by_mean/ARX_2_0.csv",
+      "seed": 1,
+      "draw": 13,
+      "archived_loglik": -176.9505980109389
+    },
+    "Forecast": {
+      "source": "BEGE_GARCH/BEGE_EGARCH/results/by_mean/constant.csv",
+      "seed": 4,
+      "draw": 40,
+      "archived_loglik": -175.43842876232821
+    },
+    "ARX(2,1)": {
+      "source": "BEGE_GARCH/BEGE_EGARCH/results/by_mean/ARX_2_1.csv",
+      "seed": 10,
+      "draw": 9,
+      "archived_loglik": -167.60264464402502
+    }
+  }
+}

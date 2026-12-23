@@ -1,0 +1,65 @@
+name: Publish package
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag, such as v1.0.0rc1
+        required: true
+        type: string
+      target:
+        description: Package index
+        type: choice
+        default: testpypi
+        options: [testpypi, pypi]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e "./code[test]" build twine
+      - name: Verify release metadata
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          python - <<'PY'
+          import os, pathlib, tomllib
+          import bege_current
+          metadata=tomllib.loads(pathlib.Path("code/pyproject.toml").read_text())["project"]
+          assert os.environ["RELEASE_TAG"] == "v"+metadata["version"] == "v"+bege_current.__version__
+          assert metadata.get("license"), "Add the agreed license before publication"
+          assert metadata.get("authors"), "Add the agreed author metadata before publication"
+          PY
+      - run: python -m pytest tests
+      - run: python scripts/package.py
+      - run: python -m pip uninstall -y bege-current && python -m pip install dist/*.whl
+      - run: python -m pytest tests
+      - uses: actions/upload-artifact@v5
+        with:
+          name: release-distributions
+          path: dist/
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.target }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: release-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        if: inputs.target == 'testpypi'
+        with:
+          repository-url: https://test.pypi.org/legacy/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        if: inputs.target == 'pypi'

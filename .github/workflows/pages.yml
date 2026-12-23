@@ -1,0 +1,41 @@
+name: Publish documentation
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/configure-pages@v5
+        id: pages
+      - run: python -m pip install -e "./code[plots]" -r docs/requirements-lock.txt
+      - run: python scripts/docs.py build
+        env:
+          BEGE_DOCS_URL: ${{ steps.pages.outputs.base_url }}/
+          BEGE_REPO_URL: https://github.com/${{ github.repository }}
+          BEGE_DOCS_PUBLISHED: "1"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs/_build/html
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

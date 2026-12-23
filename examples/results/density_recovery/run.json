@@ -1,0 +1,43 @@
+{
+  "sizes": [
+    250,
+    1000,
+    5000,
+    20000,
+    100000
+  ],
+  "replications": 5,
+  "replication_start": 0,
+  "seed": 20261222,
+  "maxiter": 400,
+  "truth": {
+    "p_bar": 2.0,
+    "n_bar": 1.5,
+    "sigma_p": 0.5,
+    "sigma_n": 0.75
+  },
+  "bounds": [
+    [
+      1.05,
+      8.0
+    ],
+    [
+      1.05,
+      8.0
+    ],
+    [
+      0.1,
+      1.5
+    ],
+    [
+      0.1,
+      1.5
+    ]
+  ],
+  "optimizer": "L-BFGS-B",
+  "tolerance": 1e-12,
+  "mean": "known zero",
+  "sampling": "independent replications, nested prefixes within replication",
+  "starts": "three data-scaled starts plus preceding sample-size estimate when available",
+  "workers": 3
+}

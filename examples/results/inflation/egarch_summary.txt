@@ -1,0 +1,67 @@
+====================================================================================
+                           BEGE model results: Inflation
+====================================================================================
+Model specification
+------------------------------------------------------------------------------------
+Mean         Inflationₜ = c + ρ₁ Inflationₜ₋₁ + φ₁ SPFₜ + uₜ
+Innovation   uₜ = σₚ(Gₚ,ₜ − pₜ) − σₙ(Gₙ,ₜ − nₜ),   Gₚ,ₜ ~ Γ(pₜ, 1),  Gₙ,ₜ ~ Γ(nₜ, 1)
+Shapes       ln pₜ = ωₚ + βₚ ln pₜ₋₁ + αₚ(|zₜ₋₁| − √(2/π)) + γₚ zₜ₋₁
+             ln nₜ = ωₙ + βₙ ln nₜ₋₁ + αₙ(|zₜ₋₁| − √(2/π)) + γₙ zₜ₋₁
+             zₜ = uₜ / √(pₜσₚ² + nₜσₙ²)
+Moments      Vₜ = pₜσₚ² + nₜσₙ²
+             Sₜ = 2(pₜσₚ³ − nₜσₙ³) / Vₜ^(3/2)
+             Kₜ = 3 + 6(pₜσₚ⁴ + nₜσₙ⁴) / Vₜ²
+====================================================================================
+Mean model
+------------------------------------------------------------------------------------
+                           coef   std err       z  P>|z|    [0.025    0.975]
+c      Intercept         0.1269         —       —      —         —         —
+rho_1  Inflation[t-1]    0.1459         —       —      —         —         —
+phi_1  SPF               0.7959         —       —      —         —         —
+====================================================================================
+Volatility model
+------------------------------------------------------------------------------------
+                                coef   std err       z  P>|z|    [0.025    0.975]
+omega_p  ln p intercept       0.4792         —       —      —         —         —
+omega_n  ln n intercept      -0.1237         —       —      —         —         —
+beta_p   ln p persistence  8.686e-07         —       —      —         —         —
+beta_n   ln n persistence     0.8305         —       —      —         —         —
+alpha_p  ln p size effect     0.0002         —       —      —         —         —
+alpha_n  ln n size effect     0.7171         —       —      —         —         —
+gamma_p  ln p sign effect    -0.4060         —       —      —         —         —
+gamma_n  ln n sign effect     0.4081         —       —      —         —         —
+sigma_p  positive scale       0.3036         —       —      —         —         —
+sigma_n  negative scale       0.6929         —       —      —         —         —
+====================================================================================
+Estimation
+------------------------------------------------------------------------------------
+Dep. variable:                 Inflation   Log likelihood:                 -171.435
+Mean model:                       ARX(1)   AIC:                             368.870
+Volatility model:            BEGE EGARCH   BIC:                             413.565
+Distribution:                       BEGE   HQIC:                            386.899
+Method:               Maximum likelihood   Df model:                             13
+Optimizer:                         SLSQP   Converged:                           Yes
+Sample:                  1969Q2 – 2026Q3   Local searches:             6 (best: #4)
+Frequency:                     Quarterly   Screened starts:                     260
+No. observations:                    230   Random seed:                    20261222
+Covariance:                 Not computed   Time:                            14.62 s
+====================================================================================
+Conditional moments over the sample
+------------------------------------------------------------------------------------
+                        Mean     Min      5%     25%  Median    75%     95%     Max
+Variance               0.508   0.154   0.179   0.224   0.295  0.492   1.796   4.749
+Volatility             0.649   0.393   0.424   0.473   0.543  0.702   1.340   2.179
+Skewness              -0.416  -1.643  -1.372  -1.088  -0.554  0.233   0.746   0.869
+Kurtosis               7.718   3.603   4.468   6.641   7.970  8.786  10.480  11.885
+p (positive shape)     1.723   0.336   0.905   1.283   1.608  1.950   2.763  12.020
+n (negative shape)     0.727   0.045   0.056   0.118   0.261  0.674   3.231   9.828
+====================================================================================
+Notes:
+[1] Optimizer message: Optimization terminated successfully
+[2] A point evaluated during the search had a higher log likelihood (-171.415) but
+    did not end any local search, as at a density spike. It is in
+    result.best_evaluated.
+[3] Standard errors were not computed: too close to a branch point for this finite-
+    difference inference.
+[4] Kurtosis includes 3, the normal value. Moment quantiles describe variation over
+    the sample, not parameter uncertainty.

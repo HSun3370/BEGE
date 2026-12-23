@@ -1,0 +1,4 @@
+{% extends "!layout.html" %}
+{% block announce %}
+  {% if local_preview %}Local preview · Release preparation{% else %}Development documentation{% endif %} · Package {{ release }}
+{% endblock %}

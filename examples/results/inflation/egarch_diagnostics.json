@@ -1,0 +1,8 @@
+{
+  "optimizer_success": true,
+  "numerical_rejections": 59,
+  "minimum_total_shape": 1.218920084563381,
+  "minimum_scaled_gap": 1.800691875092193e-08,
+  "shape_floor_dates": 0,
+  "maximum_shape": 12.02007857911966
+}

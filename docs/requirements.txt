@@ -1,0 +1,3 @@
+Sphinx>=8,<9
+sphinx-immaterial>=0.13,<0.14
+myst-parser>=5,<6

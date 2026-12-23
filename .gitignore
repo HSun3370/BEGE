@@ -13,6 +13,7 @@ Thumbs.db
 .env.*
 !.env.example
 .venv/
+.venv-dev/
 venv/
 *.pem
 *.key
@@ -24,3 +25,16 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Documentation and package build outputs
+docs/_build/
+dist/
+code/dist/
+*.egg-info/
+
+# Private research materials, kept out of the public repository
+paper/
+BEGE-draft.zip
+BEGEdensityoutline.docx
+02_BEGE_density_report.pdf
+scripts/build_responses.py
