@@ -108,16 +108,12 @@ n_t&=n_0+\rho_n\,n_{t-1}+\phi_n^-\,\frac{(u_{t-1}^-)^2}{2\sigma_n^2}.
 
 Written case by case,
 
-$$\text{if }u_{t-1}>0:\quad
-\begin{cases}
-p_t=p_0+\rho_p p_{t-1}+\phi_p^+u_{t-1}^2/(2\sigma_p^2)\\
-n_t=n_0+\rho_n n_{t-1}
-\end{cases}\qquad
-\text{if }u_{t-1}\le0:\quad
-\begin{cases}
-p_t=p_0+\rho_p p_{t-1}\\
-n_t=n_0+\rho_n n_{t-1}+\phi_n^-u_{t-1}^2/(2\sigma_n^2).
-\end{cases}$$
+$$\begin{aligned}
+&\text{if }u_{t-1}>0: && p_t=p_0+\rho_p p_{t-1}+\phi_p^+\,u_{t-1}^2/(2\sigma_p^2),\\
+& && n_t=n_0+\rho_n n_{t-1};\\[4pt]
+&\text{if }u_{t-1}\le0: && p_t=p_0+\rho_p p_{t-1},\\
+& && n_t=n_0+\rho_n n_{t-1}+\phi_n^-\,u_{t-1}^2/(2\sigma_n^2).
+\end{aligned}$$
 
 **Parameters (8):**
 $\theta=(p_0,\ n_0,\ \rho_p,\ \rho_n,\ \phi_p^+,\ \phi_n^-,\ \sigma_p,\ \sigma_n)$,
