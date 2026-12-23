@@ -9,7 +9,7 @@ one sample and then in a simulation study in which the sample size T grows.
 ```{raw} html
 <div class="bege-gallery">
   <a class="bege-gallery-card" href="iid.html">
-    <img src="../../_static/examples/gallery-synthetic-iid.png" alt="Histogram of a simulated iid BEGE sample with the true and the estimated density." loading="lazy">
+    <img src="../../_static/examples/gallery-synthetic-iid.png" alt="Estimates of the four iid BEGE parameters in ten replications as the sample grows, with the true values." loading="lazy">
     <strong>iid BEGE</strong>
     <span>Zero mean and constant shapes: 4 parameters, study sample sizes from 250 to 100,000.</span>
   </a>

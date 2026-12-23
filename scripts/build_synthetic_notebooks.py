@@ -344,7 +344,6 @@ import pandas as pd
 import bege_current.api as bg
 """ + STYLE + """
 truth = dict(p=2.0, n=1.5, sigma_p=0.5, sigma_n=0.75)
-grid = np.linspace(-6, 6, 1201)
 """)
     md(r"""
 ## Evaluate the density
@@ -355,18 +354,17 @@ shock is
 $$u=\sigma_p(G_p-p)-\sigma_n(G_n-n),$$
 
 with mean zero and variance $p\sigma_p^2+n\sigma_n^2$; the
-[density page](../../index.md) defines it in full. `bg.bege_pdf` evaluates
-the density at any points, `bg.bege_logpdf` its logarithm (use it for
-likelihoods), and `bg.bege_moments` the moments. None of them needs a model.
+[BEGE density](../../density.md) page defines it in full. `bg.bege_pdf`
+evaluates the density at any points, `bg.bege_logpdf` its logarithm (use it
+for likelihoods), and `bg.bege_moments` the moments. None of them needs a
+model. To see the whole curve, and how it changes with each parameter, use
+the [interactive PDF explorer](../../density.md#interactive-pdf-explorer).
 """)
-    code(r"""
-fig, ax = plt.subplots(figsize=(9.5, 3.2), layout="constrained")
-ax.plot(grid, bg.bege_pdf(grid, **truth), color=BLUE, lw=1.6)
-ax.axvline(0, color=MUTED, lw=1.1, ls=DASHED, label="Mean = 0")
-ax.set(xlabel="Shock $u$", ylabel="Density")
-ax.set_title(r"BEGE density with $p=2$, $n=1.5$, $\sigma_p=0.5$, $\sigma_n=0.75$", loc="left")
-ax.legend()
-plt.show()
+    code("""
+points = np.array([-3.0, -1.5, 0.0, 1.5, 3.0])
+table(pd.DataFrame({"Shock u": points, "Density": bg.bege_pdf(points, **truth),
+                    "Log density": bg.bege_logpdf(points, **truth)}),
+      digits=4, caption="The true density at five points")
 """)
     code("""
 moments = bg.bege_moments(**truth)
@@ -374,31 +372,6 @@ table(pd.DataFrame([moments])[["variance", "volatility", "skewness", "kurtosis"]
           columns={"variance": "Variance", "volatility": "Standard deviation",
                    "skewness": "Skewness", "kurtosis": "Kurtosis"}),
       digits=4, caption="Moments of the true density; kurtosis includes the normal value of 3")
-""")
-    md("""
-### Change one parameter at a time
-
-Each panel changes one parameter and holds the other three at the values
-above (the middle curve). The curves are not standardized: their means stay
-at zero, while dispersion, asymmetry and tail thickness change.
-""")
-    code("""
-variations = {"p": [1.1, 2.0, 5.0], "n": [1.1, 1.5, 5.0],
-              "sigma_p": [0.25, 0.5, 1.0], "sigma_n": [0.375, 0.75, 1.25]}
-labels = {"p": "p_bar", "n": "n_bar", "sigma_p": "sigma_p", "sigma_n": "sigma_n"}
-shades = ["#9cc3ef", BLUE, "#0d3f7a"]
-fig, axes = plt.subplots(2, 2, figsize=(9.5, 5.6), layout="constrained", sharex=True)
-for ax, (name, values) in zip(axes.ravel(), variations.items()):
-    symbol = TEX[labels[name]]
-    for value, color in zip(values, shades):
-        ax.plot(grid, bg.bege_pdf(grid, **dict(truth, **{name: value})),
-                color=color, lw=1.5, label=f"{symbol} = {value:g}")
-    ax.set_title(f"Changing {symbol}", loc="left")
-    ax.set_ylabel("Density")
-    ax.legend()
-for ax in axes[1]:
-    ax.set_xlabel("Shock $u$")
-plt.show()
 """)
     md(r"""
 ## How the density is evaluated
@@ -428,7 +401,7 @@ print(f"bg.bege_pdf         = {bg.bege_pdf(-0.25, **example).item():.12f}")
 ### Arbitrary shapes
 
 For general shapes the implementation evaluates the
-[Tricomi-function representation](../../index.md#positive-and-negative-branches)
+[Tricomi-function representation](../../density.md#positive-and-negative-branches)
 of each branch on the log scale. It selects a small-argument series, an
 expansion or a recurrence, and falls back to a rescaled positive integral for
 observations none of them resolves. A `DensityRouteTracker` counts the route
@@ -452,7 +425,7 @@ also needs the derivatives of its mean and shape recursions.
     code("""
 log_density, partials = bg.bege_logpdf_with_partials([-0.25, 0.2], 2.1, 1.0, 0.50, 0.25)
 table(pd.DataFrame(partials, columns=["∂/∂u", "∂/∂p", "∂/∂n", "∂/∂σₚ", "∂/∂σₙ"],
-                   index=["−0.25", "0.2"]),
+                   index=["−0.25", "0.20"]),
       digits=6, label="Shock u",
       caption="Derivatives of log f at p = 2.1, n = 1, σₚ = 0.5, σₙ = 0.25")
 """)
@@ -474,14 +447,6 @@ table(pd.DataFrame({
     "Sample": [y.mean(), y.var(ddof=1), pd.Series(y).skew(), pd.Series(y).kurt() + 3],
 }, index=["Mean", "Variance", "Skewness", "Kurtosis"]), digits=4, label="Moment",
       caption=f"Sample moments of {T:,} draws")
-""")
-    code("""
-fig, ax = plt.subplots(figsize=(9.5, 3.2), layout="constrained")
-ax.hist(y, bins=80, density=True, color=GRAY, alpha=0.45, label=f"{T:,} draws")
-ax.plot(grid, bg.bege_pdf(grid, **truth), color=BLUE, lw=1.6, label="True density")
-ax.set(xlabel="Shock $u$", ylabel="Density", xlim=(-6, 6))
-ax.legend()
-plt.show()
 """)
     md("""
 ## Estimate and compare with the truth
@@ -511,14 +476,18 @@ print(f"log likelihood: {result.loglikelihood:,.2f} at the estimate, "
       f"{model.fix(true).loglikelihood:,.2f} at the truth")
 table(comparison.rename(index=SYMBOL), digits={"Error / s.e.": 2}, label="Parameter")
 """)
+    md("""
+The estimates also imply the moments of the shock. The table compares them
+with the moments of the true density and of the sample:
+""")
     code("""
-fig, ax = plt.subplots(figsize=(9.5, 3.2), layout="constrained")
-ax.hist(y, bins=80, density=True, color=GRAY, alpha=0.3, label="Sample")
-ax.plot(grid, bg.bege_pdf(grid, **truth), color=MUTED, lw=1.3, ls=DASHED, label="True density")
-ax.plot(grid, bg.bege_pdf(grid, *result.params), color=BLUE, lw=1.6, label="Estimated density")
-ax.set(xlabel="Shock $u$", ylabel="Density", xlim=(-6, 6))
-ax.legend()
-plt.show()
+estimated = dict(zip(["p", "n", "sigma_p", "sigma_n"], result.params))
+implied = pd.DataFrame({"True parameters": bg.bege_moments(**truth),
+                        "Estimates": bg.bege_moments(**estimated)})
+implied = implied.loc[["variance", "skewness", "kurtosis"]]
+implied["Sample"] = [y.var(ddof=1), pd.Series(y).skew(), pd.Series(y).kurt() + 3]
+table(implied.rename(index=str.capitalize), digits=4, label="Moment",
+      caption="Moments implied by the true and the estimated parameters, and sample moments")
 """)
     recovery_cells(md, code, "iid", 2, "250, 1,000, 5,000, 20,000 and 100,000", r"""
 ## What the study shows

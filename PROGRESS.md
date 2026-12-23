@@ -43,7 +43,7 @@ Haoyang Sun and Justin Hanzhao Yu.
   (`docs/_static/code-fold.js`).
 - "Volatility dynamics" (`docs/models.md`) writes out each model's equations,
   parameters, restrictions and starting state.
-- The five authors, in alphabetical order, are listed on the home page,
+- The five authors, in alphabetical order, are listed on the opening page,
   the "Authors and citation" page, `docs/conf.py`, `code/pyproject.toml`
   and both READMEs.
 - Checked in Chromium and WebKit, desktop and phone width: menu links,
@@ -89,14 +89,23 @@ their results) remain as command-line examples but no page uses them.
   `docs/models.md#dates-in-the-package-output` explains the mapping. Still open:
   $G$ or $\Gamma$ for the gamma variables (the site uses $G$ for the
   variables and $\Gamma(k,1)$ for the distribution).
-- Home page (`docs/index.md`): notation in paragraphs, cumulants, density
-  with the Tricomi branches (checked against `bege_pdf` to 6e-8), the
-  explorer inside the density section, four entry cards, and an authors
-  block ending with the Bee Gees disclaimer. The explorer presets and the
-  two figures (`bege-components.png`, `bege-examples.png`, from
-  `scripts/density_explorer.py`) follow the four examples of the BEGE
-  lecture slides; the parameter values were fitted to the slide curves (same variance,
-  different shapes). Slide decks are git-ignored (`*.pptx`).
+- Opening page (`docs/index.md`): intro, four entry cards, author cards
+  linked to the authors' pages (Justin Hanzhao Yu has no link yet; Haoyang
+  Sun links to GitHub until a personal page is chosen), citation, and the
+  Bee Gees disclaimer with the photo the user supplied
+  (`docs/_static/bee-gees.jpg`, from `BeeGees.png`). Its copyright holder is
+  unknown: confirm the right to publish it before merging into `main`.
+- The BEGE density (`docs/density.md`): notation in paragraphs, cumulants,
+  density with the Tricomi branches (checked against `bege_pdf` to 6e-8) and
+  the explorer. The explorer (`scripts/density_explorer.py`,
+  `docs/_static/density-explorer.js`) is the only picture of the density on
+  the site, by request: no static density figures anywhere, including the
+  iid example (tables instead). It offers σ = 0, so each building block can
+  be shown alone (SciPy gamma densities, since the package requires positive
+  scales), plus the four cases of the BEGE lecture slides (parameter values
+  fitted to the slide curves: same variance, different shapes), and compares
+  with a normal density of the same variance. Slide decks are git-ignored
+  (`*.pptx`).
 - `docs/estimation/specifications.md` merged into `docs/models.md`; the
   inflation reference section is now included at the end of
   `docs/examples/inflation.md` (`scripts/render_inflation.py`).
@@ -169,7 +178,7 @@ To rerun a study: `python examples/recovery_study.py <design> --jobs 10`
 | Synthetic data (iid BEGE, Full BEGE-GJR) | `python scripts/build_synthetic_notebooks.py` (`--which iid`/`gjr`, `--render`) |
 | Inflation dynamics | `python scripts/build_inflation_notebook.py && python scripts/render_examples.py` (see the platform note below) |
 | All example pages from saved notebooks | `python scripts/render_examples.py` |
-| Density explorer data and figures (home page) | `python scripts/density_explorer.py` |
+| Density explorer data (density page) | `python scripts/density_explorer.py` |
 | Examples gallery thumbnails | `python scripts/build_gallery.py` |
 | Site | `python scripts/docs.py build` then `python scripts/docs.py serve` |
 

@@ -2,15 +2,20 @@
 
 ## Learn BEGE rewritten for economists
 
-- The home page presents the BEGE model in paragraphs: notation, the
-  cumulants and their two-factor structure, the Gaussian limit, and the
+- A new opening page introduces the model and the package, with four cards
+  (Learn BEGE, user manual, examples, reference), the authors, the citation
+  and a disclaimer.
+- A new page, The BEGE density, presents the model in paragraphs: notation,
+  the cumulants and their two-factor structure, the Gaussian limit, and the
   density as a convolution with a positive and a negative branch written
   with Tricomi's function, linked to the Whittaker form of Bekaert, Engstrom
-  and Ermolov (2015). Four cards lead to Learn BEGE, the user manual, the
-  examples and the reference.
-- The interactive density explorer sits in the probability-density section,
-  with figures of the two gamma components and four cases (Gaussian limit,
-  excess kurtosis, bad and good environment) that are also its presets.
+  and Ermolov (2015).
+- The interactive density explorer, in the probability-density section, is
+  the only picture of the density on the site. It shows the two building
+  blocks alone (one scale set to zero) and four characteristic cases
+  (Gaussian limit, excess kurtosis, bad and good environment), and compares
+  every density with a normal density of the same variance. The iid example
+  reports the density in tables instead of figures.
 - "BEGE-GARCH and BEGE-EGARCH" and "Other BEGE volatility models" are merged
   into one page, Volatility dynamics: the model $y_t=\mu_{t-1}+u_t$ with all
   notation, the log likelihood, Full BEGE-GJR, its three restrictions and

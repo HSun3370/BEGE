@@ -19,7 +19,7 @@ ASSETS = ROOT / "docs/_static/examples"
 
 # thumbnail name: (executed notebook, text that identifies the figure cell)
 GALLERY = {
-    "synthetic-iid": ("synthetic_iid.ipynb", 'label="Estimated density"'),
+    "synthetic-iid": ("synthetic_iid.ipynb", "def size_axis("),
     "synthetic-gjr": ("synthetic_gjr.ipynb", '["p", "n", "volatility"]'),
     "inflation": ("quarterly_inflation.ipynb", "full.plot_volatility("),
 }

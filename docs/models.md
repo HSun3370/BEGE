@@ -4,7 +4,7 @@
 
 # Volatility dynamics
 
-The [BEGE density](index.md) describes a single shock. This page lets the
+The [BEGE density](density.md) describes a single shock. This page lets the
 two shape parameters respond to past shocks, in the way the conditional
 variance responds to news in a GARCH model, and writes out every volatility
 specification in the package: the Full BEGE-GJR model, three restrictions of
@@ -69,7 +69,7 @@ The log likelihood is the sum of the log BEGE densities of the shocks,
 
 $$\mathcal L(\theta)=\sum_{t=1}^{T}\log f\bigl(y_t-\mu_{t-1};\ p_{t-1},\ n_{t-1},\ \sigma_p,\ \sigma_n\bigr),$$
 
-where $f$ is the [BEGE density](index.md#probability-density). One
+where $f$ is the [BEGE density](density.md#probability-density). One
 evaluation of $\mathcal L$ requires $T$ density evaluations, each at
 different shape parameters. Maximizing it from several starting points and
 computing standard errors from numerical derivatives requires many thousands
@@ -282,5 +282,5 @@ $\gamma_j\in[-0.5,0.5]$. Every draw satisfies the restrictions above.
 and searched.
 
 ```{raw} html
-<div class="bege-actions"><a class="md-button" href="index.html">← The BEGE density</a><a class="md-button md-button--primary" href="getting-started.html">Next · Overview and installation →</a></div>
+<div class="bege-actions"><a class="md-button" href="density.html">← The BEGE density</a><a class="md-button md-button--primary" href="getting-started.html">Next · Overview and installation →</a></div>
 ```
