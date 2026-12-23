@@ -14,6 +14,12 @@ one sample and then in a simulation study in which the sample size T grows.
 The iid page also shows how the density is evaluated. Start there if the
 BEGE density is new to you; the Full BEGE-GJR page adds time-varying shapes.
 
+```{toctree}
+:hidden:
+iid
+gjr-garch
+```
+
 ## How the simulation studies work
 
 - **Ten replications.** Each draws one long sample with its own seed and
@@ -49,12 +55,6 @@ hour in either study, about five core-hours per study in all, so with ten
 cores each study finishes in about 35 minutes. The largest fits take
 longest: about 23 minutes for iid BEGE at T = 100,000 and 14 minutes for
 Full BEGE-GJR at T = 32,000.
-
-```{toctree}
-:hidden:
-iid
-gjr-garch
-```
 
 ```{raw} html
 <div class="bege-actions"><a class="md-button md-button--primary" href="iid.html">Next · iid BEGE →</a></div>
