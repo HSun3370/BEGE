@@ -107,6 +107,7 @@ import pandas as pd
 
 import bege_current.api as bg
 
+plt.rcParams.update(bg.journal_rc())  # the style of the package's figures
 data = bg.datasets.load_quarterly_inflation(presample=True)
 data[["Inflation", "SPF"]].head().style.format("{:.3f}", na_rep="–")
 """)
@@ -119,20 +120,14 @@ summary.loc["skewness"] = sample.skew()
 summary.loc["kurtosis"] = sample.kurt() + 3
 summary.style.format("{:.3f}")
 """)
-    code("""fig, ax = plt.subplots(figsize=(9.5, 3.4), layout="constrained")
+    code("""fig, ax = plt.subplots(figsize=(6.5, 2.5), layout="constrained")
 dates = sample.index.to_timestamp()
-ax.plot(dates, sample["Inflation"], color="#257de0", lw=1.2, label="CPI inflation")
-ax.plot(dates, sample["SPF"], color="#f47230", lw=1.2, label="SPF forecast")
-ax.axhline(0, color="#8f8f8f", lw=0.8, ls=(0, (6, 4)))
-ax.set_title("Quarterly CPI inflation and the SPF forecast", loc="left", fontweight="bold")
-ax.set_ylabel("Percentage points per quarter", color="#666666")
-ax.grid(axis="y", color="#e7e7e7", lw=0.8)
-ax.spines[["top", "right", "left"]].set_visible(False)
-ax.spines["bottom"].set_color("#c2c2c2")
-ax.tick_params(length=0, colors="#666666")
-ax.legend(frameon=False, loc="upper right", ncols=2)
-plt.show()
-""")
+ax.plot(dates, sample["Inflation"], color="#257de0", label="CPI inflation")
+ax.plot(dates, sample["SPF"], color="#f47230", label="SPF forecast")
+ax.axhline(0, color="#8f8f8f", lw=0.6, ls="--")
+ax.set(ylabel="pp per quarter", title="Quarterly CPI inflation and the SPF forecast")
+ax.legend(loc="upper right", ncols=2)
+plt.show()""")
 
     # 2. Specification ----------------------------------------------------------
     md(r"""## 2. Specify the model

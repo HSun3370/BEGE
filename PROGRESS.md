@@ -169,6 +169,16 @@ their results) remain as command-line examples but no page uses them.
   checked identical) and cell 7 (`print(model)`) was regenerated. The
   inflation notebook still reflects the previous estimator (least-squares
   start); rerun it on the Mac to bring the estimation cells up to date.
+  On 2026-12-23 its ten figures were redrawn in the journal style the same
+  way: each model evaluated with `fix` at `examples/results/inflation/<name>_parameters.csv`
+  (paths within 3e-14 of the archived `<name>_paths.csv`), then only the
+  figure cells executed (data figure and setup cell restyled in
+  `scripts/build_inflation_notebook.py` too). The reference-model figure
+  (`scripts/build_reference_models.py`) is also journal style. Rerunning
+  `render_examples.py` re-evaluates the reference models and rewrites
+  `examples/results/inflation_reference/*` and `docs/_static/reference/*`
+  with differences in the 16th digit; those files were restored to the
+  committed versions.
 
 - **Journal-style figures (2026-12-23).** `graphics/tsaplots.py` was
   rewritten: serif type (Times New Roman, Times, Liberation Serif, Nimbus

@@ -69,15 +69,17 @@ def table(frame):
 
 def plot_references(results):
     import matplotlib.pyplot as plt
-    from matplotlib.dates import AutoDateLocator, ConciseDateFormatter
-    from matplotlib.ticker import MaxNLocator
 
-    from bege_current.graphics.tsaplots import COLORS, _style
+    from bege_current.graphics.tsaplots import COLORS, journal_style
 
-    with plt.rc_context(_style()):
-        fig, axes = plt.subplots(
-            3, 1, figsize=(10, 8), sharex=True, layout="constrained"
-        )
+    titles = [
+        r"Panel A: Conditional variance $V_t$",
+        r"Panel B: Conditional skewness $S_t$",
+        r"Panel C: Conditional kurtosis $K_t$",
+    ]
+    references = [None, (0.0, "symmetric"), (3.0, "normal")]
+    with journal_style():  # save inside the block: fonts are resolved when drawing
+        fig, axes = plt.subplots(3, 1, figsize=(6.5, 6.0), sharex=True, layout="constrained")
         for key, color, style in [
             ("full", COLORS["blue"], "-"),
             ("egarch", COLORS["orange"], (0, (5, 2.5))),
@@ -89,41 +91,31 @@ def plot_references(results):
                     paths[column],
                     color=color,
                     linestyle=style,
-                    lw=1.3,
+                    lw=1.0,
                     label=MODELS[key][0],
                 )
-        for ax, label in zip(
-            axes,
-            [
-                "Conditional variance (pp²)",
-                "Conditional skewness",
-                "Conditional kurtosis",
-            ],
-        ):
-            ax.set_title(label, loc="left", pad=8)
-            ax.grid(axis="y", color=COLORS["grid"], lw=0.8)
-            ax.set_axisbelow(True)
-            ax.spines[["top", "right", "left"]].set_visible(False)
-            ax.tick_params(length=0)
-            ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
-            ax.margins(x=0.01, y=0.12)
+        for ax, title, reference in zip(axes, titles, references):
+            ax.set_title(title)
+            if reference:
+                level, label = reference
+                ax.axhline(level, color=COLORS["observed"], lw=0.7, linestyle=(0, (4, 3)))
+                ax.annotate(
+                    label,
+                    xy=(1, level),
+                    xycoords=("axes fraction", "data"),
+                    xytext=(4, 0),
+                    textcoords="offset points",
+                    va="center",
+                    fontsize=7.5,
+                    fontstyle="italic",
+                    color=COLORS["muted"],
+                    annotation_clip=False,
+                )
+        axes[0].set_ylabel("(pp)²")
         axes[0].set_ylim(bottom=0)
-        axes[0].legend(frameon=False, ncols=2, loc="upper right")
-        axes[1].axhline(0, color=COLORS["muted"], lw=1.0, linestyle=(0, (6, 4)))
-        normal = axes[2].axhline(3, color=COLORS["muted"], lw=1.0, linestyle=(0, (6, 4)), label="Normal = 3")
-        axes[2].legend(handles=[normal], frameon=False, loc="upper right")
-        locator = AutoDateLocator(minticks=4, maxticks=7)
-        axes[2].xaxis.set_major_locator(locator)
-        axes[2].xaxis.set_major_formatter(ConciseDateFormatter(locator))
-        fig.suptitle(
-            "Quarterly inflation · selected research estimates",
-            x=0.01,
-            ha="left",
-            fontsize=12,
-            fontweight="bold",
-            color=COLORS["ink"],
-        )
-        fig.supxlabel("1969Q2–2026Q3 · 230 quarters", fontsize=8.5, color=COLORS["muted"])
+        low, high = axes[2].get_ylim()
+        axes[2].set_ylim(min(low, 3 - 0.06 * (high - 3)), high)  # room below the normal line
+        axes[0].legend(loc="upper right", ncols=2)
         fig.savefig(ASSETS / "inflation-reference-paths.svg")
         fig.savefig(ASSETS / "inflation-reference-paths.png", dpi=170)
         plt.close(fig)
