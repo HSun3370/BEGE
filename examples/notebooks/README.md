@@ -28,25 +28,24 @@ Use `--kernel NAME` if the desired environment has a named Jupyter kernel.
 The renderer uses the saved notebook outputs. Ordinary website builds do
 not rerun estimation or require Jupyter.
 
-## Density and large-sample recovery
+## Synthetic data
 
-`bege_density.ipynb` plots the PDF as its four parameters change, draws an iid
-sample, and estimates all four density parameters jointly.
-`parameter_recovery.ipynb` displays a five-replication experiment with sample
-sizes up to 100,000. Its reproducibility bundle includes the study script
-and CSV results expected beside the notebook. Set `RUN_STUDY=True` there
-to rerun the study instead of loading the saved estimates.
+`synthetic_iid.ipynb` evaluates the BEGE density, draws an iid sample from
+known parameters, estimates the four parameters and compares them with the
+truth. `synthetic_gjr.ipynb` does the same for one long Full BEGE-GJR path
+and also compares the filtered shapes with the true ones. Both end with the
+saved simulation study (ten replications, growing sample sizes T) read from
+`examples/results/recovery_iid` and `examples/results/recovery_gjr`.
 
 To regenerate from the repository root:
 
 ```bash
-python examples/density_recovery.py
-python scripts/build_density_notebooks.py
-python scripts/render_examples.py
+python examples/recovery_study.py iid --jobs 10   # hours; resumes if interrupted
+python examples/recovery_study.py gjr --jobs 10
+python scripts/build_synthetic_notebooks.py
 python scripts/docs.py build
 ```
 
-The first command can take several minutes. Each fit is checkpointed to CSV.
-The notebook builder accepts `--which density` or `--which recovery` and
-`--kernel NAME`. The recovery notebook uses saved study results by default.
-The earlier dynamic-model simulation remains a separate example.
+The studies save every fit as it finishes, so rerunning a command resumes
+it. The notebook builder accepts `--which iid` or `--which gjr`, `--render`
+(render the saved notebooks only) and `--kernel NAME`.

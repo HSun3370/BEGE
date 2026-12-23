@@ -85,16 +85,6 @@ def build_explorer_data():
     )
 
 
-def insert_explorer(page):
-    build_explorer_data()
-    page = Path(page)
-    source = page.read_text()
-    marker = "## The four parameters"
-    assert source.count(marker) == 1
-    source = source.replace(marker, EXPLORER + "\n" + marker, 1)
-    page.write_text(source)
-
-
 EXPLORER = """## Interactive PDF explorer
 
 Click a preset, or choose the four parameter values below. The PDF and its
@@ -128,3 +118,7 @@ moments update together. All settings describe a mean-zero innovation.
 </section>
 ```
 """
+
+
+if __name__ == "__main__":
+    build_explorer_data()

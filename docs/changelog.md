@@ -1,5 +1,19 @@
 # Change log
 
+## Examples restructure
+
+- The Examples section now has three entries: 1. Synthetic data, 2.
+  Inflation dynamics and 3. Stock return dynamics (in preparation).
+- Synthetic data has two executed pages, iid BEGE and Full BEGE-GJR. Each
+  simulates from known parameters, estimates the model and compares the
+  estimates with the truth, then shows a ten-replication simulation study
+  (`examples/recovery_study.py`): estimates, bias, RMSE and 95% coverage as
+  the sample size T grows.
+- The iid BEGE page absorbs the density-evaluation page and the earlier
+  density and parameter-recovery examples.
+- The inflation example offers its data download at the top and shows only
+  the columns the model uses.
+
 ## Five-step workflow
 
 - Added `load_timeseries`, `set_time_index` and `frequency_name`, with

@@ -1,4 +1,4 @@
-# Quarterly US inflation
+# 2. Inflation dynamics
 
 This example fits all five BEGE volatility processes to quarterly US
 inflation, with the same five steps as the
@@ -13,6 +13,10 @@ of an executed run.
 
 ## 1. Load the data
 
+**Download the data:**
+[quarterly CPI inflation and the SPF forecast (CSV)](../_static/examples/quarterly-inflation.csv)
+· [executed notebook](../_static/examples/quarterly-inflation.ipynb)
+
 The bundled snapshot is the 2026-10-20 `Inflation_Dynamics` vintage. CPI
 inflation is the percentage change in seasonally adjusted all-items CPI
 between quarter-end months: a quarterly rate, not an annualized one. CPI
@@ -23,7 +27,11 @@ the Philadelphia Fed's median GDP-deflator forecast from the
 already aligned with the quarter it forecasts.
 
 `presample=True` adds 1968Q4 and 1969Q1, so the model can build lagged
-inflation for the first estimation quarter, 1969Q2.
+inflation for the first estimation quarter, 1969Q2. The model builds its own
+lags, so only the `Inflation` and `SPF` columns are needed. The CSV download
+holds these two columns, presample quarters included, and
+`bg.load_timeseries("quarterly-inflation.csv", date="Date", freq="Q")` reads
+it into the same frame.
 
 :::::{container} bege-nb-cell
 
@@ -43,7 +51,7 @@ import pandas as pd
 import bege_current.api as bg
 
 data = bg.datasets.load_quarterly_inflation(presample=True)
-data.head()
+data[["Inflation", "SPF"]].head()
 ```
 
 
@@ -67,18 +75,10 @@ data.head()
     <tr style="text-align: right;">
       <th></th>
       <th>Inflation</th>
-      <th>Inflation_lag_1</th>
-      <th>Inflation_lag_2</th>
       <th>SPF</th>
-      <th>SPF_lag_1</th>
-      <th>SPF_shock</th>
     </tr>
     <tr>
       <th>Date</th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
       <th></th>
       <th></th>
     </tr>
@@ -88,46 +88,26 @@ data.head()
       <th>1968Q4</th>
       <td>1.424501</td>
       <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
-      <td>NaN</td>
     </tr>
     <tr>
       <th>1969Q1</th>
       <td>1.404494</td>
-      <td>1.424501</td>
-      <td>NaN</td>
       <td>0.813008</td>
-      <td>NaN</td>
-      <td>0.591486</td>
     </tr>
     <tr>
       <th>1969Q2</th>
       <td>1.385042</td>
-      <td>1.404494</td>
-      <td>1.424501</td>
       <td>0.800000</td>
-      <td>0.813008</td>
-      <td>0.585042</td>
     </tr>
     <tr>
       <th>1969Q3</th>
       <td>1.366120</td>
-      <td>1.385042</td>
-      <td>1.404494</td>
       <td>0.793651</td>
-      <td>0.800000</td>
-      <td>0.572469</td>
     </tr>
     <tr>
       <th>1969Q4</th>
       <td>1.617251</td>
-      <td>1.366120</td>
-      <td>1.385042</td>
       <td>0.775194</td>
-      <td>0.793651</td>
-      <td>0.842057</td>
     </tr>
   </tbody>
 </table>
@@ -1153,7 +1133,7 @@ for name, result in results.items():
     figure.savefig(output / f"{name}_paths.png", dpi=160)
     plt.close(figure)
 comparison.to_csv(output / "comparison.csv")
-sample.to_csv(output / "quarterly_inflation.csv", index_label="Date")
+data[["Inflation", "SPF"]].to_csv(output / "quarterly_inflation.csv", index_label="Date")
 summary.to_csv(output / "data_summary.csv", index_label="Statistic")
 settings = dict(specifications=names, mean="ARX(1,1)", method="slsqp", n_starts=5,
                 seed=20261222, cov_type="robust", output="inflation-results")

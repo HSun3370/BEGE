@@ -85,7 +85,7 @@ log_density = bege_logpdf(u, p, n, sigma_p=0.8, sigma_n=1.1)
 ```
 
 The function returns a NumPy array, including a length-one array for scalar
-inputs. See [density evaluation](density.md) for the numerical methods and
+inputs. See [how the density is evaluated](examples/synthetic/iid.md#how-the-density-is-evaluated) for the numerical methods and
 [the advanced guide](guide/advanced.md) for a density-only likelihood.
 
 ## Evaluate known coefficients

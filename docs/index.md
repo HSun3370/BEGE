@@ -53,7 +53,7 @@ positive and negative describe the direction of the surprise.
 | $\sigma_p$ | Positive gamma scale | Sets the positive component's size in observation units |
 | $\sigma_n$ | Negative gamma scale | Sets the negative component's size in observation units |
 | $V$ | Innovation variance | $p\sigma_p^2+n\sigma_n^2$ |
-| $N$ | Number of observations | Distinct from the shape parameter $n$ |
+| $T$ | Number of observations | Distinct from the shape parameter $n$ |
 
 Neither scale is the standard deviation of the entire innovation. If
 inflation is measured in percentage points, both scales are in percentage
@@ -107,7 +107,7 @@ amount $v+x$ that produces the observed difference. The lower limit ensures
 both amounts are nonnegative. This formula defines the density on the entire
 real line; it is unbounded at $u=n\sigma_n-p\sigma_p$ when $p+n\leq1$.
 The package evaluates the density through equivalent numerical expressions,
-as explained in [density evaluation](density.md).
+as explained in [how the density is evaluated](examples/synthetic/iid.md#how-the-density-is-evaluated).
 
 ## Use the same distribution in Python
 
@@ -122,7 +122,7 @@ draws = bg.bege_rvs(**parameters, size=1000, random_state=42)
 moments = bg.bege_moments(**parameters)
 ```
 
-The [sampling and MLE example](examples/density.md) extends this calculation:
+The [iid BEGE example](examples/synthetic/iid.md) extends this calculation:
 draw observations, estimate all four parameters, and compare the estimates
 with the generating values. [Installation instructions](getting-started.md)
 and [numerical limits](numerics.md) are available when you are ready to run it.
@@ -145,7 +145,6 @@ See [authors and citation](research.md) for the original BEGE paper.
 The BEGE density <self>
 models
 estimation/specifications
-density
 ```
 
 ```{toctree}
@@ -163,7 +162,9 @@ guide/advanced
 ```{toctree}
 :hidden:
 :caption: Numerical examples
-examples/index
+examples/synthetic/index
+examples/inflation
+examples/stocks
 ```
 
 ```{toctree}
