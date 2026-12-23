@@ -1,0 +1,42 @@
+{
+  "design": "gjr",
+  "description": "Full BEGE-GJR path with a constant mean",
+  "truth": {
+    "c": 0.1,
+    "p0": 0.45,
+    "n0": 0.3,
+    "rho_p": 0.7,
+    "rho_n": 0.6,
+    "phi_p_plus": 0.1,
+    "phi_p_minus": 0.2,
+    "phi_n_plus": 0.2,
+    "phi_n_minus": 0.1,
+    "sigma_p": 0.45,
+    "sigma_n": 0.3
+  },
+  "sizes": [
+    500,
+    1000,
+    2000,
+    4000,
+    8000,
+    16000,
+    32000
+  ],
+  "replications": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "seed": 20261222,
+  "n_starts": 5,
+  "burn": 1000,
+  "package_version": "1.0.0"
+}

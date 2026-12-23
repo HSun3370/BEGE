@@ -138,6 +138,7 @@ def replicate(job):
                 "inference_note": fit.inference_error or "",
                 "seconds": seconds,
                 "seed": fit.seed,
+                "n_starts": n_starts,
             }
         )
         pd.DataFrame(estimates).to_csv(estimates_file, index=False)
