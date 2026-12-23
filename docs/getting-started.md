@@ -56,12 +56,15 @@ result.plot()                                                            # 5. co
 
 ## The example in these pages
 
-The steps use one data set throughout: 1,200 months of a simulated series
-$y_t$ and a persistent predictor $x_t$, drawn from a Full BEGE-GJR model in
-which last month's $x$ predicts $y$. It ships with the package, describes no
-particular application, and comes with the parameters that generated it,
-so every estimate can be checked against the truth. Applications to observed
-data are in [Numerical examples](examples/index.md).
+The steps use one data set throughout: quarterly US CPI inflation from
+1969Q2 to 2026Q3 with the forecast of the Survey of Professional
+Forecasters, both bundled with the package. Inflation risk is asymmetric and
+changes over time, so the example asks a question a BEGE model is built for:
+does an inflation surprise thicken the upside or the downside tail of next
+quarter's distribution? Nothing in the methods is specific to inflation;
+they apply unchanged to returns, growth rates or spreads.
+[Numerical examples](examples/index.md) has more applications and
+simulation studies with known parameters.
 
 ## Working with an AI assistant
 

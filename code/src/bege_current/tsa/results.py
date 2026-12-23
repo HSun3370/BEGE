@@ -437,16 +437,24 @@ class BEGEResult:
         units=None,
         start=None,
         end=None,
+        shade=None,
+        panel_labels=None,
     ):
-        """Plot fitted paths and return an editable Matplotlib Figure.
+        """Plot fitted paths as a journal-style figure and return the Figure.
 
         By default, show the observed series and mean, variance, both shapes,
         skewness, kurtosis and standardized innovations. ``columns`` selects
         path names, with ``'mean'``, ``'shapes'`` and ``'volatility_fit'``
         as comparison panels. ``start`` and ``end`` select an inclusive range
         using the original index. ``units`` labels the observation units
-        without rescaling the data. Normal benchmarks are reference lines,
-        not confidence bands.
+        without rescaling the data. ``shade`` takes (start, end) pairs, such
+        as ``bg.datasets.nber_recessions()``, and shades them in every panel.
+        Panels are titled "Panel A: ..." when there are several; the figure
+        has no title unless ``title`` is given. Normal benchmarks are
+        reference lines, not confidence bands.
+
+        The data of every panel are columns of ``paths``; ``bg.journal_rc()``
+        gives the style for figures of your own.
         """
         from ..graphics.tsaplots import plot_paths
 
@@ -459,12 +467,15 @@ class BEGEResult:
             units=units,
             start=start,
             end=end,
+            shade=shade,
+            panel_labels=panel_labels,
         )
 
     def plot_moments(self, *, ncols=1, **kwargs):
         """Plot conditional variance, skewness and kurtosis on a shared time axis.
 
-        Accepts the figure size, title, units, start and end options of ``plot``.
+        Accepts the figure size, title, units, start, end and shade options of
+        ``plot``.
         """
         return self.plot(["variance", "skewness", "kurtosis"], ncols=ncols, **kwargs)
 

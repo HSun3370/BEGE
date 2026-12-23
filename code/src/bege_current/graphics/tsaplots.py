@@ -1,11 +1,20 @@
-"""Date-aware plots of fitted and fixed BEGE results.
+"""Date-aware plots of fitted and fixed BEGE results, styled as journal figures.
+
+The figures follow the conventions of figures in economics and finance
+journals: serif type with the model's symbols typeset, thin lines, axes on
+the left and bottom with outward ticks, no grid, no fills, panel titles of
+the form "Panel A: ...", and the figure title left to the caption. Colors
+follow one rule: blue for a single series and for the good-environment
+shape p, orange for the bad-environment shape n, gray for observed data and
+reference lines.
 
 Every function returns a Matplotlib ``Figure`` and leaves the global
-Matplotlib style unchanged. Colors follow one rule: blue for a single
-series and for the good-environment shape p, orange for the bad-environment
-shape n, and
-gray for observed data. Reference lines are dashed and labeled.
+Matplotlib style unchanged. The data behind every panel are columns of
+``result.paths``, so any figure can be redrawn from them; ``journal_rc`` and
+``journal_style`` apply the same style to figures of your own.
 """
+
+from contextlib import contextmanager
 
 import numpy as np
 import pandas as pd
@@ -17,7 +26,8 @@ COLORS = {
     "ink": "#191919",
     "muted": "#666666",
     "grid": "#e7e7e7",
-    "axis": "#c2c2c2",
+    "axis": "#191919",
+    "shade": "#e6e6e6",
     # Names used by earlier versions.
     "primary": "#257de0",
     "secondary": "#f47230",
@@ -34,40 +44,28 @@ DEFAULT_COLUMNS = (
 )
 SPECIAL = ("mean", "shapes", "volatility_fit")
 TITLES = {
-    "mean": "Observed series and conditional mean",
-    "shapes": "Gamma shapes pₜ and nₜ",
-    "p": "Good-environment shape pₜ",
-    "n": "Bad-environment shape nₜ",
-    "variance": "Conditional variance Vₜ",
-    "volatility": "Conditional volatility",
-    "volatility_fit": "Conditional volatility and absolute innovations",
-    "skewness": "Conditional skewness Sₜ",
-    "kurtosis": "Conditional kurtosis Kₜ",
-    "excess_kurtosis": "Conditional excess kurtosis",
-    "residual": "Innovations",
+    "mean": "Observations and conditional mean",
+    "observed": "Observations",
+    "shapes": r"Gamma shapes $p_t$ and $n_t$",
+    "p": r"Good-environment shape $p_t$",
+    "n": r"Bad-environment shape $n_t$",
+    "variance": r"Conditional variance $V_t$",
+    "volatility": r"Conditional volatility $\sqrt{V_t}$",
+    "volatility_fit": r"Conditional volatility $\sqrt{V_t}$ and absolute innovations",
+    "skewness": r"Conditional skewness $S_t$",
+    "kurtosis": r"Conditional kurtosis $K_t$",
+    "excess_kurtosis": r"Conditional excess kurtosis $K_t-3$",
+    "residual": r"Innovations $u_t$",
     "standardized_residual": "Standardized innovations",
-    "positive_variance": "Good-environment variance σₚ²pₜ",
-    "negative_variance": "Bad-environment variance σₙ²nₜ",
+    "positive_variance": r"Good-environment variance $\sigma_p^2\,p_t$",
+    "negative_variance": r"Bad-environment variance $\sigma_n^2\,n_t$",
     "log_density": "Log density",
 }
+# Reference level and the label printed beside it, right of the panel.
 REFERENCES = {
-    "skewness": (0.0, "Symmetric = 0"),
-    "kurtosis": (3.0, "Normal = 3"),
-    "excess_kurtosis": (0.0, "Normal = 0"),
-}
-SUBTITLES = {
-    "variance": "Variance of the next surprise, given the past",
-    "volatility": "Square root of the conditional variance",
-    "skewness": "Dashed line: symmetric distribution, 0",
-    "kurtosis": "Dashed line: normal distribution, 3",
-    "excess_kurtosis": "Dashed line: normal distribution, 0",
-    "p": "Shape of the good-environment gamma shock",
-    "n": "Shape of the bad-environment gamma shock",
-    "residual": "Observed value minus conditional mean",
-    "standardized_residual": "Innovation over conditional volatility; dashed lines at ±2",
-    "positive_variance": "Variance contributed by the good-environment shock",
-    "negative_variance": "Variance contributed by the bad-environment shock",
-    "log_density": "Contribution to the log likelihood",
+    "skewness": (0.0, "symmetric"),
+    "kurtosis": (3.0, "normal"),
+    "excess_kurtosis": (0.0, "normal"),
 }
 POSITIVE = (
     "variance",
@@ -79,86 +77,119 @@ POSITIVE = (
 NEEDLES = ("residual", "standardized_residual")
 
 
-def _fonts():
+def _serif_fonts():
     from matplotlib import font_manager
 
     available = {f.name for f in font_manager.fontManager.ttflist}
-    preferred = ["Helvetica Neue", "Helvetica", "Arial", "Liberation Sans"]
-    return [f for f in preferred if f in available] + ["DejaVu Sans"]
+    preferred = ["Times New Roman", "Times", "Liberation Serif", "Nimbus Roman"]
+    return [f for f in preferred if f in available] + ["STIXGeneral", "DejaVu Serif"]
 
 
-def _style():
+def journal_rc():
+    """Matplotlib settings of the journal style, as a dict for ``rcParams``.
+
+    ``plt.rcParams.update(bg.journal_rc())`` styles every later figure of a
+    session; ``with bg.journal_style():`` styles the figures made inside
+    the block.
+    """
+    from cycler import cycler
+
+    ink = COLORS["ink"]
     return {
-        "font.family": _fonts(),
-        "font.size": 9.5,
-        "axes.titlesize": 10.5,
-        "axes.titleweight": "bold",
-        "axes.titlecolor": COLORS["ink"],
-        "axes.labelsize": 8.5,
-        "axes.labelcolor": COLORS["muted"],
-        "axes.edgecolor": COLORS["axis"],
-        "axes.linewidth": 0.8,
-        "xtick.labelsize": 8.5,
-        "ytick.labelsize": 8.5,
-        "xtick.color": COLORS["muted"],
-        "ytick.color": COLORS["muted"],
-        "text.color": COLORS["ink"],
-        "legend.fontsize": 8.5,
+        # Concrete names, not "serif": a generic family is resolved when the
+        # figure is drawn, which in a notebook is after the style is undone.
+        "font.family": _serif_fonts(),
+        "font.serif": _serif_fonts(),
+        "mathtext.fontset": "stix",
+        "font.size": 9,
+        "axes.titlesize": 9.5,
+        "axes.titleweight": "normal",
+        "axes.titlelocation": "left",
+        "axes.titlepad": 7,
+        "axes.titlecolor": ink,
+        "axes.labelsize": 9,
+        "axes.labelcolor": ink,
+        "axes.edgecolor": ink,
+        "axes.linewidth": 0.6,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "axes.grid": False,
+        "axes.prop_cycle": cycler(
+            color=[COLORS["blue"], COLORS["orange"], COLORS["observed"], ink]
+        ),
+        "xtick.direction": "out",
+        "ytick.direction": "out",
+        "xtick.major.size": 3,
+        "ytick.major.size": 3,
+        "xtick.major.width": 0.6,
+        "ytick.major.width": 0.6,
+        "xtick.minor.size": 1.6,
+        "ytick.minor.size": 1.6,
+        "xtick.minor.width": 0.5,
+        "ytick.minor.width": 0.5,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+        "xtick.color": ink,
+        "ytick.color": ink,
+        "text.color": ink,
+        "legend.fontsize": 8,
+        "legend.frameon": False,
+        "lines.linewidth": 1.0,
+        "lines.solid_capstyle": "round",
+        "lines.solid_joinstyle": "round",
         "figure.facecolor": "white",
         "axes.facecolor": "white",
         "savefig.facecolor": "white",
-        "lines.solid_capstyle": "round",
-        "lines.solid_joinstyle": "round",
     }
 
 
-def _status(result):
-    if result.optimizer_result is None:
-        return "Fixed coefficients"
-    return "Optimizer converged" if result.converged else "Convergence unconfirmed"
+@contextmanager
+def journal_style():
+    """Context manager that draws the figures made inside it in the journal style.
+
+    Show or save each figure inside the block, because Matplotlib reads some
+    settings when a figure is drawn.
+    """
+    import matplotlib.pyplot as plt
+
+    with plt.rc_context(journal_rc()):
+        yield
 
 
-def _sample_text(paths, index, dates, is_date):
-    n = len(paths)
-    if isinstance(index, pd.PeriodIndex):
-        return f"{index[0]} – {index[-1]} · {n:,} observations"
-    if is_date:
-        return f"{dates[0]:%Y-%m-%d} – {dates[-1]:%Y-%m-%d} · {n:,} observations"
-    return f"{n:,} observations"
-
-
-def _end_label(ax, x, y, color, text):
-    """Mark the last point with a ringed dot and its value."""
-    ax.scatter(
-        [x], [y], s=22, color=color, edgecolors="white", linewidths=1.3, zorder=5
+def _style_axis(ax):
+    """Fix fonts and ticks on the axis, so the look survives a later draw."""
+    ink = COLORS["ink"]
+    ax.tick_params(
+        axis="both",
+        which="both",
+        direction="out",
+        colors=ink,
+        labelsize=8,
+        width=0.6,
     )
-    ax.annotate(
-        text,
-        xy=(x, y),
-        xytext=(6, 0),
-        textcoords="offset points",
-        va="center",
-        ha="left",
-        fontsize=8.5,
-        color=COLORS["ink"],
-        annotation_clip=False,
-    )
+    ax.tick_params(axis="both", which="major", length=3)
+    try:
+        ax.tick_params(labelfontfamily=_serif_fonts())
+    except (TypeError, ValueError):  # Matplotlib < 3.8
+        pass
 
 
-def _format_value(value):
-    magnitude = abs(value)
-    if magnitude == 0:
-        return "0"
-    if magnitude >= 100:
-        return f"{value:,.0f}"
-    if magnitude >= 1:
-        return f"{value:.2f}"
-    digits = min(6, 1 - int(np.floor(np.log10(magnitude))))
-    return f"{value:.{digits}f}"
-
-
-def _reference(ax, level):
-    ax.axhline(level, color=COLORS["muted"], lw=1.1, linestyle=(0, (6, 4)), zorder=2)
+def _reference(ax, level, label=None):
+    ax.axhline(level, color=COLORS["observed"], lw=0.7, linestyle=(0, (4, 3)), zorder=2)
+    if label:
+        ax.annotate(
+            label,
+            xy=(1, level),
+            xycoords=("axes fraction", "data"),
+            xytext=(4, 0),
+            textcoords="offset points",
+            ha="left",
+            va="center",
+            fontsize=7.5,
+            fontstyle="italic",
+            color=COLORS["muted"],
+            annotation_clip=False,
+        )
 
 
 def _ylabel(column, units):
@@ -172,33 +203,17 @@ def _ylabel(column, units):
 
 
 def _draw(ax, column, dates, paths):
+    """Draw one panel; return True when it needs a legend."""
     x = dates
     if column == "mean":
-        ax.plot(x, paths.observed, color=COLORS["observed"], lw=1.1, label="Observed")
+        ax.plot(x, paths.observed, color=COLORS["observed"], lw=0.8, label="Observed")
         ax.plot(
-            x, paths["mean"], color=COLORS["blue"], lw=1.6, label="Conditional mean"
+            x, paths["mean"], color=COLORS["blue"], lw=1.0, label="Conditional mean"
         )
         return True
     if column == "shapes":
-        ax.plot(x, paths.p, color=COLORS["blue"], lw=1.6, label="p, good environment")
-        ax.plot(x, paths.n, color=COLORS["orange"], lw=1.6, label="n, bad environment")
-        p_end, n_end = float(paths.p.iloc[-1]), float(paths.n.iloc[-1])
-        low, high = (
-            np.nanmin(paths[["p", "n"]].to_numpy()),
-            np.nanmax(paths[["p", "n"]].to_numpy()),
-        )
-        apart = abs(p_end - n_end) > 0.12 * max(high - low, 1e-12)
-        for value, color, name in (
-            (p_end, COLORS["blue"], "p"),
-            (n_end, COLORS["orange"], "n"),
-        ):
-            _end_label(
-                ax,
-                x[-1],
-                value,
-                color,
-                f"{name} {_format_value(value)}" if apart else "",
-            )
+        ax.plot(x, paths.p, color=COLORS["blue"], lw=1.0, label=r"$p_t$ (good)")
+        ax.plot(x, paths.n, color=COLORS["orange"], lw=1.0, label=r"$n_t$ (bad)")
         ax.set_ylim(bottom=0)
         return True
     if column == "volatility_fit":
@@ -206,44 +221,79 @@ def _draw(ax, column, dates, paths):
             x,
             paths.volatility,
             color=COLORS["blue"],
-            lw=1.6,
-            label="Conditional volatility",
+            lw=1.0,
+            label=r"Conditional volatility $\sqrt{V_t}$",
             zorder=3,
         )
         ax.scatter(
             x,
             np.abs(paths.residual),
-            s=9,
+            s=5,
             color=COLORS["observed"],
-            alpha=0.6,
+            alpha=0.8,
             linewidths=0,
-            label="|Innovation|",
+            label=r"Absolute innovation $|u_t|$",
             zorder=2,
-        )
-        ax.fill_between(
-            x, 0, paths.volatility.to_numpy(), color=COLORS["blue"], alpha=0.08, lw=0
         )
         ax.set_ylim(bottom=0)
         return True
     values = paths[column]
-    color = COLORS["orange"] if column == "n" else COLORS["blue"]
+    color = COLORS["orange"] if column in ("n", "negative_variance") else COLORS["blue"]
     if column in NEEDLES:
-        ax.vlines(x, 0, values.to_numpy(), color=color, lw=0.9, alpha=0.75, zorder=3)
-        ax.axhline(0, color=COLORS["axis"], lw=0.8, zorder=2, label="_baseline")
+        ax.vlines(x, 0, values.to_numpy(), color=color, lw=0.6, zorder=3)
+        ax.axhline(0, color=COLORS["ink"], lw=0.5, zorder=2, label="_baseline")
         if column == "standardized_residual":
             for level in (-2, 2):
-                _reference(ax, level)
+                _reference(ax, level, f"{level:+d}".replace("-", "\u2212"))
         return False
-    ax.plot(x, values, color=color, lw=1.6, zorder=3)
+    ax.plot(x, values, color=color, lw=1.0, zorder=3)
     if column in POSITIVE:
-        ax.fill_between(x, 0, values.to_numpy(), color=color, alpha=0.08, lw=0)
         ax.set_ylim(bottom=0)
     if column in REFERENCES:
-        _reference(ax, REFERENCES[column][0])
-    _end_label(
-        ax, x[-1], float(values.iloc[-1]), color, _format_value(float(values.iloc[-1]))
-    )
+        _reference(ax, *REFERENCES[column])
     return False
+
+
+def _periods(shade, index):
+    """Return (start, end) timestamps of the periods to shade."""
+    if shade is None:
+        return []
+    if isinstance(shade, pd.DataFrame):
+        pairs = list(shade.iloc[:, :2].itertuples(index=False, name=None))
+    else:
+        pairs = list(shade)
+    out = []
+    for start, end in pairs:
+        start = pd.Period(start) if isinstance(start, str) else start
+        end = pd.Period(end) if isinstance(end, str) else end
+        lo = start.start_time if isinstance(start, pd.Period) else pd.Timestamp(start)
+        hi = end.end_time if isinstance(end, pd.Period) else pd.Timestamp(end)
+        out.append((lo, hi))
+    return out
+
+
+def _date_axis(ax, dates):
+    from matplotlib.dates import (
+        AutoDateLocator,
+        ConciseDateFormatter,
+        DateFormatter,
+        YearLocator,
+    )
+
+    years = (dates[-1] - dates[0]).days / 365.25
+    if years >= 5:
+        base = next(
+            b for b, span in ((20, 80), (10, 30), (5, 12), (2, 0)) if years >= span
+        )
+        ax.xaxis.set_major_locator(YearLocator(base))
+        ax.xaxis.set_major_formatter(DateFormatter("%Y"))
+        ax.xaxis.set_minor_locator(YearLocator(max(base // 2, 1) if base > 2 else 1))
+    else:
+        locator = AutoDateLocator(minticks=4, maxticks=8)
+        ax.xaxis.set_major_locator(locator)
+        ax.xaxis.set_major_formatter(ConciseDateFormatter(locator, show_offset=False))
+    pad = (dates[-1] - dates[0]) * 0.01
+    ax.set_xlim(dates[0] - pad, dates[-1] + pad)
 
 
 def plot_paths(
@@ -256,6 +306,8 @@ def plot_paths(
     units=None,
     start=None,
     end=None,
+    shade=None,
+    panel_labels=None,
 ):
     """Plot conditional paths of a result and return the Figure.
 
@@ -270,17 +322,25 @@ def plot_paths(
     ncols : int
         Panels per row.
     figsize : (width, height), optional
-        Figure size in inches.
+        Figure size in inches; the default is 6.5 inches wide, the text width
+        of a journal page.
     title : str, optional
-        Figure heading; defaults to the variable and volatility model.
+        Figure title. None by default: in a paper the caption carries it.
     units : str, optional
         Observation units for axis labels, such as ``"pp"``. Data are not
         rescaled.
     start, end : label, optional
         Inclusive range of the original index to show.
+    shade : sequence of (start, end) pairs or DataFrame, optional
+        Periods to shade in every panel, such as recessions; the first two
+        columns of a DataFrame are read as start and end.
+        ``bg.datasets.nber_recessions()`` returns the US business-cycle
+        contractions.
+    panel_labels : bool, optional
+        Prefix panel titles with "Panel A:", "Panel B:" and so on. Default:
+        when there is more than one panel.
     """
     import matplotlib.pyplot as plt
-    from matplotlib.dates import AutoDateLocator, ConciseDateFormatter
     from matplotlib.ticker import MaxNLocator
 
     columns = DEFAULT_COLUMNS if columns is None else columns
@@ -297,101 +357,69 @@ def plot_paths(
     index = paths.index
     dates = index.to_timestamp() if isinstance(index, pd.PeriodIndex) else index
     is_date = isinstance(dates, pd.DatetimeIndex)
+    periods = _periods(shade, index) if is_date else []
     ncols = min(ncols, len(columns))
     nrows = (len(columns) + ncols - 1) // ncols
     if figsize is None:
-        width = 11.0 if ncols > 1 else 9.5
-        height = (2.6 if len(columns) > 1 else 3.3) * nrows + 0.75
-        figsize = (width, height)
-    header_inches = 0.62
-    with plt.rc_context(_style()):
+        height = (1.85 if ncols > 1 else 1.75) * nrows if len(columns) > 1 else 2.4
+        figsize = (6.5, height + 0.25)
+    labels = len(columns) > 1 if panel_labels is None else bool(panel_labels)
+    with plt.rc_context(journal_rc()):
         fig = plt.figure(figsize=figsize, layout="constrained")
-        fig.get_layout_engine().set(h_pad=0.06, hspace=0.07, w_pad=0.06, wspace=0.06)
-        header, body = fig.subfigures(
-            2, 1, height_ratios=[header_inches, max(figsize[1] - header_inches, 0.5)]
-        )
-        model = result.model
-        heading = title or f"{model.endog_name} · {model.volatility.name}"
-        header.text(
-            0.012,
-            0.88,
-            heading,
-            fontsize=14,
-            fontweight="bold",
-            color=COLORS["ink"],
-            va="top",
-        )
-        header.text(
-            0.012,
-            0.34,
-            f"{_sample_text(paths, index, dates, is_date)} · {_status(result)}",
-            fontsize=9.5,
-            color=COLORS["muted"],
-            va="top",
-        )
-        axes = body.subplots(nrows, ncols, sharex=True, squeeze=False)
-        for ax, column in zip(axes.flat, columns):
-            ax.spines[["top", "right", "left"]].set_visible(False)
-            ax.grid(axis="y", color=COLORS["grid"], linewidth=0.8)
-            ax.set_axisbelow(True)
-            ax.tick_params(axis="both", length=0, pad=5)
-            ax.yaxis.set_major_locator(MaxNLocator(nbins=4, min_n_ticks=3))
+        fig.get_layout_engine().set(h_pad=0.05, hspace=0.06, w_pad=0.05, wspace=0.05)
+        if title:
+            fig.suptitle(title, x=0.01, ha="left", fontsize=10.5)
+        axes = fig.subplots(nrows, ncols, sharex=True, squeeze=False)
+        for number, (ax, column) in enumerate(zip(axes.flat, columns)):
+            for lo, hi in periods:
+                if hi >= dates[0] and lo <= dates[-1]:
+                    ax.axvspan(
+                        max(lo, dates[0]),
+                        min(hi, dates[-1]),
+                        color=COLORS["shade"],
+                        lw=0,
+                        zorder=0,
+                    )
             legend = _draw(ax, column, dates, paths)
-            ax.set_title(
-                TITLES.get(column, column.replace("_", " ").capitalize()),
-                loc="left",
-                pad=21,
-            )
-            ax.set_ylabel(_ylabel(column, units), labelpad=6)
+            legend_columns = 2 if ncols == 1 else 1
+            heading = TITLES.get(column, column.replace("_", " ").capitalize())
+            if labels:
+                heading = f"Panel {chr(65 + number)}: {heading}"
+            ax.set_title(heading)
+            ax.set_ylabel(_ylabel(column, units))
+            ax.yaxis.set_major_locator(MaxNLocator(nbins=4, min_n_ticks=3))
+            _style_axis(ax)
             if legend:
                 ax.legend(
-                    loc="lower left",
-                    bbox_to_anchor=(0.0, 1.0),
-                    ncols=2,
+                    loc="upper left",
+                    ncols=legend_columns,
                     frameon=False,
-                    handlelength=1.4,
-                    columnspacing=1.4,
-                    borderaxespad=0.15,
-                    borderpad=0.0,
+                    handlelength=1.6,
+                    columnspacing=1.2,
+                    borderaxespad=0.2,
                     handletextpad=0.5,
-                    markerscale=1.6,
-                    fontsize=8.5,
-                    labelcolor=COLORS["muted"],
+                    markerscale=1.8,
+                    fontsize=8,
                 )
-            elif SUBTITLES.get(column):
-                ax.annotate(
-                    SUBTITLES[column],
-                    xy=(0, 1),
-                    xycoords="axes fraction",
-                    xytext=(0, 5),
-                    textcoords="offset points",
-                    fontsize=8.5,
-                    color=COLORS["muted"],
-                    va="bottom",
-                    ha="left",
-                )
-            try:
-                ax.tick_params(labelfontfamily=_fonts())
-            except (TypeError, ValueError):  # Matplotlib < 3.8
-                pass
             low, high = ax.get_ylim()
-            if column not in POSITIVE and column != "shapes":
+            room = (
+                (0.16 if legend_columns == 2 else 0.24) * (high - low)
+                if legend
+                else 0.0
+            )
+            if column in POSITIVE or column == "shapes":
+                ax.set_ylim(top=high + room)
+            else:
                 pad = 0.06 * (high - low)
-                ax.set_ylim(low - pad, high + pad)
+                ax.set_ylim(low - pad, high + pad + room)
         for ax in list(axes.flat)[len(columns) :]:
             ax.remove()
         first = axes.flat[0]
         if is_date:
-            locator = AutoDateLocator(minticks=4, maxticks=8)
-            first.xaxis.set_major_locator(locator)
-            first.xaxis.set_major_formatter(
-                ConciseDateFormatter(locator, show_offset=False)
-            )
-            span = dates[-1] - dates[0]
-            first.set_xlim(dates[0] - span * 0.01, dates[-1] + span * 0.07)
+            _date_axis(first, dates)
         else:
             positions = np.asarray(dates, dtype=float)
             span = positions[-1] - positions[0] if len(positions) > 1 else 1.0
-            first.set_xlim(positions[0] - 0.01 * span, positions[-1] + 0.07 * span)
+            first.set_xlim(positions[0] - 0.01 * span, positions[-1] + 0.01 * span)
             first.xaxis.set_major_locator(MaxNLocator(nbins=6, integer=True))
     return fig

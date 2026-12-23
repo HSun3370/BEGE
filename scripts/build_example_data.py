@@ -1,10 +1,10 @@
-"""Write the simulated monthly data set used by the Getting started pages.
+"""Write the simulated monthly data set bundled with the package.
 
 The series y is drawn from a Full BEGE-GJR model with an ARX mean in which
 last month's predictor x forecasts y. x is a Gaussian AR(1) with unit
 variance. Nothing in the data refers to a particular application, and the
-parameters that generated them ship with them, so every estimate in the
-guide can be compared with the truth:
+parameters that generated them ship with them, so every estimate can be
+compared with the truth:
 
     python scripts/build_example_data.py
 

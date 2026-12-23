@@ -23,6 +23,7 @@ from .distributions.api import (
     log_hyperu_integral_derivatives,
 )
 from .graphics import api as graphics
+from .graphics.api import journal_rc, journal_style
 from .iolib.summary import ModelSpecification, ResultSummary
 from .tsa import api as tsa
 from .tsa.api import (
@@ -79,5 +80,7 @@ __all__ = [
     "tsa",
     "distributions",
     "graphics",
+    "journal_rc",
+    "journal_style",
     "__version__",
 ]

@@ -21,9 +21,9 @@ published release. The distribution name is `bege-current`, version `1.0.0`.
 ```python
 import bege_current.api as bg
 
-data = bg.datasets.load_simulated_monthly()                    # 1. data
-model = bg.BEGE(data, endog="y", exog="x", exog_lags=[1],      # 2. specification
-                lags=1, volatility="full")
+data = bg.datasets.load_quarterly_inflation(presample=True)    # 1. data
+model = bg.BEGE(data, endog="Inflation", exog="SPF", lags=1,   # 2. specification
+                start="1969Q2", volatility="full")
 result = model.fit(seed=1)                                     # 3. estimation
 print(result.summary())                                        # 4. results
 figure = result.plot()                                         # 5. conditional distributions
@@ -52,6 +52,7 @@ result.parameter_table           # estimates, robust standard errors, z, p-value
 result.moment_summary()          # quantiles of V_t, S_t, K_t, p_t, n_t over the sample
 result.paths                     # every conditional path, indexed by date
 result.plot_volatility()         # also plot_moments, plot_shapes, plot_fit, plot
+plt.rcParams.update(bg.journal_rc())  # the same journal style for your own figures
 ```
 
 Robust standard errors are computed after a converged fit, and the summary
@@ -72,8 +73,10 @@ python examples/synthetic_recovery.py --sizes 200 600 --replications 2 --maxiter
 python examples/quarterly_inflation.py --maxiter 60
 ```
 
-The package bundles a simulated monthly data set with its true parameters,
-and the quarterly inflation snapshot with provenance notes.
+The package bundles the quarterly inflation snapshot with provenance notes,
+used throughout the user manual, and a simulated monthly data set with its
+true parameters. `bg.datasets.nber_recessions()` returns NBER recession
+dates for shading figures.
 Examples include all five specifications. Stock return data and estimation
 are reserved for the coauthor in `examples/stock_returns.py`.
 

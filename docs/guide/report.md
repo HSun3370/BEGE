@@ -12,7 +12,7 @@ distribution of the conditional moments over the sample.
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [8]:</div>
+<div class="bege-nb-prompt">In [10]:</div>
 ```
 
 ```python
@@ -22,11 +22,11 @@ print(result.summary())
 
 ```{raw} html
 <div class="bege-nb-output"><pre>=======================================================================================
-                                 BEGE model results: y
+                             BEGE model results: Inflation
 =======================================================================================
 Model specification
 ---------------------------------------------------------------------------------------
-Mean         yₜ = c + ρ₁ yₜ₋₁ + φ₁ xₜ₋₁ + uₜ
+Mean         Inflationₜ = c + ρ₁ Inflationₜ₋₁ + φ₁ SPFₜ + uₜ
 Innovation   uₜ = σₚ(Gₚ,ₜ − pₜ) − σₙ(Gₙ,ₜ − nₜ),   Gₚ,ₜ ~ Γ(pₜ, 1),  Gₙ,ₜ ~ Γ(nₜ, 1)
 Shapes       pₜ = p₀ + ρₚ pₜ₋₁ + [φₚ⁺ (uₜ₋₁⁺)² + φₚ⁻ (uₜ₋₁⁻)²] / (2σₚ²)
              nₜ = n₀ + ρₙ nₜ₋₁ + [φₙ⁺ (uₜ₋₁⁺)² + φₙ⁻ (uₜ₋₁⁻)²] / (2σₙ²)
@@ -37,47 +37,47 @@ Moments      Vₜ = pₜσₚ² + nₜσₙ²
 =======================================================================================
 Mean model
 ---------------------------------------------------------------------------------------
-                     coef   std err       z  P&gt;|z|    [0.025    0.975]
-c     Intercept    0.5015    0.0648   7.737  0.000    0.3745    0.6285
-ρ₁    yₜ₋₁         0.1568    0.0308   5.092  0.000    0.0964    0.2172
-φ₁    xₜ₋₁         0.5220    0.0472  11.064  0.000    0.4295    0.6145
+                        coef   std err       z  P&gt;|z|    [0.025    0.975]
+c     Intercept       0.1810    0.0672   2.694  0.007    0.0493    0.3126
+ρ₁    Inflationₜ₋₁    0.1079    0.0538   2.005  0.045    0.0024    0.2134
+φ₁    SPFₜ            0.7936    0.0891   8.905  0.000    0.6189    0.9683
 =======================================================================================
 Volatility model
 ---------------------------------------------------------------------------------------
                                       coef   std err       z  P&gt;|z|    [0.025    0.975]
-p₀    Good shape: intercept         0.5284    0.1999   2.643  0.008    0.1366    0.9202
-n₀    Bad shape: intercept          0.3111    0.1193   2.607  0.009    0.0772    0.5450
-ρₚ    Good shape: persistence       0.6784    0.0707   9.596  0.000    0.5398    0.8170
-ρₙ    Bad shape: persistence        0.4587    0.1168   3.927  0.000    0.2298    0.6876
-φₚ⁺   Good shape: loading, u &gt; 0    0.2671    0.0773   3.454  0.001    0.1155    0.4186
-φₚ⁻   Good shape: loading, u ≤ 0    0.0600    0.0532   1.127  0.260   -0.0443    0.1643
-φₙ⁺   Bad shape: loading, u &gt; 0     0.0557    0.1078   0.517  0.605   -0.1556    0.2670
-φₙ⁻   Bad shape: loading, u ≤ 0     0.5028    0.1208   4.164  0.000    0.2661    0.7394
-σₚ    Good-environment scale        0.9194    0.1067   8.615  0.000    0.7102    1.1286
-σₙ    Bad-environment scale         1.6036    0.2249   7.130  0.000    1.1628    2.0445
+p₀    Good shape: intercept         0.0566    0.0170   3.325  0.001    0.0233    0.0900
+n₀    Bad shape: intercept          0.0440    0.0416   1.058  0.290   -0.0376    0.1256
+ρₚ    Good shape: persistence       0.9546    0.0132  72.123  0.000    0.9286    0.9805
+ρₙ    Bad shape: persistence        0.4319    0.0429  10.076  0.000    0.3479    0.5159
+φₚ⁺   Good shape: loading, u &gt; 0    0.0006    0.0044   0.140  0.889   -0.0081    0.0093
+φₚ⁻   Good shape: loading, u ≤ 0    0.0258    0.0115   2.242  0.025    0.0032    0.0484
+φₙ⁺   Bad shape: loading, u &gt; 0     1.0552    0.0908  11.624  0.000    0.8773    1.2332
+φₙ⁻   Bad shape: loading, u ≤ 0     0.0508    0.0737   0.689  0.491   -0.0937    0.1952
+σₚ    Good-environment scale        0.2902    0.0615   4.722  0.000    0.1697    0.4106
+σₙ    Bad-environment scale         0.5051    0.0871   5.801  0.000    0.3344    0.6757
 =======================================================================================
 Estimation
 ---------------------------------------------------------------------------------------
-Dep. variable:                           y   Log likelihood:                  -2625.013
-Mean model:                         ARX(1)   AIC:                              5276.027
-Volatility model:                Full BEGE   BIC:                              5342.187
-Distribution:                         BEGE   HQIC:                             5300.950
+Dep. variable:                   Inflation   Log likelihood:                   -171.620
+Mean model:                         ARX(1)   AIC:                               369.239
+Volatility model:                Full BEGE   BIC:                               413.934
+Distribution:                         BEGE   HQIC:                              387.268
 Method:                 Maximum likelihood   Df model:                               13
 Optimizer:                           SLSQP   Converged:                             Yes
-Sample:                  1926-02 – 2025-12   Local searches:             10 (best: #10)
-Frequency:                         Monthly   Screened starts:                       260
-No. observations:                     1199   Random seed:                      20261222
-Covariance:              Robust (sandwich)   Time:                             160.87 s
+Sample:                    1969Q2 – 2026Q3   Local searches:              10 (best: #3)
+Frequency:                       Quarterly   Screened starts:                       260
+No. observations:                      230   Random seed:                      20261222
+Covariance:              Robust (sandwich)   Time:                              49.61 s
 =======================================================================================
 Conditional moments over the sample
 ---------------------------------------------------------------------------------------
-                     Mean      Min       5%      25%   Median      75%     95%     Max
-Variance Vₜ         5.718    2.941    3.203    3.677    4.515    6.283  12.587  31.748
-Volatility √Vₜ      2.318    1.715    1.790    1.917    2.125    2.507   3.548   5.635
-Skewness Sₜ       -0.2882  -0.6870  -0.6131  -0.4376  -0.3110  -0.1536  0.0938  0.2234
-Kurtosis Kₜ         5.146    3.335    3.800    4.580    5.222    5.763   6.200   6.520
-Good shape pₜ       3.298    1.699    1.863    2.150    2.642    3.620   6.790  20.219
-Bad shape nₜ        1.139    0.579    0.605    0.667    0.798    1.161   3.006   9.485
+                    Mean      Min       5%      25%  Median     75%     95%     Max
+Variance Vₜ        0.395    0.150    0.158    0.191   0.247   0.405   1.164   2.842
+Volatility √Vₜ     0.583    0.387    0.397    0.437   0.497   0.636   1.079   1.686
+Skewness Sₜ       0.0983  -0.8735  -0.8075  -0.5526  0.1794  0.7068  0.8882  0.9460
+Kurtosis Kₜ        6.117    3.523    4.197    5.467   6.297   6.951   7.384   7.672
+Good shape pₜ      1.919    1.440    1.488    1.568   1.733   2.048   3.085   4.253
+Bad shape nₜ       0.914    0.080    0.089    0.126   0.284   0.876   4.016  10.654
 =======================================================================================
 Notes:
 [1] Optimizer message: Optimization terminated successfully
@@ -116,7 +116,7 @@ own tables, and `result.parameter_symbols` labels them in this notation.
 
 ## What the estimates say
 
-The loadings are easiest to read through their effect on next month's
+The loadings are easiest to read through their effect on next quarter's
 distribution. Start from the average shapes over the sample, feed in a shock
 of a given size, and compute the moments of the next shock. This is the BEGE
 counterpart of the news impact curve of Engle and Ng (1993):
@@ -125,7 +125,7 @@ counterpart of the news impact curve of Engle and Ng (1993):
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [9]:</div>
+<div class="bege-nb-prompt">In [11]:</div>
 ```
 
 ```python
@@ -145,7 +145,7 @@ pd.DataFrame(rows).T.rename_axis("Shock uₜ").round(3)
 
 
 ```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [9]:</div><div class="bege-nb-output"><div>
+<div class="bege-nb-prompt bege-nb-out">Out [11]:</div><div class="bege-nb-output"><div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
         vertical-align: middle;
@@ -181,59 +181,59 @@ pd.DataFrame(rows).T.rename_axis("Shock uₜ").round(3)
   <tbody>
     <tr>
       <th>-3 s.d.</th>
-      <td>4.541</td>
-      <td>5.723</td>
-      <td>18.556</td>
-      <td>-0.502</td>
-      <td>3.716</td>
+      <td>2.448</td>
+      <td>0.802</td>
+      <td>0.411</td>
+      <td>-0.331</td>
+      <td>5.473</td>
     </tr>
     <tr>
       <th>-2 s.d.</th>
-      <td>3.555</td>
-      <td>3.007</td>
-      <td>10.737</td>
-      <td>-0.548</td>
-      <td>4.167</td>
+      <td>2.137</td>
+      <td>0.600</td>
+      <td>0.333</td>
+      <td>-0.261</td>
+      <td>5.932</td>
     </tr>
     <tr>
       <th>-1 s.d.</th>
-      <td>2.963</td>
-      <td>1.377</td>
-      <td>6.046</td>
-      <td>-0.454</td>
-      <td>4.842</td>
+      <td>1.951</td>
+      <td>0.479</td>
+      <td>0.286</td>
+      <td>-0.183</td>
+      <td>6.290</td>
     </tr>
     <tr>
       <th>No news</th>
-      <td>2.766</td>
-      <td>0.834</td>
-      <td>4.482</td>
-      <td>-0.272</td>
-      <td>5.237</td>
+      <td>1.889</td>
+      <td>0.439</td>
+      <td>0.271</td>
+      <td>-0.147</td>
+      <td>6.428</td>
     </tr>
     <tr>
       <th>+1 s.d.</th>
-      <td>3.644</td>
-      <td>0.894</td>
-      <td>5.379</td>
-      <td>-0.137</td>
-      <td>4.766</td>
+      <td>1.890</td>
+      <td>1.278</td>
+      <td>0.485</td>
+      <td>-0.701</td>
+      <td>5.461</td>
     </tr>
     <tr>
       <th>+2 s.d.</th>
-      <td>6.278</td>
-      <td>1.074</td>
-      <td>8.070</td>
-      <td>0.039</td>
-      <td>4.068</td>
+      <td>1.895</td>
+      <td>3.796</td>
+      <td>1.128</td>
+      <td>-0.739</td>
+      <td>4.228</td>
     </tr>
     <tr>
       <th>+3 s.d.</th>
-      <td>10.668</td>
-      <td>1.375</td>
-      <td>12.554</td>
-      <td>0.118</td>
-      <td>3.636</td>
+      <td>1.902</td>
+      <td>7.993</td>
+      <td>2.199</td>
+      <td>-0.603</td>
+      <td>3.662</td>
     </tr>
   </tbody>
 </table>
@@ -242,157 +242,24 @@ pd.DataFrame(rows).T.rename_axis("Shock uₜ").round(3)
 
 :::::
 
-Negative news raises mainly the bad-environment shape: the variance rises and
-the next shock becomes more negatively skewed. Positive news of the same size
-raises mainly the good-environment shape, so the variance also rises, though
-by less, and the skewness moves the other way. A Gaussian GJR model captures only the
-asymmetry in the variance; the BEGE model also reports which tail the news
-thickens.
+Upside surprises drive the distribution. An inflation surprise one standard
+deviation above the forecast raises the downside shape $n$ from 0.44 to 1.28
+and the variance by about 80%; three standard deviations raise the variance
+eightfold. The next shock also becomes more negatively skewed: after a large
+inflationary surprise, the larger risk is a disinflationary surprise, as when
+energy-price spikes reverse. Downside surprises of the same size raise both
+shapes moderately and the variance by half. A Gaussian GJR model would report
+only that volatility responds more to positive inflation surprises; the BEGE
+model shows that the response runs through the downside tail.
 
-Because the data are simulated, the estimates can be compared with the
-values that generated them. With 1,200 observations every error is smaller
-than two standard errors. The two loadings that are small in truth,
-$\phi_p^-$ and $\phi_n^+$ at 0.15, are estimated near zero with wide
-intervals, which matters for the tests below:
-
-:::::{container} bege-nb-cell
-
-
-```{raw} html
-<div class="bege-nb-prompt">In [10]:</div>
-```
-
-```python
-truth = pd.Series(bg.datasets.simulated_parameters())
-check = pd.DataFrame({"True": truth, "Estimate": result.params, "Std. error": result.bse})
-check["(Estimate − True) / s.e."] = (check["Estimate"] - check["True"]) / check["Std. error"]
-check.rename(index=result.parameter_symbols).round(3)
-```
-
-
-```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [10]:</div><div class="bege-nb-output"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>True</th>
-      <th>Estimate</th>
-      <th>Std. error</th>
-      <th>(Estimate − True) / s.e.</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>c</th>
-      <td>0.600</td>
-      <td>0.502</td>
-      <td>0.065</td>
-      <td>-1.520</td>
-    </tr>
-    <tr>
-      <th>ρ₁</th>
-      <td>0.100</td>
-      <td>0.157</td>
-      <td>0.031</td>
-      <td>1.844</td>
-    </tr>
-    <tr>
-      <th>φ₁</th>
-      <td>0.500</td>
-      <td>0.522</td>
-      <td>0.047</td>
-      <td>0.467</td>
-    </tr>
-    <tr>
-      <th>p₀</th>
-      <td>0.675</td>
-      <td>0.528</td>
-      <td>0.200</td>
-      <td>-0.734</td>
-    </tr>
-    <tr>
-      <th>n₀</th>
-      <td>0.330</td>
-      <td>0.311</td>
-      <td>0.119</td>
-      <td>-0.159</td>
-    </tr>
-    <tr>
-      <th>ρₚ</th>
-      <td>0.550</td>
-      <td>0.678</td>
-      <td>0.071</td>
-      <td>1.816</td>
-    </tr>
-    <tr>
-      <th>ρₙ</th>
-      <td>0.450</td>
-      <td>0.459</td>
-      <td>0.117</td>
-      <td>0.074</td>
-    </tr>
-    <tr>
-      <th>φₚ⁺</th>
-      <td>0.300</td>
-      <td>0.267</td>
-      <td>0.077</td>
-      <td>-0.426</td>
-    </tr>
-    <tr>
-      <th>φₚ⁻</th>
-      <td>0.150</td>
-      <td>0.060</td>
-      <td>0.053</td>
-      <td>-1.691</td>
-    </tr>
-    <tr>
-      <th>φₙ⁺</th>
-      <td>0.150</td>
-      <td>0.056</td>
-      <td>0.108</td>
-      <td>-0.875</td>
-    </tr>
-    <tr>
-      <th>φₙ⁻</th>
-      <td>0.400</td>
-      <td>0.503</td>
-      <td>0.121</td>
-      <td>0.851</td>
-    </tr>
-    <tr>
-      <th>σₚ</th>
-      <td>1.000</td>
-      <td>0.919</td>
-      <td>0.107</td>
-      <td>-0.755</td>
-    </tr>
-    <tr>
-      <th>σₙ</th>
-      <td>1.500</td>
-      <td>1.604</td>
-      <td>0.225</td>
-      <td>0.461</td>
-    </tr>
-  </tbody>
-</table>
-</div></div>
-```
-
-:::::
+The estimates divide the work between the two shapes. The upside shape is
+persistent ($\rho_p=0.95$) and responds little to news, so upside risk moves
+slowly. The downside shape jumps after inflationary surprises
+($\phi_n^+=1.06$) and decays quickly ($\rho_n=0.43$), so the bursts of
+volatility last a few quarters. Two loadings, $\phi_p^+$ and $\phi_n^-$, are
+close to zero and insignificant, which matters for the tests below. In the
+mean, the SPF forecast enters with a coefficient of 0.79 and lagged inflation
+with 0.11.
 
 ## Choosing among specifications
 
@@ -406,7 +273,7 @@ also compares them, with as many degrees of freedom as restrictions:
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [11]:</div>
+<div class="bege-nb-prompt">In [12]:</div>
 ```
 
 ```python
@@ -414,7 +281,7 @@ names = {"Full BEGE-GJR": "full", "BadGood": "badgood", "InflationDeflation": "i
          "Constant": "constant", "BEGE-EGARCH": "egarch"}
 fits = {"Full BEGE-GJR": result}
 for label, name in list(names.items())[1:]:
-    fits[label] = bg.BEGE(data, endog="y", exog="x", exog_lags=[1], lags=1, volatility=name).fit(seed=20261222)
+    fits[label] = bg.BEGE(data, endog="Inflation", exog="SPF", lags=1, start="1969Q2", volatility=name).fit(seed=20261222)
 
 table = bg.compare_results(fits)[["Parameters", "Log likelihood", "AIC", "BIC"]].rename_axis(None)
 nested = ["BadGood", "InflationDeflation", "Constant"]
@@ -427,71 +294,71 @@ table.style.format(precision=3, na_rep="").format(precision=0, subset=["k", "df"
 
 
 ```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [11]:</div><div class="bege-nb-output"><style type="text/css">
+<div class="bege-nb-prompt bege-nb-out">Out [12]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table id="T_fe7dc">
+<table id="T_b145d">
   <thead>
     <tr>
       <th class="blank level0" >&nbsp;</th>
-      <th id="T_fe7dc_level0_col0" class="col_heading level0 col0" >k</th>
-      <th id="T_fe7dc_level0_col1" class="col_heading level0 col1" >Log likelihood</th>
-      <th id="T_fe7dc_level0_col2" class="col_heading level0 col2" >AIC</th>
-      <th id="T_fe7dc_level0_col3" class="col_heading level0 col3" >BIC</th>
-      <th id="T_fe7dc_level0_col4" class="col_heading level0 col4" >LR</th>
-      <th id="T_fe7dc_level0_col5" class="col_heading level0 col5" >df</th>
-      <th id="T_fe7dc_level0_col6" class="col_heading level0 col6" >p-value</th>
+      <th id="T_b145d_level0_col0" class="col_heading level0 col0" >k</th>
+      <th id="T_b145d_level0_col1" class="col_heading level0 col1" >Log likelihood</th>
+      <th id="T_b145d_level0_col2" class="col_heading level0 col2" >AIC</th>
+      <th id="T_b145d_level0_col3" class="col_heading level0 col3" >BIC</th>
+      <th id="T_b145d_level0_col4" class="col_heading level0 col4" >LR</th>
+      <th id="T_b145d_level0_col5" class="col_heading level0 col5" >df</th>
+      <th id="T_b145d_level0_col6" class="col_heading level0 col6" >p-value</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th id="T_fe7dc_level0_row0" class="row_heading level0 row0" >Full BEGE-GJR</th>
-      <td id="T_fe7dc_row0_col0" class="data row0 col0" >13</td>
-      <td id="T_fe7dc_row0_col1" class="data row0 col1" >-2625.013</td>
-      <td id="T_fe7dc_row0_col2" class="data row0 col2" >5276.027</td>
-      <td id="T_fe7dc_row0_col3" class="data row0 col3" >5342.187</td>
-      <td id="T_fe7dc_row0_col4" class="data row0 col4" ></td>
-      <td id="T_fe7dc_row0_col5" class="data row0 col5" ></td>
-      <td id="T_fe7dc_row0_col6" class="data row0 col6" ></td>
+      <th id="T_b145d_level0_row0" class="row_heading level0 row0" >Full BEGE-GJR</th>
+      <td id="T_b145d_row0_col0" class="data row0 col0" >13</td>
+      <td id="T_b145d_row0_col1" class="data row0 col1" >-171.620</td>
+      <td id="T_b145d_row0_col2" class="data row0 col2" >369.239</td>
+      <td id="T_b145d_row0_col3" class="data row0 col3" >413.934</td>
+      <td id="T_b145d_row0_col4" class="data row0 col4" ></td>
+      <td id="T_b145d_row0_col5" class="data row0 col5" ></td>
+      <td id="T_b145d_row0_col6" class="data row0 col6" ></td>
     </tr>
     <tr>
-      <th id="T_fe7dc_level0_row1" class="row_heading level0 row1" >BadGood</th>
-      <td id="T_fe7dc_row1_col0" class="data row1 col0" >11</td>
-      <td id="T_fe7dc_row1_col1" class="data row1 col1" >-2628.728</td>
-      <td id="T_fe7dc_row1_col2" class="data row1 col2" >5279.456</td>
-      <td id="T_fe7dc_row1_col3" class="data row1 col3" >5335.438</td>
-      <td id="T_fe7dc_row1_col4" class="data row1 col4" >7.430</td>
-      <td id="T_fe7dc_row1_col5" class="data row1 col5" >2</td>
-      <td id="T_fe7dc_row1_col6" class="data row1 col6" >0.024</td>
+      <th id="T_b145d_level0_row1" class="row_heading level0 row1" >BadGood</th>
+      <td id="T_b145d_row1_col0" class="data row1 col0" >11</td>
+      <td id="T_b145d_row1_col1" class="data row1 col1" >-177.472</td>
+      <td id="T_b145d_row1_col2" class="data row1 col2" >376.945</td>
+      <td id="T_b145d_row1_col3" class="data row1 col3" >414.763</td>
+      <td id="T_b145d_row1_col4" class="data row1 col4" >11.705</td>
+      <td id="T_b145d_row1_col5" class="data row1 col5" >2</td>
+      <td id="T_b145d_row1_col6" class="data row1 col6" >0.003</td>
     </tr>
     <tr>
-      <th id="T_fe7dc_level0_row2" class="row_heading level0 row2" >InflationDeflation</th>
-      <td id="T_fe7dc_row2_col0" class="data row2 col0" >11</td>
-      <td id="T_fe7dc_row2_col1" class="data row2 col1" >-2625.624</td>
-      <td id="T_fe7dc_row2_col2" class="data row2 col2" >5273.248</td>
-      <td id="T_fe7dc_row2_col3" class="data row2 col3" >5329.229</td>
-      <td id="T_fe7dc_row2_col4" class="data row2 col4" >1.221</td>
-      <td id="T_fe7dc_row2_col5" class="data row2 col5" >2</td>
-      <td id="T_fe7dc_row2_col6" class="data row2 col6" >0.543</td>
+      <th id="T_b145d_level0_row2" class="row_heading level0 row2" >InflationDeflation</th>
+      <td id="T_b145d_row2_col0" class="data row2 col0" >11</td>
+      <td id="T_b145d_row2_col1" class="data row2 col1" >-176.252</td>
+      <td id="T_b145d_row2_col2" class="data row2 col2" >374.503</td>
+      <td id="T_b145d_row2_col3" class="data row2 col3" >412.322</td>
+      <td id="T_b145d_row2_col4" class="data row2 col4" >9.264</td>
+      <td id="T_b145d_row2_col5" class="data row2 col5" >2</td>
+      <td id="T_b145d_row2_col6" class="data row2 col6" >0.010</td>
     </tr>
     <tr>
-      <th id="T_fe7dc_level0_row3" class="row_heading level0 row3" >Constant</th>
-      <td id="T_fe7dc_row3_col0" class="data row3 col0" >7</td>
-      <td id="T_fe7dc_row3_col1" class="data row3 col1" >-2682.713</td>
-      <td id="T_fe7dc_row3_col2" class="data row3 col2" >5379.425</td>
-      <td id="T_fe7dc_row3_col3" class="data row3 col3" >5415.050</td>
-      <td id="T_fe7dc_row3_col4" class="data row3 col4" >115.399</td>
-      <td id="T_fe7dc_row3_col5" class="data row3 col5" >6</td>
-      <td id="T_fe7dc_row3_col6" class="data row3 col6" >0.000</td>
+      <th id="T_b145d_level0_row3" class="row_heading level0 row3" >Constant</th>
+      <td id="T_b145d_row3_col0" class="data row3 col0" >7</td>
+      <td id="T_b145d_row3_col1" class="data row3 col1" >-191.397</td>
+      <td id="T_b145d_row3_col2" class="data row3 col2" >396.793</td>
+      <td id="T_b145d_row3_col3" class="data row3 col3" >420.860</td>
+      <td id="T_b145d_row3_col4" class="data row3 col4" >39.554</td>
+      <td id="T_b145d_row3_col5" class="data row3 col5" >6</td>
+      <td id="T_b145d_row3_col6" class="data row3 col6" >0.000</td>
     </tr>
     <tr>
-      <th id="T_fe7dc_level0_row4" class="row_heading level0 row4" >BEGE-EGARCH</th>
-      <td id="T_fe7dc_row4_col0" class="data row4 col0" >13</td>
-      <td id="T_fe7dc_row4_col1" class="data row4 col1" >-2623.396</td>
-      <td id="T_fe7dc_row4_col2" class="data row4 col2" >5272.792</td>
-      <td id="T_fe7dc_row4_col3" class="data row4 col3" >5338.952</td>
-      <td id="T_fe7dc_row4_col4" class="data row4 col4" ></td>
-      <td id="T_fe7dc_row4_col5" class="data row4 col5" ></td>
-      <td id="T_fe7dc_row4_col6" class="data row4 col6" ></td>
+      <th id="T_b145d_level0_row4" class="row_heading level0 row4" >BEGE-EGARCH</th>
+      <td id="T_b145d_row4_col0" class="data row4 col0" >13</td>
+      <td id="T_b145d_row4_col1" class="data row4 col1" >-171.412</td>
+      <td id="T_b145d_row4_col2" class="data row4 col2" >368.825</td>
+      <td id="T_b145d_row4_col3" class="data row4 col3" >413.520</td>
+      <td id="T_b145d_row4_col4" class="data row4 col4" ></td>
+      <td id="T_b145d_row4_col5" class="data row4 col5" ></td>
+      <td id="T_b145d_row4_col6" class="data row4 col6" ></td>
     </tr>
   </tbody>
 </table>
@@ -511,17 +378,22 @@ null, the problem studied by Davies (1987); the $\chi^2$ $p$-value is only
 indicative. BEGE-EGARCH is not nested in the GJR family and is compared by
 information criteria alone.
 
-Here the test rejects BadGood at the 5% level, so the shapes respond
-differently to good and bad news, and it rejects the Constant model
-decisively. It does not reject InflationDeflation, although the data were
-generated with $\phi_p^-=\phi_n^+=0.15$: loadings that small are hard to
-detect in 1,200 months, as their standard errors above show, and BIC also
-prefers InflationDeflation. BEGE-EGARCH reaches a higher likelihood
-than the Full model with the same number of parameters and has the lowest
-AIC. Neither result is a failure of the method. The tests have little power
-against small loadings, and a non-nested model can fit a finite sample better
-than the model that generated it. When specifications are this close, report
-the main results under each of them.
+The tests reject every restriction. BadGood is rejected ($p=0.003$): the
+shapes respond differently to inflationary and disinflationary surprises.
+InflationDeflation is rejected as well ($p=0.010$, a conservative value). It
+lets upside surprises raise only upside risk, while the Full estimates have
+them raise downside risk, the loading $\phi_n^+$ that InflationDeflation sets
+to zero. The two readings imply opposite skewness after an inflationary
+surprise, and the likelihood prefers the Full one. The Constant model is
+rejected decisively.
+
+The information criteria are less decisive. AIC narrowly prefers
+BEGE-EGARCH, whose log likelihood is 0.2 above the Full model's with the same
+number of parameters. BIC, which charges $\ln 230\approx5.4$ per parameter
+instead of 2, narrowly prefers InflationDeflation, and every specification but the
+Constant model lies within 2.5 points of it. With 230 quarters,
+tests and criteria can disagree like this. Report the main results under the
+Full model and check that they hold under the runner-up specifications.
 
 
 ```{raw} html

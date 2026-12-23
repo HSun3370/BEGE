@@ -149,22 +149,19 @@ their results) remain as command-line examples but no page uses them.
   (`parameter_symbols`), dated regressors, good/bad descriptions and
   moment rows Vₜ, √Vₜ, Sₜ, Kₜ, pₜ, nₜ. `print(model)` lists `ρ₁ (rho_1)` etc.
   `ShapeProcess.descriptions` lets a custom process describe its parameters.
-- **User manual on generic data.** `scripts/build_example_data.py` writes
-  `code/src/bege_current/datasets/simulated_monthly.csv` (1,200 months, 1926-01 to 2025-12, y and
-  a Gaussian AR(1) predictor x, Full BEGE-GJR with ARX(1) mean) and
-  `simulated_monthly.json` (truth, seed, a note on how the seed was chosen).
-  The calm-period shapes are 1.5 and 0.6 so that p + n stays above one: an
-  earlier design with smaller intercepts let the optimizer put a density
-  spike on an observation. A second design at T = 600 (bad shape more
-  persistent) had a nearly symmetric global maximum unlike the truth, and a
-  5-start fit stopped below it, so the LR tests in the guide pointed the
-  wrong way. The bundled design has asymmetric loadings (φp⁺ .30, φp⁻ .15,
-  φn⁺ .15, φn⁻ .40) and T = 1,200. Seed 7 was chosen among ten draws
-  (a screen of seeds 1–10 with n_starts = 10 each, run outside the repository):
-  the Full fit is interior with standard errors in seeds 3, 5, 7 and 8 and
-  withheld in the other six; seed 7 has the smallest largest t-error
-  (1.84). The JSON and the data page disclose the selection. `scripts/build_guide.py` was rewritten around the
-  econometric choices, with few code cells.
+- **User manual on inflation again (2026-12-23).** The manual briefly used a
+  simulated monthly data set; at the user's request it is back on quarterly
+  CPI inflation with the SPF forecast (`endog="Inflation", exog="SPF",
+  lags=1, start="1969Q2"`), keeping the idea-focused structure, the general
+  estimator and the Greek output. With seed 20261222 one of five searches
+  reaches the Full maximum −171.62 and four stop at −172.91; seeds 1 and 2
+  reach −171.62, seed 3 does not. The estimation page compares the two
+  maxima (same downside shape and variance path, different upside-shape
+  dynamics). `scripts/build_example_data.py` still writes
+  `simulated_monthly.csv`/`.json` (Full BEGE-GJR, ARX(1) mean, T = 1,200,
+  seed 7 of ten draws); the data stay bundled with
+  `load_simulated_monthly()`/`simulated_parameters()` and a test, but no page
+  uses them.
 - **Inflation page restyled, not re-estimated.** The five summary cells were
   rebuilt from the archived Mac results (estimates and standard errors from
   `examples/results/inflation/*_parameters.csv`, statistics and notes copied
@@ -172,6 +169,22 @@ their results) remain as command-line examples but no page uses them.
   checked identical) and cell 7 (`print(model)`) was regenerated. The
   inflation notebook still reflects the previous estimator (least-squares
   start); rerun it on the Mac to bring the estimation cells up to date.
+
+- **Journal-style figures (2026-12-23).** `graphics/tsaplots.py` was
+  rewritten: serif type (Times New Roman, Times, Liberation Serif, Nimbus
+  Roman, STIX, DejaVu Serif, the first installed), STIX math, lettered panel
+  titles ("Panel A: Conditional variance $V_t$"), open axes without
+  gridlines, outward ticks, dashed reference lines labeled "symmetric",
+  "normal" and ±2, and no status header (the old "Fixed coefficients /
+  Optimizer converged" subfigure is gone). `plot()`/`plot_*` take
+  `shade=` (pairs of dates or a DataFrame with peak/trough) and
+  `panel_labels=`. `bg.journal_rc()` (an rcParams dict) and
+  `bg.journal_style()` (a context manager) style users' own figures; the
+  font family is a list of concrete names, because a generic "serif" is
+  resolved at draw time, after a context has exited. `bg.datasets.nber_recessions()`
+  holds the 16 NBER peak/trough pairs since 1926 (checked against the NBER
+  chronology, 2020-02 to 2020-04 the last). The guide and the synthetic
+  pages use `plt.rcParams.update(bg.journal_rc())` for their own figures.
 
 ## Simulation studies (`examples/recovery_study.py`)
 
@@ -231,7 +244,7 @@ To rerun a study: `python examples/recovery_study.py <design> --jobs 10`
 
 | Page | Command |
 |---|---|
-| Example data for the guide | `python scripts/build_example_data.py` (deterministic; rerun the guide after it) |
+| Simulated monthly data (bundled, not used by the site) | `python scripts/build_example_data.py` (deterministic) |
 | Guide (Getting started 1–5, Advanced) | `python scripts/build_guide.py` (`--render` to re-render only) |
 | Synthetic data (iid BEGE, Full BEGE-GJR) | `python scripts/build_synthetic_notebooks.py` (`--which iid`/`gjr`, `--render`) |
 | Inflation dynamics | `python scripts/build_inflation_notebook.py && python scripts/render_examples.py` (see the platform note below) |
@@ -241,12 +254,20 @@ To rerun a study: `python examples/recovery_study.py <design> --jobs 10`
 | Site | `python scripts/docs.py build` then `python scripts/docs.py serve` |
 
 Build the notebooks on the ResearchGrid login node, not on the SGE compute
-nodes: the compute nodes have no Arial, so matplotlib falls back to another
-font and prints `findfont` warnings into the plot cells. The guide takes
-about 7 minutes on the login node.
+nodes: the compute nodes lack fonts the figures use (no Arial), so matplotlib
+falls back to another font and prints `findfont` warnings into the plot
+cells. On the login node the guide takes about 8.5 minutes (505 s on
+2026-12-23).
 
 ## Known numerical points
 
+- **Seeds can depend on the machine.** The Full inflation fit is
+  multimodal (maxima −171.62 and −172.91). On the login node seeds 1 and 2
+  reach −171.62 and seed 3 stops at −172.91, as the guide shows. One SGE
+  probe of the same call ended at −172.86 with seed 2 (another SGE probe
+  matched the login node). Rounding differences between machines probably
+  change which basin a search ends in, so the guide's prose holds for the
+  login node, where it was executed.
 - **Platforms can disagree.** Re-executing the inflation notebook on the
   ResearchGrid server (Linux, Python 3.12, NumPy 2.5) gave the same Constant,
   BadGood and InflationDeflation estimates, but the five-start Full BEGE

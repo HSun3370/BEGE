@@ -50,14 +50,20 @@ and [numerical behavior](numerics.md) for the density implementation's limits.
    :members: ResultSummary, ModelSpecification
 
 .. automodule:: bege_current.graphics.tsaplots
-   :members: plot_paths
+   :members: plot_paths, journal_rc, journal_style
 ```
+
+Every figure is drawn from `result.paths`, an ordinary DataFrame, so the
+data behind it can be plotted or exported in any other way.
+`plt.rcParams.update(bg.journal_rc())` styles your own figures like the
+package's, and `shade=bg.datasets.nber_recessions()` marks recessions on any
+path plot.
 
 ## Datasets
 
 ```{eval-rst}
 .. automodule:: bege_current.datasets
-   :members: load_simulated_monthly, simulated_parameters, file_path, load_quarterly_inflation, inflation_model, archived_parameters
+   :members: load_quarterly_inflation, inflation_model, archived_parameters, nber_recessions, load_simulated_monthly, simulated_parameters, file_path
 ```
 
 ## Numerical diagnostics

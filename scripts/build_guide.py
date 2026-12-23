@@ -7,9 +7,8 @@ the renderer writes one documentation page per step:
     python scripts/build_guide.py            # execute and render
     python scripts/build_guide.py --render   # render the saved notebook
 
-The guide uses the simulated monthly data bundled with the package, so it
-describes no particular application. Requires nbformat, nbclient and
-ipykernel, plus the package and Matplotlib.
+The guide uses the quarterly US CPI inflation data bundled with the package.
+Requires nbformat, nbclient and ipykernel, plus the package and Matplotlib.
 """
 
 import argparse
@@ -31,7 +30,7 @@ PAGES = [
     ("advanced", "Beyond the precanned models"),
 ]
 SEED = 20261222
-SPEC = 'endog="y", exog="x", exog_lags=[1], lags=1'
+SPEC = 'endog="Inflation", exog="SPF", lags=1, start="1969Q2"'
 
 
 def cells():
@@ -95,27 +94,31 @@ parameter space does not depend on the units, so no rescaling is needed.
 
 ## The example data
 
-These pages use 1,200 months of simulated data, 1926-01 to 2025-12, that ship
-with the package: a series `y` and a persistent predictor `x`. They were drawn
-from a Full BEGE-GJR model in which last month's $x$ predicts $y$, positive
-news mainly raises the good-environment shape and negative news the
-bad-environment shape. `bg.datasets.simulated_parameters()` returns the true
-values, so every estimate below can be checked against the truth; nothing in
-the estimation uses them. The draw was chosen among ten of the same design
-so that every estimate in step 4 is interior and has a standard error. In
-half of the other draws a parameter ended on the boundary of the parameter
-space or an observation at the density's branch point, cases that
-[step 3](estimate.md#standard-errors) explains.
-Applications to observed data are in [Numerical examples](../examples/index.md).
+These pages use quarterly US CPI inflation from 1969Q2 to 2026Q3, 230
+quarters, with the inflation forecast of the Survey of Professional
+Forecasters (SPF); both ship with the package. Inflation is the percentage
+change of the seasonally adjusted CPI between the last months of two
+quarters, in percentage points (pp) per quarter, not annualized. The SPF
+column is the median forecast of the GDP price index made in the survey of
+the previous quarter for the current one, so it is known before the quarter
+begins. The data are the 2026-10-20 vintage.
+
+Inflation is a good example because its risks are asymmetric and change
+over time. The large surprises of the 1970s and of 2021–22 were upward, the
+largest of all, in 2008Q4, was downward, and calm decades separate them. A
+GARCH model sees only that volatility rose; a BEGE model asks whether the
+upside or the downside tail thickened. The [inflation example](../examples/inflation.md)
+goes further, with other mean specifications and the archived estimates.
 
 ## Read the data
 
-`load_timeseries` reads a CSV, Excel or Parquet file, or takes a DataFrame
-you already have. It builds a time index from the date column, sorts the
-rows and rejects duplicate dates. Monthly, quarterly and annual data receive
-a `PeriodIndex`, so `1926-01` names a month rather than a day; `freq` takes
-the pandas aliases `"M"`, `"Q"`, `"Y"`, `"W"`, `"D"` and `"B"`. NumPy arrays
-work as well, with `dates` and `freq` passed to the model.
+`bg.datasets.load_quarterly_inflation()` returns the bundled data. For your
+own data, `bg.load_timeseries` reads a CSV, Excel or Parquet file, or takes a
+DataFrame you already have: it builds a time index from the date column,
+sorts the rows and rejects duplicate dates. Monthly, quarterly and annual
+data receive a `PeriodIndex`, so `1969Q2` names a quarter rather than a day;
+`freq` takes the pandas aliases `"M"`, `"Q"`, `"Y"`, `"W"`, `"D"` and `"B"`.
+NumPy arrays work as well, with `dates` and `freq` passed to the model.
 """)
     code("data", """
 %matplotlib inline
@@ -126,20 +129,34 @@ from scipy import stats
 
 import bege_current.api as bg
 
+plt.rcParams.update(bg.journal_rc())  # the style of the package's figures, for ours too
 plt.rcParams["figure.dpi"] = 110
-path = bg.datasets.file_path("simulated_monthly.csv")
-data = bg.load_timeseries(path, date="Date", freq="M")
-print(f"{len(data)} months, {data.index[0]} to {data.index[-1]}")
-data.head().round(3)
+data = bg.datasets.load_quarterly_inflation(presample=True)
+data[["Inflation", "SPF"]].head(4).round(3)
 """)
     md("data", r"""
+## Presample observations and the estimation sample
+
+Lagged terms need earlier observations. The model builds the lagged columns
+itself and starts the estimation sample once every lag exists. With
+`presample=True` the loader adds the two quarters before 1969Q2, rebuilt
+from the lag columns of the bundled file, so that a model with up to two lags
+of inflation can still be estimated from 1969Q2. The SPF forecast for 1968Q4
+is not in the data, which is why that cell is missing: the presample rows
+only supply lags, and `start="1969Q2"` in [step 2](specify.md) fixes the
+first date of the estimation sample. `end` sets an earlier last date. Fit
+every model you intend to compare on the same sample, because log likelihoods
+computed on different observations are not comparable; [step 4](report.md)
+checks this for you.
+
 ## A first look
 
 Three features of the raw data motivate a BEGE model: skewness, kurtosis
 above the normal value of 3, and serial correlation in squared deviations
 from the mean, which signals volatility clustering. A GARCH model with
-normal shocks captures the third; a BEGE model lets all three vary
-together, through the two shapes.
+normal shocks captures the third; a BEGE model lets all three vary together,
+through the two shapes. The forecast error, inflation minus the SPF
+forecast, previews the shocks the model will describe:
 """)
     code("data", """
 def first_look(series):
@@ -148,34 +165,33 @@ def first_look(series):
             "Kurtosis": series.kurt() + 3, "AC(1)": series.autocorr(),
             "AC(1) of squares": squared.autocorr()}
 
-pd.DataFrame({name: first_look(data[name]) for name in ["y", "x"]}).T.round(3)
+sample = data.loc["1969Q2":]
+columns = {"Inflation": sample["Inflation"], "SPF forecast": sample["SPF"],
+           "Inflation − SPF": sample["Inflation"] - sample["SPF"]}
+pd.DataFrame({name: first_look(series) for name, series in columns.items()}).T.round(3)
 """)
     md("data", r"""
-The series is negatively skewed and fat-tailed, and its squares are
-autocorrelated. The predictor is close to normal and highly persistent, as
-valuation ratios and interest-rate spreads typically are. The negative
-skewness suggests that bad-environment shocks dominate the large moves;
-step 4 measures this directly.
+Inflation averaged 0.98 pp per quarter, about 4% a year. It is positively
+skewed, with a kurtosis of 7.2, and its squares are autocorrelated. The SPF
+forecast is much smoother and very persistent. The forecast error is the more
+telling series: negatively skewed, because of one quarter, 2008Q4, when
+inflation fell to −3.4 pp, and with a kurtosis of 10.7. Its squares show
+little first-order autocorrelation, also because of that quarter, but the
+figure below shows long volatile and calm periods, and
+[step 5](analyze.md#is-the-model-adequate) finds strong clustering in squared
+inflation over twelve lags. The SPF forecasts the GDP price index, which has
+on average risen more slowly than the CPI, so the error has a positive mean;
+the intercept of the mean model absorbs it.
 """)
     code("data", """
-fig, axes = plt.subplots(2, 1, figsize=(9.5, 4.4), sharex=True, layout="constrained")
-for ax, name, color in zip(axes, ["y", "x"], ["#257de0", "#f47230"]):
-    ax.plot(data.index.to_timestamp(), data[name], color=color, lw=0.9)
-    ax.set_ylabel(name)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.grid(axis="y", color="#e7e7e7")
-axes[0].set_title("Simulated monthly series y and predictor x", loc="left", fontsize=11)
+dates = sample.index.to_timestamp()
+fig, ax = plt.subplots(figsize=(6.5, 2.5), layout="constrained")
+ax.plot(dates, sample["Inflation"], color="#257de0", label="CPI inflation")
+ax.plot(dates, sample["SPF"], color="#f47230", label="SPF forecast")
+ax.axhline(0, color="#8f8f8f", lw=0.6, ls="--")
+ax.set(ylabel="pp per quarter", title="Quarterly CPI inflation and the SPF forecast")
+ax.legend(loc="upper right", ncols=2)
 plt.show()
-""")
-    md("data", r"""
-## Presample observations and the estimation sample
-
-Lagged terms need earlier observations. The model builds the lagged columns
-itself and starts the estimation sample once every lag exists: with one lag
-of $y_t$ and of $x_t$, the first month serves only as a lag. `start` sets a
-later first date and `end` an earlier last date. Fit every model you intend
-to compare on the same sample, because log likelihoods computed on different
-observations are not comparable; [step 4](report.md) checks this for you.
 """)
 
     # --------------------------------------------------------------- specify
@@ -221,6 +237,15 @@ its previous value, which is what a predictive regression needs. As in
 statsmodels, `lags=12` includes lags 1 to 12 and `lags=[1, 12]` only lags 1
 and 12. AR coefficients are constrained to a stationary process.
 
+In the example, the SPF forecast for quarter $t$ comes from the survey taken
+during quarter $t-1$ and is stored on the row of quarter $t$. It is therefore
+known at $t-1$ and enters without a lag, next to one lag of inflation:
+
+$$\pi_t=c+\rho_1\,\pi_{t-1}+\phi_1\,\mathrm{SPF}_t+u_t .$$
+
+The shock $u_t$ is the part of inflation that neither last quarter's
+inflation nor the professional forecasters predicted.
+
 ## The volatility process
 
 Each specification answers a question about how risk responds to news.
@@ -232,7 +257,9 @@ Each specification answers a question about how risk responds to news.
   persistence and response to the size of the news? A large positive and a
   large negative shock raise each shape by the same amount.
 - **InflationDeflation BEGE**: does news of each sign thicken only its own
-  tail? Positive shocks raise $p$, negative shocks raise $n$.
+  tail? Positive shocks raise $p$, negative shocks raise $n$. The name comes
+  from inflation: inflationary surprises raise upside risk and deflationary
+  surprises downside risk.
 - **Full BEGE-GJR**: both shapes respond to both signs, by different amounts.
   It nests the three specifications above and, through its variance, the
   volatility dynamics of the GJR-GARCH model. A volatility response that is
@@ -247,6 +274,17 @@ one sample and let likelihood-ratio tests and information criteria choose
 ([step 4](report.md#choosing-among-specifications)). The Full model has ten
 volatility parameters; in samples of a few hundred observations the
 restricted models are often estimated more precisely.
+
+## Reading the two shapes for inflation
+
+The good-environment component $\sigma_p(G_p-p)$ has a long right tail and
+the bad-environment component $-\sigma_n(G_n-n)$ a long left tail. For stock
+returns the right tail is good news and the left tail bad news, which is
+where the names come from, and the package keeps them in its output. For
+inflation, read $p$ as **upside risk**, the chance of a large inflationary
+surprise, and $n$ as **downside risk**, the chance of a large disinflationary
+one. Whether an upside surprise is good or bad news depends on who holds the
+risk; the model only measures it.
 
 ## What the data can tell apart
 
@@ -283,7 +321,7 @@ model
 `print(model)` gives the same equations as text, for a terminal. The parameter
 tables in step 4 use these symbols. The package dates each shape by the
 observation it governs, so $p_t$ above is the shape of the distribution of
-$y_t$, which [Volatility dynamics](../models.md#dates-in-the-package-output)
+$\pi_t$, which [Volatility dynamics](../models.md#dates-in-the-package-output)
 writes $p_{t-1}$, after the date at which it is known. The two are the same
 model.
 
@@ -358,9 +396,10 @@ result = model.fit(seed={SEED})
 result.starts[["start", "initial loglik", "final loglik", "converged", "iterations"]].round(3)
 """)
     md("estimate", r"""
-Here every search ends at the same log likelihood. The seed makes the draws
-reproducible; without one, `fit` draws a seed and
-records it in the summary, so every fit can be repeated.
+Only one of the five searches reaches the highest value, −171.62; the other
+four stop at −172.91. The seed makes the draws reproducible; without one,
+`fit` draws a seed and records it in the summary, so every fit can be
+repeated.
 
 ## Has the maximum been found?
 
@@ -373,11 +412,40 @@ seeds = {seed: model.fit(seed=seed, cov_type=None).loglikelihood for seed in (1,
 pd.Series(seeds, name="Log likelihood").rename_axis("Seed").to_frame().round(3)
 """)
     md("estimate", r"""
-Here the three seeds agree.
+Seeds 1 and 2 reach the same maximum as the first fit from independent
+draws; seed 3 stops at the lower one. One seed in three would have reported
+the wrong estimate.
+
+**Look at the competing maximum.** Comparing the two endpoints shows what the
+likelihood finds hard to decide:
+""")
+    code("estimate", f"""
+local = model.fit(seed=3)
+endpoints = pd.DataFrame({{"Highest maximum": result.params, "Seed 3": local.params}})
+endpoints.loc["Log likelihood"] = [result.llf, local.llf]
+endpoints.rename(index=result.parameter_symbols).round(3)
+""")
+    code("estimate", """
+pd.Series({name: result.paths[name].corr(local.paths[name])
+           for name in ["variance", "skewness", "kurtosis", "p", "n"]},
+          name="Correlation of the two fits' paths").round(3).to_frame().T
+""")
+    md("estimate", r"""
+The two maxima agree on the mean, on the downside shape $n$ and on the
+scales, and their variance, skewness and downside-shape paths are almost
+perfectly correlated. They disagree about the upside shape $p$. At the
+highest maximum it is very persistent ($\rho_p=0.95$) and barely responds to
+news; at the other it has a larger intercept, less persistence and responds
+to upside surprises ($\phi_p^+=0.11$). The two $p$ paths are uncorrelated,
+yet the log likelihoods differ by only 1.3. The data identify the variance
+and the downside risk of inflation well and the dynamics of upside risk
+poorly, the flat direction described above. Conclusions about the variance
+and the skewness are therefore robust to which maximum is found; conclusions
+about the upside shape need care.
 
 **Search more for the final estimate.** The default of five searches is a
 quick first pass. For the estimate you report, use more searches and check
-that several of them end at the same, highest value:
+which of them end at the highest value:
 """)
     code("estimate", f"""
 result = model.fit(seed={SEED}, n_starts=10)
@@ -385,14 +453,16 @@ reached = (result.starts["final loglik"] > result.llf - 1e-3).sum()
 print(f"Log likelihood {{result.llf:.3f}}, reached by {{reached}} of {{len(result.starts)}} searches")
 """)
     md("estimate", r"""
-The rest of this manual uses this fit.
+Ten searches find the same maximum, again from a single search, so the value
+rests on seeds 1 and 2 reaching it from independent draws. The rest of this manual uses this fit.
 
 **Warm-start from a nested model.** Every restricted specification is a point
 in the parameter space of the Full model, so the Full maximum is at least as
 high as the maximum of any restriction. A Full fit with a lower log
 likelihood than a restricted fit has stopped at a local maximum: restart it
 from the restricted estimates with `start_params`, which also accepts a dict
-that names only some parameters.
+that names only some parameters. A warm start guarantees the restricted
+value, not the global maximum, so treat it as one more starting point.
 
 **Read the notes.** `converged` reports the optimizer's own test at the
 endpoint; it does not show that the maximum is global. The summary notes a
@@ -473,7 +543,7 @@ own tables, and `result.parameter_symbols` labels them in this notation.
 
 ## What the estimates say
 
-The loadings are easiest to read through their effect on next month's
+The loadings are easiest to read through their effect on next quarter's
 distribution. Start from the average shapes over the sample, feed in a shock
 of a given size, and compute the moments of the next shock. This is the BEGE
 counterpart of the news impact curve of Engle and Ng (1993):
@@ -493,25 +563,26 @@ for k in (-3, -2, -1, 0, 1, 2, 3):
 pd.DataFrame(rows).T.rename_axis("Shock uₜ").round(3)
 """)
     md("report", r"""
-Negative news raises mainly the bad-environment shape: the variance rises and
-the next shock becomes more negatively skewed. Positive news of the same size
-raises mainly the good-environment shape, so the variance also rises, though
-by less, and the skewness moves the other way. A Gaussian GJR model captures only the
-asymmetry in the variance; the BEGE model also reports which tail the news
-thickens.
+Upside surprises drive the distribution. An inflation surprise one standard
+deviation above the forecast raises the downside shape $n$ from 0.44 to 1.28
+and the variance by about 80%; three standard deviations raise the variance
+eightfold. The next shock also becomes more negatively skewed: after a large
+inflationary surprise, the larger risk is a disinflationary surprise, as when
+energy-price spikes reverse. Downside surprises of the same size raise both
+shapes moderately and the variance by half. A Gaussian GJR model would report
+only that volatility responds more to positive inflation surprises; the BEGE
+model shows that the response runs through the downside tail.
 
-Because the data are simulated, the estimates can be compared with the
-values that generated them. With 1,200 observations every error is smaller
-than two standard errors. The two loadings that are small in truth,
-$\phi_p^-$ and $\phi_n^+$ at 0.15, are estimated near zero with wide
-intervals, which matters for the tests below:
+The estimates divide the work between the two shapes. The upside shape is
+persistent ($\rho_p=0.95$) and responds little to news, so upside risk moves
+slowly. The downside shape jumps after inflationary surprises
+($\phi_n^+=1.06$) and decays quickly ($\rho_n=0.43$), so the bursts of
+volatility last a few quarters. Two loadings, $\phi_p^+$ and $\phi_n^-$, are
+close to zero and insignificant, which matters for the tests below. In the
+mean, the SPF forecast enters with a coefficient of 0.79 and lagged inflation
+with 0.11.
 """)
-    code("report", """
-truth = pd.Series(bg.datasets.simulated_parameters())
-check = pd.DataFrame({"True": truth, "Estimate": result.params, "Std. error": result.bse})
-check["(Estimate − True) / s.e."] = (check["Estimate"] - check["True"]) / check["Std. error"]
-check.rename(index=result.parameter_symbols).round(3)
-""")
+
     md("report", r"""
 ## Choosing among specifications
 
@@ -548,17 +619,22 @@ null, the problem studied by Davies (1987); the $\chi^2$ $p$-value is only
 indicative. BEGE-EGARCH is not nested in the GJR family and is compared by
 information criteria alone.
 
-Here the test rejects BadGood at the 5% level, so the shapes respond
-differently to good and bad news, and it rejects the Constant model
-decisively. It does not reject InflationDeflation, although the data were
-generated with $\phi_p^-=\phi_n^+=0.15$: loadings that small are hard to
-detect in 1,200 months, as their standard errors above show, and BIC also
-prefers InflationDeflation. BEGE-EGARCH reaches a higher likelihood
-than the Full model with the same number of parameters and has the lowest
-AIC. Neither result is a failure of the method. The tests have little power
-against small loadings, and a non-nested model can fit a finite sample better
-than the model that generated it. When specifications are this close, report
-the main results under each of them.
+The tests reject every restriction. BadGood is rejected ($p=0.003$): the
+shapes respond differently to inflationary and disinflationary surprises.
+InflationDeflation is rejected as well ($p=0.010$, a conservative value). It
+lets upside surprises raise only upside risk, while the Full estimates have
+them raise downside risk, the loading $\phi_n^+$ that InflationDeflation sets
+to zero. The two readings imply opposite skewness after an inflationary
+surprise, and the likelihood prefers the Full one. The Constant model is
+rejected decisively.
+
+The information criteria are less decisive. AIC narrowly prefers
+BEGE-EGARCH, whose log likelihood is 0.2 above the Full model's with the same
+number of parameters. BIC, which charges $\ln 230\approx5.4$ per parameter
+instead of 2, narrowly prefers InflationDeflation, and every specification but the
+Constant model lies within 2.5 points of it. With 230 quarters,
+tests and criteria can disagree like this. Report the main results under the
+Full model and check that they hold under the runner-up specifications.
 """)
 
     # --------------------------------------------------------------- analyze
@@ -574,55 +650,60 @@ two shapes move the whole conditional distribution: its variance
 
 $$V_{t-1}=\sigma_p^2\,p_{t-1}+\sigma_n^2\,n_{t-1},$$
 
-its skewness, which is negative when bad-environment risk dominates, and its
+its skewness, which is negative when downside risk dominates, and its
 kurtosis, which is high when either shape is small. `result.paths` holds the
 conditional mean, the two shapes and the conditional moments at every date,
-with the residuals and the standardized residuals. `plot()` draws them:
+with the residuals and the standardized residuals. `plot()` draws them in the
+style of a journal figure; `shade` marks periods such as NBER recessions,
+which `bg.datasets.nber_recessions()` returns:
 """)
-    code("analyze", "fig = result.plot()")
+    code("analyze", 'fig = result.plot(units="pp", shade=bg.datasets.nber_recessions())')
     md("analyze", r"""
-Each row of `result.paths` describes the distribution of that date's
-observation, formed with information up to the previous date. Large shocks
-of either sign raise the variance, negative ones mostly through $n$ and
-positive ones mostly through $p$. High variance therefore comes with negative
-skewness after bad news and with positive skewness after good news. Kurtosis
-is highest in calm periods, when both shapes are small and the gamma
-components are far from normal, and falls after large shocks as the shapes
-rise.
+Each row of `result.paths` describes the distribution of that quarter's
+inflation, formed with information up to the previous quarter. The variance
+rises in short bursts, in the mid-1970s, around 1980, in 2005, in 2008 and in
+2021–22, each after inflation came in above the forecast. The skewness
+alternates. In calm periods the persistent upside shape dominates, and the
+distribution is right-skewed: the larger risk is an upside surprise. After an
+inflationary surprise the downside shape jumps, the variance rises and the
+skewness turns negative for a few quarters. Kurtosis is highest in calm
+periods and falls toward 3.5 after large surprises, when the downside shape
+is large and its gamma component close to normal. After the disinflationary
+surprise of 2008Q4 the upside shape rose and took a decade to decay. Shaded
+bands are NBER recessions; some bursts of inflation volatility came with
+recessions, others, as in 2005 and 2021–22, did not.
 
-## Good and bad variance
+## Upside and downside variance
 
-The variance splits into a good-environment part $\sigma_p^2p_{t-1}$ and a
-bad-environment part $\sigma_n^2n_{t-1}$. A Gaussian GARCH model identifies
-only their sum; the split is what moves the skewness.
+The variance splits into an upside part $\sigma_p^2p_{t-1}$ and a downside
+part $\sigma_n^2n_{t-1}$, the columns `positive_variance` and
+`negative_variance` of `result.paths`. A Gaussian GARCH model identifies only
+their sum; the split is what moves the skewness.
 """)
     code("analyze", """
 paths, dates = result.paths, result.paths.index.to_timestamp()
-good = result.params["sigma_p"] ** 2 * paths["p"]
-bad = result.params["sigma_n"] ** 2 * paths["n"]
-fig, ax = plt.subplots(figsize=(9.5, 3.2), layout="constrained")
-ax.stackplot(dates, good, bad, colors=["#257de0", "#f47230"], alpha=0.85,
-             labels=["Good-environment variance", "Bad-environment variance"])
-ax.set_title("Conditional variance and its two components", loc="left", fontsize=11)
-ax.spines[["top", "right"]].set_visible(False)
-ax.grid(axis="y", color="#e7e7e7")
-ax.legend(frameon=False, loc="upper left", ncols=2)
+upside, downside = paths["positive_variance"], paths["negative_variance"]
+fig, ax = plt.subplots(figsize=(6.5, 2.4), layout="constrained")
+ax.stackplot(dates, upside, downside, colors=["#257de0", "#f47230"], alpha=0.85, lw=0,
+             labels=[r"Upside part $\\sigma_p^2 p_t$", r"Downside part $\\sigma_n^2 n_t$"])
+ax.set(ylabel="(pp)²", title="Conditional variance of inflation and its two parts")
+ax.legend(loc="upper left", ncols=2)
 plt.show()
 """)
-    md("analyze", r"""
-The two parts are of similar size on average, but they move differently:
-""")
     code("analyze", """
-parts = pd.DataFrame({"Variance Vₜ": good + bad, "Good part σₚ²pₜ": good,
-                      "Bad part σₙ²nₜ": bad, "Bad share σₙ²nₜ / Vₜ": bad / (good + bad)})
+parts = pd.DataFrame({"Variance Vₜ": paths["variance"], "Upside part σₚ²pₜ": upside,
+                      "Downside part σₙ²nₜ": downside,
+                      "Downside share σₙ²nₜ / Vₜ": downside / paths["variance"]})
 pd.DataFrame({"Mean": parts.mean(), "Std. dev.": parts.std(),
               "Correlation with Sₜ": parts.corrwith(paths["skewness"])}).round(3)
 """)
     md("analyze", r"""
-The bad part varies more: it jumps after negative shocks and decays faster,
-since $\rho_n$ is below $\rho_p$. The skewness follows the composition of the
-variance, not its level: it is strongly negatively correlated with
-the bad share and nearly uncorrelated with the variance itself.
+The upside part is almost constant, 0.16 on average with a standard deviation
+of 0.05. The downside part is larger on average and carries nearly all the
+variation. The skewness follows the composition of the variance: its
+correlation with the downside share is −0.95, much stronger than with the
+variance itself (−0.57). In this model, inflation uncertainty is a slowly
+moving upside risk with bursts of downside risk on top.
 
 ## Is the model adequate?
 
@@ -639,36 +720,50 @@ def ljung_box(series, lags=12):
     return {"Mean": series.mean(), "Variance": series.var(), "Skewness": series.skew(),
             "Kurtosis": series.kurt() + 3, "Q(12)": q, "p-value": stats.chi2.sf(q, lags)}
 
+inflation = sample["Inflation"]
 z = result.standardized_residuals
-squared = (data["y"] - data["y"].mean()) ** 2
-z_true = model.fix(truth).standardized_residuals  # the shocks at the true parameters
-pd.DataFrame({"yₜ": ljung_box(data["y"]), "(yₜ − ȳ)²": ljung_box(squared),
-              "zₜ": ljung_box(z), "zₜ²": ljung_box(z**2),
-              "zₜ at the true parameters": ljung_box(z_true)}).T.round(3)
+pd.DataFrame({"πₜ": ljung_box(inflation), "(πₜ − π̄)²": ljung_box((inflation - inflation.mean()) ** 2),
+              "zₜ": ljung_box(z), "zₜ²": ljung_box(z**2)}).T.round(3)
 """)
     md("analyze", r"""
-The observations are autocorrelated, through the predictor and the AR term,
-and their squares strongly so. The squared standardized shocks are not, so
-the shape recursions account for the volatility clustering. The standardized
-shocks themselves fail the test at the 5% level. The data were generated by
-this model, and the shocks at the true parameters, in the last row, give a
-similar statistic: the autocorrelation is in this sample's draws, not a sign
-of misspecification. Only a simulation can make that distinction; with
-observed data, a rejection like this is a reason to try more lags in the
-mean. The standardized shocks are also skewed and fat-tailed, by design: the
-model assumes the BEGE distribution with the filtered shapes, not normality.
+Inflation and its squares are strongly autocorrelated. The standardized
+shocks pass both tests at conventional levels: lagged inflation and the SPF
+forecast remove the serial correlation of the level, and the shape recursions
+account for the volatility clustering. The standardized shocks have mean
+close to zero and variance close to one. Their skewness and kurtosis are not
+evidence against the model, which assumes a BEGE distribution with
+conditional kurtosis between 3.5 and 7.7, not normality; most of the excess
+kurtosis comes from 2008Q4, a shock of about six conditional standard
+deviations (Panel F above). If the shocks had failed the first test, more
+lags in the mean would be the next step.
 
 ## Using the paths
 
 The conditional moments are inputs for further work: conditional skewness as
-a state variable in a predictive regression, bad-environment variance in an
-asset-pricing test, or volatility forecasts. The series are in
-`result.paths` and also available as `conditional_variance`,
+a measure of the balance of inflation risks, downside variance in an
+asset-pricing test, or volatility forecasts. `result.paths` is an ordinary
+DataFrame, one row per date, so any figure or regression starts from it. The
+precanned plots return Matplotlib figures that can be changed or saved, and
+`bg.journal_rc()`, used at the top of this notebook, gives your own figures
+the same style. One example compares the conditional volatility with the size
+of the shocks it is meant to anticipate:
+""")
+    code("analyze", """
+fig, ax = plt.subplots(figsize=(6.5, 2.4), layout="constrained")
+ax.plot(dates, paths["residual"].abs(), color="#8f8f8f", lw=0.8, label=r"Absolute shock $|u_t|$")
+ax.plot(dates, paths["volatility"], color="#257de0", label=r"Conditional volatility $\\sqrt{V_t}$")
+ax.set(ylabel="pp per quarter", title="Shocks and their predicted size")
+ax.legend(loc="upper left", ncols=2)
+plt.show()
+""")
+    md("analyze", r"""
+The series are also available one at a time as `conditional_variance`,
 `conditional_volatility`, `conditional_skewness`, `conditional_kurtosis`,
 `conditional_p`, `conditional_n`, `fittedvalues`, `resid` and
 `standardized_residuals`. `plot_moments`, `plot_shapes`, `plot_volatility`
-and `plot_fit` draw single panels, and `plot(columns=..., start=..., end=...)`
-selects series and dates.
+and `plot_fit` draw single panels; `plot(columns=..., start=..., end=...)`
+selects series and dates, `panel_labels=False` drops the panel letters, and
+`fig.savefig("figure.pdf")` writes a vector file for a paper.
 """)
 
     # -------------------------------------------------------------- advanced
@@ -764,8 +859,10 @@ lr = 2 * (fits["BadGood"].llf - common.llf)
 print(f"LR = {lr:.3f}, p-value = {stats.chi2.sf(lr, 1):.3f}")
 """)
     md("advanced", r"""
-The test does not reject a common persistence; the true values, 0.55 and
-0.45, are close.
+The test does not reject a common persistence at the 5% level ($p=0.075$),
+although it would at 10%. BadGood estimates the two persistences at 0.56 and
+0.27, and the common estimate is 0.31. With 230 quarters the data cannot tell
+these apart sharply.
 
 For any other recursion, define `step(state, u, params)`, one update of the
 two shapes after a shock, and `initial(params)`, the first state, instead of
@@ -777,11 +874,13 @@ filtered in Python and are slower to estimate than compiled GJR-type ones.
 ## A new model: risk in the mean
 
 Changes beyond the shape process belong in a subclass of `bg.BEGE`. A
-classic example is a risk–return trade-off, as in the ARCH-in-mean model of
-Engle, Lilien and Robins (1987): the conditional mean rises with the
-conditional variance,
+classic question for inflation is whether uncertainty raises inflation
+itself, as in the theory of Cukierman and Meltzer (1986), in which a central
+bank with discretion inflates more when the public is less certain about its
+aims. The in-mean model of Engle, Lilien and Robins (1987) tests this by
+letting the conditional mean depend on the conditional variance,
 
-$$y_t=c+\rho_1\,y_{t-1}+\phi_1\,x_{t-1}+\lambda\,V_{t-1}+u_t .$$
+$$\pi_t=c+\rho_1\,\pi_{t-1}+\phi_1\,\mathrm{SPF}_t+\lambda\,V_{t-1}+u_t .$$
 
 Declare the new coefficient in `extra_parameters` with its bounds and
 override `conditional_inputs`, which maps a parameter vector to the shocks,
@@ -826,8 +925,24 @@ in_mean_fit = in_mean.fit(start_params=dict(result.params, lam=0.0), n_starts=3,
 print(in_mean_fit.summary())
 """)
     md("advanced", r"""
-The data were generated without a risk premium, and the estimate of
-$\lambda$ is small and not significantly different from zero. The subclass reuses the data handling, the random starts, every
+The estimate of $\lambda$ is positive: a quarter with a conditional variance
+one (pp)² higher would have expected inflation 0.26 pp higher. The two
+loadings that the Full model estimates near zero, $\phi_p^+$ and $\phi_n^-$,
+are now on the boundary, so the summary withholds the standard errors and
+says why (note 2). A likelihood-ratio test does not need them, and
+$\lambda=0$ is an interior restriction, so $\chi^2(1)$ is a reasonable
+reference distribution:
+""")
+    code("advanced", """
+lr = 2 * (in_mean_fit.llf - result.llf)
+print(f"LR = {lr:.3f}, p-value = {stats.chi2.sf(lr, 1):.3f}")
+""")
+    md("advanced", r"""
+The test does not reject $\lambda=0$: in these data, uncertainty does not
+raise expected inflation beyond what lagged inflation and the SPF forecast
+already predict. The forecasters may already account for it.
+
+The subclass reuses the data handling, the random starts, every
 optimizer, the standard errors, the summary, with a table for the additional
 parameter, and every plot. Two methods may need attention: `simulate`
 follows the precanned recursions, so override it for new dynamics, and

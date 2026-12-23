@@ -23,18 +23,25 @@
   `parameter_symbols` labels your own tables the same way, and
   `print(model)` lists each symbol with its name in code. Custom shape
   processes can describe their parameters through `descriptions`.
-- The bundled data set `simulated_monthly.csv` (1,200 months of a series `y`
-  and a predictor `x`, with `datasets.load_simulated_monthly()` and the true
-  values in `datasets.simulated_parameters()`) replaces the inflation data
-  in the user manual.
-- The user manual (Getting started) no longer uses the inflation example.
-  It explains each modeling choice and its econometrics with little code:
-  what the model assumes about the data, the information set for the mean,
-  what each volatility specification asks of the data, identification and
-  boundaries, why the likelihood needs random starts, sandwich standard
-  errors and when they are withheld, the news impact of shocks, tests of
-  nested specifications with boundary and nuisance-parameter caveats, and
-  residual diagnostics.
+- The user manual (Getting started) explains each modeling choice and its
+  econometrics with little code: what the model assumes about the data, the
+  information set for the mean, what each volatility specification asks of
+  the data, identification and boundaries, why the likelihood needs random
+  starts, sandwich standard errors and when they are withheld, the news
+  impact of shocks, tests of nested specifications with boundary and
+  nuisance-parameter caveats, and residual diagnostics. It uses quarterly
+  inflation throughout and shows how the inflation likelihood's two local
+  maxima differ.
+- Figures of conditional paths follow the conventions of journal figures:
+  serif type, lettered panels, no gridlines, open axes, reference lines for
+  symmetry and normal kurtosis, and optional shaded periods (`shade=`).
+  `bg.journal_rc()` and `bg.journal_style()` give your own figures the same
+  style, and `bg.datasets.nber_recessions()` returns NBER recession dates.
+  The data behind every figure are in `result.paths`.
+- A simulated monthly data set, `simulated_monthly.csv` (1,200 months of a
+  series `y` and a predictor `x`, with `datasets.load_simulated_monthly()`
+  and the true values in `datasets.simulated_parameters()`), is bundled as a
+  test case with known parameters.
 - The inflation example shows its archived estimates in the new summary
   layout; the numbers are unchanged.
 - Both simulation studies were rerun with the new defaults. Every Full

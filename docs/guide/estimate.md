@@ -106,43 +106,43 @@ result.starts[["start", "initial loglik", "final loglik", "converged", "iteratio
   <tbody>
     <tr>
       <th>1</th>
-      <td>random 187</td>
-      <td>-2637.563</td>
-      <td>-2625.013</td>
+      <td>random 212</td>
+      <td>-180.951</td>
+      <td>-172.913</td>
       <td>True</td>
-      <td>38</td>
+      <td>41</td>
     </tr>
     <tr>
       <th>2</th>
-      <td>random 101</td>
-      <td>-2637.744</td>
-      <td>-2625.013</td>
+      <td>random 74</td>
+      <td>-183.870</td>
+      <td>-172.913</td>
       <td>True</td>
-      <td>32</td>
+      <td>66</td>
     </tr>
     <tr>
       <th>3</th>
-      <td>random 24</td>
-      <td>-2639.440</td>
-      <td>-2625.014</td>
+      <td>random 33</td>
+      <td>-185.472</td>
+      <td>-171.620</td>
       <td>True</td>
-      <td>38</td>
+      <td>74</td>
     </tr>
     <tr>
       <th>4</th>
-      <td>random 21</td>
-      <td>-2641.681</td>
-      <td>-2625.014</td>
+      <td>random 235</td>
+      <td>-185.541</td>
+      <td>-172.913</td>
       <td>True</td>
-      <td>35</td>
+      <td>37</td>
     </tr>
     <tr>
       <th>5</th>
-      <td>random 209</td>
-      <td>-2642.883</td>
-      <td>-2625.013</td>
+      <td>random 15</td>
+      <td>-185.732</td>
+      <td>-172.913</td>
       <td>True</td>
-      <td>42</td>
+      <td>38</td>
     </tr>
   </tbody>
 </table>
@@ -151,9 +151,10 @@ result.starts[["start", "initial loglik", "final loglik", "converged", "iteratio
 
 :::::
 
-Here every search ends at the same log likelihood. The seed makes the draws
-reproducible; without one, `fit` draws a seed and
-records it in the summary, so every fit can be repeated.
+Only one of the five searches reaches the highest value, −171.62; the other
+four stop at −172.91. The seed makes the draws reproducible; without one,
+`fit` draws a seed and records it in the summary, so every fit can be
+repeated.
 
 ## Has the maximum been found?
 
@@ -203,15 +204,15 @@ pd.Series(seeds, name="Log likelihood").rename_axis("Seed").to_frame().round(3)
   <tbody>
     <tr>
       <th>1</th>
-      <td>-2625.013</td>
+      <td>-171.620</td>
     </tr>
     <tr>
       <th>2</th>
-      <td>-2625.013</td>
+      <td>-171.620</td>
     </tr>
     <tr>
       <th>3</th>
-      <td>-2625.013</td>
+      <td>-172.913</td>
     </tr>
   </tbody>
 </table>
@@ -220,17 +221,206 @@ pd.Series(seeds, name="Log likelihood").rename_axis("Seed").to_frame().round(3)
 
 :::::
 
-Here the three seeds agree.
+Seeds 1 and 2 reach the same maximum as the first fit from independent
+draws; seed 3 stops at the lower one. One seed in three would have reported
+the wrong estimate.
 
-**Search more for the final estimate.** The default of five searches is a
-quick first pass. For the estimate you report, use more searches and check
-that several of them end at the same, highest value:
+**Look at the competing maximum.** Comparing the two endpoints shows what the
+likelihood finds hard to decide:
 
 :::::{container} bege-nb-cell
 
 
 ```{raw} html
 <div class="bege-nb-prompt">In [7]:</div>
+```
+
+```python
+local = model.fit(seed=3)
+endpoints = pd.DataFrame({"Highest maximum": result.params, "Seed 3": local.params})
+endpoints.loc["Log likelihood"] = [result.llf, local.llf]
+endpoints.rename(index=result.parameter_symbols).round(3)
+```
+
+
+```{raw} html
+<div class="bege-nb-prompt bege-nb-out">Out [7]:</div><div class="bege-nb-output"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Highest maximum</th>
+      <th>Seed 3</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>c</th>
+      <td>0.181</td>
+      <td>0.115</td>
+    </tr>
+    <tr>
+      <th>ρ₁</th>
+      <td>0.108</td>
+      <td>0.186</td>
+    </tr>
+    <tr>
+      <th>φ₁</th>
+      <td>0.794</td>
+      <td>0.785</td>
+    </tr>
+    <tr>
+      <th>p₀</th>
+      <td>0.057</td>
+      <td>0.845</td>
+    </tr>
+    <tr>
+      <th>n₀</th>
+      <td>0.044</td>
+      <td>0.033</td>
+    </tr>
+    <tr>
+      <th>ρₚ</th>
+      <td>0.955</td>
+      <td>0.688</td>
+    </tr>
+    <tr>
+      <th>ρₙ</th>
+      <td>0.432</td>
+      <td>0.401</td>
+    </tr>
+    <tr>
+      <th>φₚ⁺</th>
+      <td>0.001</td>
+      <td>0.111</td>
+    </tr>
+    <tr>
+      <th>φₚ⁻</th>
+      <td>0.026</td>
+      <td>0.023</td>
+    </tr>
+    <tr>
+      <th>φₙ⁺</th>
+      <td>1.055</td>
+      <td>1.080</td>
+    </tr>
+    <tr>
+      <th>φₙ⁻</th>
+      <td>0.051</td>
+      <td>0.080</td>
+    </tr>
+    <tr>
+      <th>σₚ</th>
+      <td>0.290</td>
+      <td>0.220</td>
+    </tr>
+    <tr>
+      <th>σₙ</th>
+      <td>0.505</td>
+      <td>0.551</td>
+    </tr>
+    <tr>
+      <th>Log likelihood</th>
+      <td>-171.620</td>
+      <td>-172.913</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+```
+
+:::::
+
+:::::{container} bege-nb-cell
+
+
+```{raw} html
+<div class="bege-nb-prompt">In [8]:</div>
+```
+
+```python
+pd.Series({name: result.paths[name].corr(local.paths[name])
+           for name in ["variance", "skewness", "kurtosis", "p", "n"]},
+          name="Correlation of the two fits' paths").round(3).to_frame().T
+```
+
+
+```{raw} html
+<div class="bege-nb-prompt bege-nb-out">Out [8]:</div><div class="bege-nb-output"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>variance</th>
+      <th>skewness</th>
+      <th>kurtosis</th>
+      <th>p</th>
+      <th>n</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Correlation of the two fits' paths</th>
+      <td>0.988</td>
+      <td>0.954</td>
+      <td>0.795</td>
+      <td>0.066</td>
+      <td>0.986</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+```
+
+:::::
+
+The two maxima agree on the mean, on the downside shape $n$ and on the
+scales, and their variance, skewness and downside-shape paths are almost
+perfectly correlated. They disagree about the upside shape $p$. At the
+highest maximum it is very persistent ($\rho_p=0.95$) and barely responds to
+news; at the other it has a larger intercept, less persistence and responds
+to upside surprises ($\phi_p^+=0.11$). The two $p$ paths are uncorrelated,
+yet the log likelihoods differ by only 1.3. The data identify the variance
+and the downside risk of inflation well and the dynamics of upside risk
+poorly, the flat direction described above. Conclusions about the variance
+and the skewness are therefore robust to which maximum is found; conclusions
+about the upside shape need care.
+
+**Search more for the final estimate.** The default of five searches is a
+quick first pass. For the estimate you report, use more searches and check
+which of them end at the highest value:
+
+:::::{container} bege-nb-cell
+
+
+```{raw} html
+<div class="bege-nb-prompt">In [9]:</div>
 ```
 
 ```python
@@ -241,20 +431,22 @@ print(f"Log likelihood {result.llf:.3f}, reached by {reached} of {len(result.sta
 
 
 ```{raw} html
-<div class="bege-nb-output"><pre>Log likelihood -2625.013, reached by 10 of 10 searches
+<div class="bege-nb-output"><pre>Log likelihood -171.620, reached by 1 of 10 searches
 </pre></div>
 ```
 
 :::::
 
-The rest of this manual uses this fit.
+Ten searches find the same maximum, again from a single search, so the value
+rests on seeds 1 and 2 reaching it from independent draws. The rest of this manual uses this fit.
 
 **Warm-start from a nested model.** Every restricted specification is a point
 in the parameter space of the Full model, so the Full maximum is at least as
 high as the maximum of any restriction. A Full fit with a lower log
 likelihood than a restricted fit has stopped at a local maximum: restart it
 from the restricted estimates with `start_params`, which also accepts a dict
-that names only some parameters.
+that names only some parameters. A warm start guarantees the restricted
+value, not the global maximum, so treat it as one more starting point.
 
 **Read the notes.** `converged` reports the optimizer's own test at the
 endpoint; it does not show that the maximum is global. The summary notes a

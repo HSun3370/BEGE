@@ -39,6 +39,15 @@ its previous value, which is what a predictive regression needs. As in
 statsmodels, `lags=12` includes lags 1 to 12 and `lags=[1, 12]` only lags 1
 and 12. AR coefficients are constrained to a stationary process.
 
+In the example, the SPF forecast for quarter $t$ comes from the survey taken
+during quarter $t-1$ and is stored on the row of quarter $t$. It is therefore
+known at $t-1$ and enters without a lag, next to one lag of inflation:
+
+$$\pi_t=c+\rho_1\,\pi_{t-1}+\phi_1\,\mathrm{SPF}_t+u_t .$$
+
+The shock $u_t$ is the part of inflation that neither last quarter's
+inflation nor the professional forecasters predicted.
+
 ## The volatility process
 
 Each specification answers a question about how risk responds to news.
@@ -50,7 +59,9 @@ Each specification answers a question about how risk responds to news.
   persistence and response to the size of the news? A large positive and a
   large negative shock raise each shape by the same amount.
 - **InflationDeflation BEGE**: does news of each sign thicken only its own
-  tail? Positive shocks raise $p$, negative shocks raise $n$.
+  tail? Positive shocks raise $p$, negative shocks raise $n$. The name comes
+  from inflation: inflationary surprises raise upside risk and deflationary
+  surprises downside risk.
 - **Full BEGE-GJR**: both shapes respond to both signs, by different amounts.
   It nests the three specifications above and, through its variance, the
   volatility dynamics of the GJR-GARCH model. A volatility response that is
@@ -65,6 +76,17 @@ one sample and let likelihood-ratio tests and information criteria choose
 ([step 4](report.md#choosing-among-specifications)). The Full model has ten
 volatility parameters; in samples of a few hundred observations the
 restricted models are often estimated more precisely.
+
+## Reading the two shapes for inflation
+
+The good-environment component $\sigma_p(G_p-p)$ has a long right tail and
+the bad-environment component $-\sigma_n(G_n-n)$ a long left tail. For stock
+returns the right tail is good news and the left tail bad news, which is
+where the names come from, and the package keeps them in its output. For
+inflation, read $p$ as **upside risk**, the chance of a large inflationary
+surprise, and $n$ as **downside risk**, the chance of a large disinflationary
+one. Whether an upside surprise is good or bad news depends on who holds the
+risk; the model only measures it.
 
 ## What the data can tell apart
 
@@ -101,7 +123,7 @@ builds the lags, selects the sample and writes the model out:
 ```
 
 ```python
-model = bg.BEGE(data, endog="y", exog="x", exog_lags=[1], lags=1, volatility="full")
+model = bg.BEGE(data, endog="Inflation", exog="SPF", lags=1, start="1969Q2", volatility="full")
 model
 ```
 
@@ -124,7 +146,7 @@ model
 .bege-spec .math{overflow-x:auto}
 .bege-summary ol{font-size:.85rem;margin:.3rem 0;padding-left:1.4rem}
 .bege-summary p.bege-note{font-size:.85rem;opacity:.8;margin:.3rem 0}
-</style><section class="bege-summary"><h2>ARX(1) mean · Full BEGE</h2><div class="bege-spec"><div class="bege-spec-label">Mean</div><div><span class="math notranslate nohighlight">\(\displaystyle y_{t} = c + \rho_{1}\,y_{t-1} + \phi_{1}\,x_{t-1} + u_t\)</span></div><div class="bege-spec-label">Innovation</div><div><span class="math notranslate nohighlight">\(\displaystyle u_t = \sigma_p\,(G_{p,t}-p_t) - \sigma_n\,(G_{n,t}-n_t),\quad G_{p,t}\sim\Gamma(p_t,1),\ G_{n,t}\sim\Gamma(n_t,1)\)</span></div><div class="bege-spec-label">Shapes</div><div><span class="math notranslate nohighlight">\(\displaystyle p_t = p_0 + \rho_p\,p_{t-1} + \frac{\phi_p^{+}(u_{t-1}^{+})^2 + \phi_p^{-}(u_{t-1}^{-})^2}{2\sigma_p^2}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle n_t = n_0 + \rho_n\,n_{t-1} + \frac{\phi_n^{+}(u_{t-1}^{+})^2 + \phi_n^{-}(u_{t-1}^{-})^2}{2\sigma_n^2}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle u_t^{+}=\max(u_t,0),\quad u_t^{-}=\min(u_t,0)\)</span></div><div class="bege-spec-label">Moments</div><div><span class="math notranslate nohighlight">\(\displaystyle V_t = p_t\sigma_p^2 + n_t\sigma_n^2\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle S_t = \frac{2\,(p_t\sigma_p^3 - n_t\sigma_n^3)}{V_t^{3/2}}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle K_t = 3 + \frac{6\,(p_t\sigma_p^4 + n_t\sigma_n^4)}{V_t^{2}}\)</span></div></div><p class="bege-note">Sample 1926-02 – 2025-12: 1199 observations, monthly. Parameters: c, ρ₁ (rho_1), φ₁ (phi_1), p₀ (p0), n₀ (n0), ρₚ (rho_p), ρₙ (rho_n), φₚ⁺ (phi_p_plus), φₚ⁻ (phi_p_minus), φₙ⁺ (phi_n_plus), φₙ⁻ (phi_n_minus), σₚ (sigma_p), σₙ (sigma_n).</p></section></div>
+</style><section class="bege-summary"><h2>ARX(1) mean · Full BEGE</h2><div class="bege-spec"><div class="bege-spec-label">Mean</div><div><span class="math notranslate nohighlight">\(\displaystyle \mathrm{Inflation}_{t} = c + \rho_{1}\,\mathrm{Inflation}_{t-1} + \phi_{1}\,\mathrm{SPF}_{t} + u_t\)</span></div><div class="bege-spec-label">Innovation</div><div><span class="math notranslate nohighlight">\(\displaystyle u_t = \sigma_p\,(G_{p,t}-p_t) - \sigma_n\,(G_{n,t}-n_t),\quad G_{p,t}\sim\Gamma(p_t,1),\ G_{n,t}\sim\Gamma(n_t,1)\)</span></div><div class="bege-spec-label">Shapes</div><div><span class="math notranslate nohighlight">\(\displaystyle p_t = p_0 + \rho_p\,p_{t-1} + \frac{\phi_p^{+}(u_{t-1}^{+})^2 + \phi_p^{-}(u_{t-1}^{-})^2}{2\sigma_p^2}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle n_t = n_0 + \rho_n\,n_{t-1} + \frac{\phi_n^{+}(u_{t-1}^{+})^2 + \phi_n^{-}(u_{t-1}^{-})^2}{2\sigma_n^2}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle u_t^{+}=\max(u_t,0),\quad u_t^{-}=\min(u_t,0)\)</span></div><div class="bege-spec-label">Moments</div><div><span class="math notranslate nohighlight">\(\displaystyle V_t = p_t\sigma_p^2 + n_t\sigma_n^2\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle S_t = \frac{2\,(p_t\sigma_p^3 - n_t\sigma_n^3)}{V_t^{3/2}}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle K_t = 3 + \frac{6\,(p_t\sigma_p^4 + n_t\sigma_n^4)}{V_t^{2}}\)</span></div></div><p class="bege-note">Sample 1969Q2 – 2026Q3: 230 observations, quarterly. Parameters: c, ρ₁ (rho_1), φ₁ (phi_1), p₀ (p0), n₀ (n0), ρₚ (rho_p), ρₙ (rho_n), φₚ⁺ (phi_p_plus), φₚ⁻ (phi_p_minus), φₙ⁺ (phi_n_plus), φₙ⁻ (phi_n_minus), σₚ (sigma_p), σₙ (sigma_n).</p></section></div>
 ```
 
 :::::
@@ -132,7 +154,7 @@ model
 `print(model)` gives the same equations as text, for a terminal. The parameter
 tables in step 4 use these symbols. The package dates each shape by the
 observation it governs, so $p_t$ above is the shape of the distribution of
-$y_t$, which [Volatility dynamics](../models.md#dates-in-the-package-output)
+$\pi_t$, which [Volatility dynamics](../models.md#dates-in-the-package-output)
 writes $p_{t-1}$, after the date at which it is known. The two are the same
 model.
 
