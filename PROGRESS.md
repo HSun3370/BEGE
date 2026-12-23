@@ -1,8 +1,16 @@
 # Progress and next steps
 
-Status as of 2026-12-22. Repository: <https://github.com/HSun3370/BEGE-Density>.
-Website: <https://hsun3370.github.io/BEGE-Density/> (rebuilt and deployed by
+Status as of 2026-12-22. Repository: <https://github.com/HSun3370/BEGE>.
+Website: <https://hsun3370.github.io/BEGE/> (rebuilt and deployed by
 `.github/workflows/pages.yml` on every push to `main`).
+
+**Branches.** `main` is what the website shows. `UserManuel` is the working
+branch for the simulation studies and the Examples restructure below. Merge
+it into `main` to publish the result.
+
+The project covers the whole BEGE volatility model; the density is one part.
+Authors, alphabetically: Geert Bekaert, Eric Engstrom, Andrey Ermolov,
+Haoyang Sun and Justin Hanzhao Yu.
 
 ## Done
 
@@ -35,8 +43,12 @@ Website: <https://hsun3370.github.io/BEGE-Density/> (rebuilt and deployed by
   (`docs/_static/code-fold.js`).
 - "Other BEGE volatility models" writes out each model's equations,
   parameters, restrictions and starting state.
-- Authors are listed on the home page, the "Authors and citation" page,
-  `code/pyproject.toml` and the README.
+- The five authors, in alphabetical order, are listed on the home page,
+  the "Authors and citation" page, `docs/conf.py`, `code/pyproject.toml`
+  and both READMEs.
+- Checked in Chromium and WebKit, desktop and phone width: menu links,
+  in-page links and code bars work. On a phone the menu opens inside the
+  current section; its back arrow leads to the other sections.
 
 Checks: `python -m pytest tests` (86 pass) and `python scripts/docs.py build`
 (HTML and doctests, warnings treated as errors) pass.
@@ -61,8 +73,9 @@ laptop, so they are set up to run on a server.
 ## Run the simulation studies on a server
 
 ```bash
-git clone https://github.com/HSun3370/BEGE-Density.git
-cd BEGE-Density
+git clone https://github.com/HSun3370/BEGE.git
+cd BEGE
+git switch UserManuel
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e "./code[plots,performance]"
@@ -124,7 +137,7 @@ Commit the results so the website can use them:
 ```bash
 git add examples/results/recovery_gjr examples/results/recovery_iid
 git commit -m "Add simulation recovery results"
-git push
+git push origin UserManuel
 ```
 
 ## After the studies: remaining website work
@@ -154,8 +167,9 @@ git push
      `density.md`, `synthetic.md`, `dynamic-recovery`).
    - Update `scripts/render_examples.py` for the new pages and download
      bundles.
-3. Rebuild with `python scripts/docs.py build`, then push; Pages deploys
-   automatically.
+3. Rebuild with `python scripts/docs.py build` (it must pass with no
+   warnings), push `UserManuel`, then merge it into `main`; Pages deploys
+   automatically from `main`.
 
 ## Regenerating the existing pages
 

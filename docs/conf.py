@@ -3,7 +3,7 @@ import os
 from importlib.metadata import version as package_version
 
 project = "BEGE"
-author = "Haoyang Sun, Geert Bekaert and Justin Hanzhao Yu"
+author = "Geert Bekaert, Eric Engstrom, Andrey Ermolov, Haoyang Sun and Justin Hanzhao Yu"
 copyright = f"2026, {author}"
 release = package_version("bege-current")
 version = release
@@ -12,7 +12,7 @@ extensions = [
     "sphinx.ext.mathjax", "sphinx.ext.doctest", "sphinx_immaterial",
 ]
 html_theme = "sphinx_immaterial"
-html_title = "BEGE · Density & estimation"
+html_title = "BEGE volatility model"
 html_static_path = ["_static"]
 templates_path = ["_templates"]
 html_css_files = ["bege.css"]

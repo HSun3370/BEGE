@@ -1,7 +1,7 @@
-# BEGE density and estimation
+# BEGE volatility model
 
-By Haoyang Sun, Geert Bekaert and Justin Hanzhao Yu. The BEGE model is due to
-Bekaert, Engstrom and Ermolov (2015, *Journal of Econometrics*).
+By Geert Bekaert, Eric Engstrom, Andrey Ermolov, Haoyang Sun and Justin Hanzhao Yu. The BEGE model was introduced in Bekaert, Engstrom and
+Ermolov (2015, *Journal of Econometrics*).
 
 A modular Python toolkit for financial and macroeconomic research. Compose a
 mean equation, a BEGE shape process and a density evaluator, then estimate,

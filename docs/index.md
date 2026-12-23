@@ -1,14 +1,19 @@
 ```{raw} html
-<div class="bege-eyebrow">Start here · The distribution</div>
+<div class="bege-eyebrow">BEGE volatility model · Start with the distribution</div>
 ```
 
 # The BEGE density
 
 ```{raw} html
-<p class="bege-byline">Haoyang Sun · Geert Bekaert · Justin Hanzhao Yu · <a href="research.html">authors and citation</a></p>
+<p class="bege-byline">Geert Bekaert · Eric Engstrom · Andrey Ermolov · Haoyang Sun · Justin Hanzhao Yu · <a href="research.html">authors and citation</a></p>
 ```
 
-The **Bad Environment–Good Environment (BEGE)** distribution represents a
+This project implements the **Bad Environment–Good Environment (BEGE)
+volatility model** in Python: the BEGE density, time-varying volatility
+processes for it, maximum-likelihood estimation, reporting and plots. The
+density is the building block, so the site starts there.
+
+The BEGE distribution represents a
 surprise as the difference between two independent gamma shocks. Its four
 parameters control dispersion, asymmetry and tail thickness. This page
 defines the distribution and lets you explore it before adding time-series

@@ -1,10 +1,16 @@
-# BEGE density and estimation
+# BEGE: the Bad Environment–Good Environment volatility model
 
-Python package and research workspace for the Bad Environment–Good Environment density.
+Python package and research workspace for the BEGE volatility model: the BEGE
+density, time-varying volatility processes, maximum-likelihood estimation,
+reporting and plots.
 
-**Authors:** Haoyang Sun (Fisher College of Business, The Ohio State University),
-Geert Bekaert (Columbia Business School) and Justin Hanzhao Yu (Gies College of
-Business, University of Illinois Urbana-Champaign).
+**Website:** <https://hsun3370.github.io/BEGE/>
+
+**Authors** (alphabetical): Geert Bekaert (Columbia Business School and NBER),
+Eric Engstrom (Federal Reserve Board), Andrey Ermolov (Columbia Business
+School), Haoyang Sun (Fisher College of Business, The Ohio State University)
+and Justin Hanzhao Yu (Gies College of Business, University of Illinois
+Urbana-Champaign).
 
 The BEGE model is due to Bekaert, Engstrom and Ermolov (2015),
 *Bad environments, good environments: A non-Gaussian asymmetric volatility model*,

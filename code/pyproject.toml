@@ -5,11 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "bege-current"
 version = "1.0.0"
-description = "BEGE density evaluation and modular maximum-likelihood estimation"
+description = "The Bad Environment-Good Environment (BEGE) volatility model: density, time-series models and maximum-likelihood estimation"
 readme = "README.md"
 authors = [
-    { name = "Haoyang Sun" },
     { name = "Geert Bekaert" },
+    { name = "Eric Engstrom" },
+    { name = "Andrey Ermolov" },
+    { name = "Haoyang Sun" },
     { name = "Justin Hanzhao Yu" },
 ]
 requires-python = ">=3.10"

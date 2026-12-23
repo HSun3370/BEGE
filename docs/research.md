@@ -2,23 +2,20 @@
 
 ## Authors
 
-| Author | Affiliation |
-|---|---|
-| Haoyang Sun | Fisher College of Business, The Ohio State University |
-| Geert Bekaert | Columbia Business School |
-| Justin Hanzhao Yu | Gies College of Business, University of Illinois Urbana-Champaign |
-
-## The BEGE model
-
-The Bad Environment–Good Environment model was introduced by
+Listed alphabetically.
 
 | Author | Affiliation |
 |---|---|
 | Geert Bekaert | Columbia Business School and NBER |
 | Eric Engstrom | Federal Reserve Board |
 | Andrey Ermolov | Columbia Business School |
+| Haoyang Sun | Fisher College of Business, The Ohio State University |
+| Justin Hanzhao Yu | Gies College of Business, University of Illinois Urbana-Champaign |
 
-in Bekaert, Engstrom and Ermolov (2015),
+## The BEGE model
+
+The Bad Environment–Good Environment model was introduced in
+Bekaert, Engstrom and Ermolov (2015),
 [Bad environments, good environments: A non-Gaussian asymmetric volatility model](https://www.columbia.edu/~ae2354/final_JOE.pdf),
 *Journal of Econometrics*, 186, 258–275. Please cite this paper when you use
 the BEGE model.
