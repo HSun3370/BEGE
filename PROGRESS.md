@@ -200,8 +200,8 @@ their results) remain as command-line examples but no page uses them.
 
 | Design | Model | Sizes T | Replications | Truth |
 |---|---|---|---|---|
-| `iid` | zero mean, Constant BEGE | 250, 1,000, 5,000, 20,000, 100,000 | 10 | p=2, n=1.5, σp=0.5, σn=0.75 |
-| `gjr` | constant mean, Full BEGE-GJR | 500, 1,000, …, 32,000 | 10 | see `DESIGNS` in the script |
+| `iid` | zero mean, Constant BEGE | 250, 500, 1,000, 2,000, 5,000, 10,000, 20,000, 50,000, 100,000 | 100 | p=2, n=1.5, σp=0.5, σn=0.75 |
+| `gjr` | constant mean, Full BEGE-GJR | 500, 1,000, …, 32,000 | 100 | see `DESIGNS` in the script |
 
 Results are in `examples/results/recovery_iid/` and `recovery_gjr/`
 (`run.json`, `estimates.csv`, `runs.csv` with an `n_starts` column,
@@ -231,21 +231,38 @@ interior maxima (replication 3: p̄ ≈ 98, σp ≈ 0.08; replication 8:
 n̄ ≈ 32, p̄ ≈ 0.003, σp ≈ 39) and report standard errors; the T = 250 RMSE
 of p̄ rose from 3.7 to 30.5.
 
-**Findings.**
-- All 120 fits converged and every fit ended above the log likelihood at the
-  truth, so no replication needed `--n-starts 10`.
-- Bias and RMSE shrink with T for every parameter. iid: RMSE slopes on log T
-  between −0.45 and −0.58 for T ≥ 5,000. GJR: slopes between −0.41 and
-  −0.73 over all T.
-- GJR coverage approaches 0.95: pooled 0.93–0.98 for T ≥ 4,000 (several
-  standard errors exceed the RMSE, i.e. conservative).
-- iid coverage does not clearly approach 0.95: pooled 0.92, 0.91, 0.79 at
-  T = 5,000, 20,000, 100,000. At T = 100,000 only 6 of 10 fits have standard
-  errors, and for p and σp the mean standard error is about 0.8 × RMSE.
-  Ten replications cannot separate this from noise; more replications would.
-- Standard errors are missing for 7 of 50 iid fits and 24 of 70 GJR fits:
-  estimates on the boundary of the parameter space at small T, and the
-  branch-point guard at large T (see below).
+**100 replications (2026-12-23).** At the user's request both studies were
+extended to 100 replications (iid also to nine sizes) for figures with
+quantile bands and more paths. `recovery_v3.sh`: 100-task SGE arrays on
+`debian.q` (AMD EPYC 7532), output in a `v3/<design>/rep_r` folder per
+replication outside the repository. Replications 0–9 were seeded with the
+v2 parts, so only the new (replication, T) pairs ran: 850 iid fits (119.5
+core-hours) and 630 GJR fits (81.0 core-hours); all 900 + 700 fits
+together represent 123.6 and 85.5 core-hours. Wall time 1 h 35 min (iid,
+15:56–17:31) and 1 h 07 min (GJR, 16:04–17:11). Mean minutes per fit at
+the largest sizes: 38.7 (iid, T = 100,000) and 24.5 (GJR, T = 32,000).
+Seeds as before (simulation seed + replication; fit seed
+seed + 1000·(r+1) + T), so replications 0–9 are unchanged.
+
+**Findings (100 replications).**
+- All 1,600 fits converged and every fit ended above the log likelihood at
+  the truth, so no replication needed `--n-starts 10`.
+- iid: at T = 250 three fits estimate a shape in the dozens (replications
+  3, 8, 25) and one at T = 500 (replication 92, p̄ ≈ 25); median p̄ 1.79,
+  mean 4.24 at T = 250. RMSE slopes −0.45 to −0.52 for T ≥ 5,000. Pooled
+  coverage 0.80, 0.80, 0.89, 0.90, 0.91, 0.92, 0.91, 0.94, 0.94; se/RMSE
+  0.92–1.01 at T ≥ 50,000. The ten-replication worry (coverage 0.79 at
+  T = 100,000) was noise. Standard errors withheld for 8, 2, 1, 3, 5, 9, 19,
+  46 and 59 fits, almost all by the branch-point guard.
+- GJR: median within 0.01 of the truth for every parameter from T = 8,000;
+  bias of p₀ 0.17 → 0.015 and of ρp −0.12 → −0.007. RMSE slopes −0.46 to
+  −0.68 for T ≥ 4,000. Pooled coverage 0.86, 0.84, 0.87, 0.91, 0.92, 0.93,
+  0.94; se/RMSE 0.95–1.08 at T = 32,000, up to 1.73 (p₀, ρp) at T = 8,000.
+  Standard errors withheld for 80, 46, 15, 7, 6, 10 and 34 fits: boundary
+  estimates at small T (67 at T = 500), the branch-point guard at large T.
+- The figures show every replication path in gray with 25–75% and 5–95%
+  bands and the median; the RMSE figure has a 90% bootstrap band over
+  replications (2,000 draws).
 
 To rerun a study: `python examples/recovery_study.py <design> --jobs 10`
 (resumes; to redo a replication delete its two files in `parts/`).

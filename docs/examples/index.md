@@ -13,7 +13,7 @@ sample size grows. [How the simulation studies work](synthetic/index.md).
 ```{raw} html
 <div class="bege-gallery">
   <a class="bege-gallery-card" href="synthetic/iid.html">
-    <img src="../_static/examples/gallery-synthetic-iid.png" alt="Estimates of the four iid BEGE parameters in ten replications as the sample grows, with the true values." loading="lazy">
+    <img src="../_static/examples/gallery-synthetic-iid.png" alt="Estimates of the four iid BEGE parameters in 100 replications as the sample grows: median, middle 50% and 90% bands, and the true values." loading="lazy">
     <strong>iid BEGE</strong>
     <span>Evaluate the density, draw a sample, estimate its four parameters and track their recovery up to T = 100,000.</span>
   </a>

@@ -58,25 +58,13 @@ EXAMPLES = {
     ),
 }
 
-# Shared by both notebooks: the package's plot palette and type, parameter
+# Shared by both notebooks: the package's plot palette and style, parameter
 # symbols, and a table formatter.
 STYLE = r'''
-from matplotlib import font_manager
-
 BLUE, ORANGE, GRAY, MUTED, GRID, INK = "#257de0", "#f47230", "#8f8f8f", "#666666", "#e7e7e7", "#191919"
 DASHED = (0, (6, 4))
-installed = {font.name for font in font_manager.fontManager.ttflist}
-plt.rcParams.update({
-    "font.family": [f for f in ("Helvetica Neue", "Helvetica", "Arial", "Liberation Sans")
-                    if f in installed] + ["DejaVu Sans"],
-    "font.size": 9.5, "axes.titlesize": 10.5, "axes.titleweight": "bold",
-    "axes.titlecolor": INK, "axes.labelsize": 8.5, "axes.labelcolor": MUTED,
-    "axes.edgecolor": "#c2c2c2", "axes.linewidth": 0.8, "axes.spines.top": False,
-    "axes.spines.right": False, "axes.grid": True, "axes.grid.axis": "y",
-    "grid.color": GRID, "grid.linewidth": 0.8, "xtick.labelsize": 8.5,
-    "ytick.labelsize": 8.5, "xtick.color": MUTED, "ytick.color": MUTED,
-    "legend.fontsize": 8.5, "legend.frameon": False, "figure.dpi": 110,
-})
+plt.rcParams.update(bg.journal_rc())  # the package's figure style: serif type, open axes
+plt.rcParams["figure.dpi"] = 110
 
 # Parameter names as symbols: Unicode for tables, Matplotlib mathtext for figures.
 SYMBOL = {"p_bar": "p", "n_bar": "n", "c": "c", "p0": "p₀", "n0": "n₀",
@@ -119,13 +107,19 @@ def table(frame, digits=3, caption=None, label=None):
 '''
 
 
+REPLICATIONS = {"iid": 100, "gjr": 100}
+
+
 def recovery_cells(md, code, design, ncols, sizes_text, findings):
     """Cells shared by both pages: load the saved study and plot recovery."""
+    count = REPLICATIONS[design]
+    words = "ten" if count == 10 else f"{count:,}"
+    coverage_se = (0.95 * 0.05 / count) ** 0.5
     md(f"""
 ## Recovery as T grows
 
 One sample says little about how close the estimates get on average. The
-saved simulation study repeats the estimation on **ten replications**. Each
+saved simulation study repeats the estimation on **{words} replications**. Each
 replication draws one long sample with its own seed and estimates the model
 on its first T observations for every T in {sizes_text}, so within a
 replication the samples are nested. Every fit is the default `fit` shown
@@ -136,7 +130,7 @@ The study is `examples/recovery_study.py`; this command reruns it, one
 replication per core, and resumes if interrupted:
 
 ```bash
-python examples/recovery_study.py {design} --jobs 10
+python examples/recovery_study.py {design} --jobs {min(count, 10)}
 ```
 
 The cell below reads the saved results, which are included in the download
@@ -188,11 +182,11 @@ table(check, digits=0, label="T",
     md("""
 ### Estimates against T
 
-Thin gray lines follow each replication as its sample grows, the blue line
-is the median across replications, and the dashed line is the true value.
-The horizontal axis is logarithmic. Where a few small-sample estimates lie so
-far out that they would flatten the rest of a panel, the panel is cut and
-triangles at its edge mark those estimates.
+Each thin gray line follows one replication as its sample grows. The blue
+line is the median across replications, the shaded bands contain the middle
+90% and the middle 50% of the estimates at each T, and the dashed line is
+the true value. The horizontal axis is logarithmic. The vertical axis covers
+the 90% band, so a few small-sample paths leave the panel.
 """)
     code(f"""
 from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter, NullLocator
@@ -205,53 +199,50 @@ def size_axis(ax):
     ax.xaxis.set_minor_locator(NullLocator())
 
 
-def vertical_range(values, true_value):
-    \"\"\"Cut a panel only when a few outliers would flatten the other estimates.\"\"\"
-    low, high = np.percentile(values, [5, 95])
-    low, high = min(low, true_value), max(high, true_value)
-    if values.max() - values.min() <= 3 * (high - low):
-        return None
-    pad = 0.3 * (high - low)
-    return low - pad, high + pad
+def finish(fig, axes, ncols):
+    \"\"\"Label the bottom axes, hide unused panels and add one legend.\"\"\"
+    for ax in axes[-1]:
+        ax.set_xlabel("Observations T")
+    for ax in axes.ravel()[len(names):]:
+        ax.axis("off")
+    handles, labels = axes.ravel()[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncols=ncols)
 
 
 nrows = -(-len(names) // {ncols})
+paths_alpha = 0.6 if runs.replication.nunique() <= 20 else 0.15
 fig, axes = plt.subplots(nrows, {ncols}, figsize=(9.5, 2.3 * nrows + 0.4),
                          layout="constrained", sharex=True)
 for ax, name in zip(axes.ravel(), names):
-    block = estimates[estimates.parameter == name]
-    for _, path in block.groupby("replication"):
-        ax.plot(path.nobs, path.estimate, color=GRAY, lw=0.8, alpha=0.6)
-    median = block.groupby("nobs").estimate.median()
-    ax.plot(median.index, median, color=BLUE, lw=1.6, marker="o", ms=3.5, label="Median estimate")
-    ax.axhline(settings["truth"][name], color=MUTED, lw=1.1, ls=DASHED, label="True value")
-    span = vertical_range(block.estimate.to_numpy(), settings["truth"][name])
-    if span is not None:
-        ax.set_ylim(*span)
-        for side, marker in ((0, "v"), (1, "^")):
-            out = block[block.estimate < span[0]] if side == 0 else block[block.estimate > span[1]]
-            ax.scatter(out.nobs, np.full(len(out), span[side]), marker=marker, s=22, color=GRAY,
-                       clip_on=False, zorder=3, label="Estimate off the scale")
+    wide = estimates[estimates.parameter == name].pivot(
+        index="replication", columns="nobs", values="estimate")
+    band = wide.quantile([0.05, 0.25, 0.5, 0.75, 0.95])
+    for _, path in wide.iterrows():
+        ax.plot(sizes, path, color=GRAY, lw=0.6, alpha=paths_alpha)
+    ax.fill_between(sizes, band.loc[0.05], band.loc[0.95], color=BLUE, alpha=0.16, lw=0,
+                    label="Middle 90%")
+    ax.fill_between(sizes, band.loc[0.25], band.loc[0.75], color=BLUE, alpha=0.30, lw=0,
+                    label="Middle 50%")
+    ax.plot(sizes, band.loc[0.5], color=BLUE, lw=1.6, marker="o", ms=3.5, label="Median estimate")
+    true_value = settings["truth"][name]
+    ax.axhline(true_value, color=MUTED, lw=1.1, ls=DASHED, label="True value")
+    low = min(band.loc[0.05].min(), true_value)
+    high = max(band.loc[0.95].max(), true_value)
+    ax.set_ylim(low - 0.08 * (high - low), high + 0.08 * (high - low))
     ax.set_title(TEX[name], loc="left")
     size_axis(ax)
-for ax in axes[-1]:
-    ax.set_xlabel("Observations T")
-for ax in axes.ravel()[len(names):]:
-    ax.axis("off")
-legend = {{}}
-for ax in axes.ravel():
-    for handle, label in zip(*ax.get_legend_handles_labels()):
-        legend.setdefault(label, handle)
-fig.legend(legend.values(), legend.keys(), loc="outside lower center", ncols=len(legend))
+finish(fig, axes, 4)
 plt.show()
 """)
     md("""
 ### Bias and RMSE
 
-Bias is the mean error across the ten replications and RMSE the root mean
+Bias is the mean error across the replications and RMSE the root mean
 squared error. If the estimator is consistent at the usual rate, RMSE falls
 roughly like $T^{-1/2}$: by half each time T quadruples. The dashed
 reference lines have that slope and pass through the RMSE at the largest T.
+The shaded band is a 90% bootstrap interval for the RMSE, from resampling
+the replications.
 """)
     code("""
 bias = summary.pivot(index="parameter", columns="nobs", values="bias").loc[names]
@@ -259,55 +250,59 @@ table(bias.rename(index=SYMBOL), label="Parameter",
       caption="Bias (mean estimate minus true value), by sample size T")
 """)
     code(f"""
+rng = np.random.default_rng(0)
 fig, axes = plt.subplots(nrows, {ncols}, figsize=(9.5, 2.3 * nrows + 0.4),
                          layout="constrained", sharex=True)
 for ax, name in zip(axes.ravel(), names):
-    block = summary[summary.parameter == name].sort_values("nobs")
-    reference = block.rmse.iloc[-1] * np.sqrt(block.nobs.iloc[-1] / block.nobs)
-    ax.plot(block.nobs, block.rmse, color=BLUE, lw=1.6, marker="o", ms=3.5, label="RMSE")
-    ax.plot(block.nobs, reference, color=MUTED, lw=1.1, ls=DASHED, label="Slope −1/2")
+    errors = estimates[estimates.parameter == name].pivot(
+        index="replication", columns="nobs", values="error").to_numpy()
+    draws = rng.integers(0, len(errors), size=(2000, len(errors)))
+    boot = np.sqrt(np.mean(errors[draws] ** 2, axis=1))  # bootstrap draws × sizes
+    rmse_t = np.sqrt(np.mean(errors**2, axis=0))
+    reference = rmse_t[-1] * np.sqrt(sizes[-1] / np.array(sizes))
+    ax.fill_between(sizes, *np.percentile(boot, [5, 95], axis=0), color=BLUE, alpha=0.18, lw=0,
+                    label="90% bootstrap band")
+    ax.plot(sizes, rmse_t, color=BLUE, lw=1.6, marker="o", ms=3.5, label="RMSE")
+    ax.plot(sizes, reference, color=MUTED, lw=1.1, ls=DASHED, label="Slope −1/2")
     ax.set_yscale("log")
     ax.set_title(TEX[name], loc="left")
     size_axis(ax)
     ax.yaxis.set_major_locator(LogLocator(subs=(1.0, 2.0, 5.0)))
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{{v:g}}"))
     ax.yaxis.set_minor_formatter(NullFormatter())
-for ax in axes[-1]:
-    ax.set_xlabel("Observations T")
-for ax in axes.ravel()[len(names):]:
-    ax.axis("off")
-handles, labels = axes.ravel()[0].get_legend_handles_labels()
-fig.legend(handles, labels, loc="outside lower center", ncols=2)
+finish(fig, axes, 3)
 plt.show()
 """)
     md("""
-The table gives the RMSE at each T and the slope of log RMSE on log T,
+The tables give the RMSE at each T and the slope of log RMSE on log T,
 fitted over all sample sizes and over the larger half of them; $-0.5$ is
 the $T^{-1/2}$ rate.
 """)
     code("""
 rmse = summary.pivot(index="parameter", columns="nobs", values="rmse").loc[names]
-
-
+table(rmse.rename(index=SYMBOL), digits=3, label="Parameter",
+      caption="RMSE by sample size T")
+""")
+    code("""
 def slope(ts):
     return pd.Series({name: np.polyfit(np.log(ts), np.log(rmse.loc[name, ts]), 1)[0]
                       for name in names})
 
 
 upper = sizes[len(sizes) // 2:]
-rmse["Slope, all T"] = slope(sizes)
-rmse[f"Slope, T ≥ {upper[0]:,}"] = slope(upper)
-table(rmse.rename(index=SYMBOL), digits=dict.fromkeys(sizes, 4), label="Parameter",
-      caption="RMSE by sample size T, and the slope of log RMSE on log T")
+slopes = pd.DataFrame({"All T": slope(sizes), f"T ≥ {upper[0]:,}": slope(upper)})
+table(slopes.rename(index=SYMBOL), digits=2, label="Parameter",
+      caption="Slope of log RMSE on log T")
 """)
-    md("""
+    md(f"""
 ### Coverage of the 95% intervals
 
 Each fit reports robust standard errors. The interval estimate ± 1.96
 standard errors should contain the true value in about 95% of replications.
 Each entry is the share of intervals that do, among the fits that report
-standard errors. With at most ten intervals per entry, its sampling error is
-about ±0.07 around 0.95; the last row pools all parameters.
+standard errors. With at most {words} intervals per entry, its sampling
+error is about ±{coverage_se:.2f} around 0.95; the last row pools all
+parameters.
 """)
     code("""
 coverage = summary.pivot(index="parameter", columns="nobs", values="coverage_95").loc[names]
@@ -346,7 +341,7 @@ With constant shape parameters and a zero mean, BEGE observations are
 independent draws from one BEGE density. This page evaluates that density,
 draws a sample from known parameters, estimates the four parameters by
 maximum likelihood and compares the estimates with the truth. A simulation
-study then repeats the estimation on ten samples of up to 100,000
+study then repeats the estimation on 100 samples of up to 100,000
 observations.
 
 The true parameters are $p=2$, $n=1.5$, $\sigma_p=0.5$ and $\sigma_n=0.75$
@@ -511,26 +506,31 @@ implied["Sample"] = [y.var(ddof=1), pd.Series(y).skew(), pd.Series(y).kurt() + 3
 table(implied.rename(index=str.capitalize), digits=4, label="Moment",
       caption="Moments implied by the true and the estimated parameters, and sample moments")
 """)
-    recovery_cells(md, code, "iid", 2, "250, 1,000, 5,000, 20,000 and 100,000", r"""
+    recovery_cells(md, code, "iid", 2, "250, 500, 1,000, 2,000, 5,000, 10,000, 20,000, 50,000 and 100,000", r"""
 ## What the study shows
 
-Every fit converged and ended above the log likelihood at the truth. Bias
-and RMSE fall steadily as T grows. At T = 250 two fits end far from the
-truth, with one shape in the dozens or above: a gamma component with a large
-shape is close to normal, and 250 observations cannot tell it from a moderate
-shape. These fits inflate the small-sample RMSE and steepen the slopes fitted
-over all T. From
-T = 5,000 on, the RMSE of every parameter falls at close to the
-$T^{-1/2}$ rate.
+All 900 fits converged and every one ended above the log likelihood at the
+truth. The bands narrow steadily around the true values. In small samples a
+few fits end far from the truth: at T = 250 three of the 100 fits estimate a
+shape in the dozens, one near 100, and one fit at T = 500 estimates $p$ near
+25. A gamma component with a large shape is close to normal, and a few
+hundred observations cannot tell it from a moderate shape. These fits
+dominate the small-sample bias and RMSE, so the median, the line in the
+first figure, is the better guide there: at T = 250 the median estimate of
+$p$ is 1.79, while the mean is 4.24. From T = 5,000 on, the RMSE of every
+parameter falls at close to the $T^{-1/2}$ rate, with slopes between −0.45
+and −0.52.
 
-Coverage is less clear-cut. Pooled over the four parameters it is 0.92 at
-T = 5,000 and 0.91 at T = 20,000, but 0.79 at T = 100,000. There only six of
-the ten fits report standard errors, because the other four have an
-observation within $10^{-5}$ conditional volatilities of the branch point,
-and the standard errors of $p$ and $\sigma_p$ average about 80% of their
-RMSE. With ten replications the RMSE itself is uncertain by roughly ±20%,
-so the study cannot separate a small understatement of the standard errors
-from sampling noise; more replications would settle it.
+The standard errors become accurate as T grows. At T = 50,000 and
+T = 100,000 the mean standard error is between 0.92 and 1.01 times the RMSE
+for every parameter, and the pooled coverage of the 95% intervals is 0.94 at
+both sizes, after 0.89 to 0.92 between T = 1,000 and T = 20,000 and 0.80
+below. At large T, however, the standard errors are often withheld, because
+an observation falls within $10^{-5}$ conditional volatilities of the branch
+point, where finite differences are unreliable: 19 fits at T = 20,000, 46 at
+T = 50,000 and 59 at T = 100,000. A longer sample gives more observations
+the chance to land near that point. Coverage at the largest sizes therefore
+rests on 54 and 41 fits, and its sampling error is about ±0.03.
 """)
     return cells
 
@@ -685,27 +685,29 @@ is tracked far more closely than either shape, as the table shows.
     recovery_cells(md, code, "gjr", 3, "500, 1,000, 2,000, …, 32,000 (doubling)", r"""
 ## What the study shows
 
-Every fit converged and ended above the log likelihood at the truth. The
-estimates of all eleven parameters close in on the true values as T grows.
-The bias of the shape intercepts $p_0$ and $n_0$, the largest at small T,
-falls from about 0.2 to below 0.02, and the RMSE of every parameter falls
-roughly like $T^{-1/2}$ or faster.
+All 700 fits converged and every one ended above the log likelihood at the
+truth, so no replication was rerun. The estimates of all eleven parameters
+close in on the true values as T grows: the bands in the first figure narrow
+around the truth, and from T = 8,000 on the median estimate of every
+parameter is within 0.01 of its true value. The largest small-sample biases
+are in the good-environment shape: at T = 500 its intercept $p_0$ is
+overestimated by 0.17 and its persistence $\rho_p$ underestimated by 0.12,
+and both biases are below 0.02 at T = 32,000. The RMSE of every parameter
+falls at close to the $T^{-1/2}$ rate; from T = 4,000 on the slopes lie
+between −0.46 and −0.68.
 
-Below T = 4,000 several fits put an intercept or a loading on the boundary
-of the parameter space, zero, and report no standard errors (one more, at
-T = 2,000, has an observation too close to the branch point), so small-sample
-coverage refers to the remaining fits and is low. From T = 4,000 on, pooled
-coverage is between 0.93 and 0.98. For several persistence and loading
-parameters the standard errors exceed the RMSE, so their intervals are, if
-anything, conservative.
-
-At T = 32,000 five of the ten fits have an observation within $10^{-5}$
-conditional volatilities of the branch point and report no standard errors.
-One more fit, replication 3, has an observation $2.4\times10^{-5}$
-volatilities away, just outside that guard. Its standard errors for $p_0$
-and $\rho_p$ are about ten times smaller than in the other replications and
-change with the finite-difference step; this fit accounts for the misses
-for $p_0$ and $\rho_p$ at T = 32,000.
+Standard errors are often withheld at both ends of the range, for different
+reasons. In small samples many fits put an intercept or a loading on the
+boundary of the parameter space, zero: 67 of the 100 fits at T = 500 and 37
+at T = 1,000. In large samples an observation more often falls within
+$10^{-5}$ conditional volatilities of the branch point: 10 fits at
+T = 16,000 and 34 at T = 32,000. Coverage refers to the remaining fits.
+Pooled over the eleven parameters it is 0.84 to 0.87 below T = 4,000 and
+rises from 0.91 to 0.94 between T = 4,000 and T = 32,000. At T = 32,000 the
+mean standard error is between 0.95 and 1.08 times the RMSE for every
+parameter. At intermediate sizes the standard errors of $p_0$ and $\rho_p$
+exceed their RMSE by up to 70%, so those intervals are, if anything,
+conservative.
 """)
     return cells
 

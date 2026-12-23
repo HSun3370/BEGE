@@ -1,0 +1,8 @@
+replication,nobs,loglik,loglik_at_truth,converged,standard_errors,inference_note,seconds,seed,n_starts
+45,500,-581.0992639126681,-586.1581711870108,True,False,"a parameter is at or near a bound, so the finite-difference stencil reaches it",47.093906201422215,20307722,5
+45,1000,-1136.1582011031383,-1140.2583350413825,True,False,"a parameter is at or near a bound, so the finite-difference stencil reaches it",114.65862914174795,20308222,5
+45,2000,-2240.857594256143,-2243.382368601687,True,False,Too close to a branch point for this finite-difference inference,90.29346086457372,20309222,5
+45,4000,-4426.733282211071,-4431.698828367045,True,True,,236.90329054370522,20311222,5
+45,8000,-8947.02775280526,-8951.725454842457,True,True,,332.3434849232435,20315222,5
+45,16000,-18081.361323125257,-18085.270668975736,True,False,Too close to a branch point for this finite-difference inference,866.2257116362453,20323222,5
+45,32000,-35965.12574766159,-35973.99403821442,True,False,Too close to a branch point for this finite-difference inference,1471.240638911724,20339222,5

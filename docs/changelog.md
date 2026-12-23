@@ -44,6 +44,12 @@
   test case with known parameters.
 - The inflation example shows its archived estimates in the new summary
   layout; the numbers are unchanged.
+- Both simulation studies now have 100 replications (the iid study also
+  nine sample sizes, 250 to 100,000). The figures of estimates against T
+  show every replication with the median and bands for the middle 50% and
+  90%, and the RMSE figure a bootstrap band. With 100 replications the
+  coverage of the 95% intervals reaches 0.94 at the largest sizes in both
+  studies.
 - Both simulation studies were rerun with the new defaults. Every Full
   BEGE-GJR fit reaches the same maximum as before. In the iid study only
   T = 250 changes: two fits that had stopped at the old upper limit of 10 on

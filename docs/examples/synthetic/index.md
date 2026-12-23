@@ -9,7 +9,7 @@ one sample and then in a simulation study in which the sample size T grows.
 ```{raw} html
 <div class="bege-gallery">
   <a class="bege-gallery-card" href="iid.html">
-    <img src="../../_static/examples/gallery-synthetic-iid.png" alt="Estimates of the four iid BEGE parameters in ten replications as the sample grows, with the true values." loading="lazy">
+    <img src="../../_static/examples/gallery-synthetic-iid.png" alt="Estimates of the four iid BEGE parameters in 100 replications as the sample grows: median, middle 50% and 90% bands, and the true values." loading="lazy">
     <strong>iid BEGE</strong>
     <span>Zero mean and constant shapes: 4 parameters, study sample sizes from 250 to 100,000.</span>
   </a>
@@ -32,7 +32,7 @@ gjr-garch
 
 ## How the simulation studies work
 
-- **Ten replications.** Each draws one long sample with its own seed and
+- **100 replications.** Each draws one long sample with its own seed and
   estimates the model on its first T observations for every T, so the
   samples within a replication are nested.
 - **The default fit.** Screened random starting values, five local searches
@@ -42,7 +42,8 @@ gjr-garch
   recorded beside each fit. A fit that ends below it stopped at a lower
   local maximum; its replication is rerun with ten local searches.
 - **Recovery statistics.** Bias, RMSE and the coverage of 95% confidence
-  intervals, by parameter and T, over the ten replications.
+  intervals, by parameter and T, over the 100 replications, with bands
+  that show the spread of the estimates around the truth.
 
 ## Rerun the studies
 
@@ -60,11 +61,12 @@ Every fit is saved as soon as it finishes, in
 resumes. `--first` and `--replications` split the replications across
 machines, and `--combine` merges the saved parts.
 
-On one core of an AMD EPYC 9354 server, a replication takes about half an
-hour in either study, about five core-hours per study in all, so with ten
-cores each study finishes in about 35 minutes. The largest fits take
-longest: about 23 minutes for iid BEGE at T = 100,000 and 14 minutes for
-Full BEGE-GJR at T = 32,000.
+On one core of an AMD EPYC server, a replication takes about 75 minutes
+for iid BEGE and 50 minutes for Full BEGE-GJR, about 125 and 85 core-hours
+for the 100 replications. The largest fits take longest: about 40 minutes
+for iid BEGE at T = 100,000 and 25 minutes for Full BEGE-GJR at T = 32,000.
+With one core per replication the studies finish in about 95 and 70
+minutes; with ten cores, in about 13 and 9 hours.
 
 ```{raw} html
 <div class="bege-actions"><a class="md-button md-button--primary" href="iid.html">Next · iid BEGE →</a></div>
