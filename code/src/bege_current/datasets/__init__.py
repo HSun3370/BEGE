@@ -1,4 +1,4 @@
-"""Bundled quarterly inflation snapshot and canonical model constructors."""
+"""Bundled data: a simulated monthly example and the quarterly inflation snapshot."""
 
 import json
 from importlib.resources import files
@@ -16,6 +16,28 @@ def file_path(name="quarterly_inflation.csv"):
     if not path.is_file():
         raise ValueError(f"No bundled data file named {name!r}")
     return str(path)
+
+
+def load_simulated_monthly():
+    """Return the simulated monthly series ``y`` and predictor ``x``.
+
+    1,200 months, 1926-01 to 2025-12, drawn from a Full BEGE-GJR model with
+    an ARX mean in which ``x`` enters with one lag. The Getting started pages
+    use these data; ``simulated_parameters()`` returns the true values.
+    """
+    frame = pd.read_csv(file_path("simulated_monthly.csv"))
+    frame.index = pd.PeriodIndex(frame.pop("Date"), freq="M", name="Date")
+    return frame
+
+
+def simulated_parameters():
+    """Return the parameters that generated ``simulated_monthly.csv``.
+
+    Keys match ``parameter_names`` of
+    ``BEGE(data, endog="y", exog="x", exog_lags=[1], lags=1, volatility="full")``.
+    """
+    meta = json.loads(files(__package__).joinpath("simulated_monthly.json").read_text())
+    return dict(meta["parameters"])
 
 
 def load_quarterly_inflation(presample=False):

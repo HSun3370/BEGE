@@ -129,6 +129,50 @@ their results) remain as command-line examples but no page uses them.
   in `docs/_static/reference` (zip, manifest, quantiles) with git afterwards.
 - Andrey Ermolov's affiliation is now Fordham University.
 
+## Done on `UserManuel`: general defaults and the user manual
+
+- **Bounds are the parameter space.** `ShapeProcess.bounds` and
+  `MeanModel.bounds` keep only the model's restrictions (positive scales,
+  nonnegative intercepts and loadings, persistence in [0, 1], the AR range);
+  every other limit is infinite. Removed: the research code's scale cap of 2
+  (widened to 10 s.d.), the cap of 10 on shape intercepts and levels, 2 on
+  loadings and EGARCH α, ±5 on ω, ±2 on γ, and the data-scaled boxes for
+  intercepts and regressor coefficients. No published inflation estimate was
+  at one of those caps.
+- **Random starts only.** `fit` no longer adds the deterministic "least
+  squares" start, whose shape values came from the Inflation_Dynamics
+  defaults. `starting_values()` is now the center of the random-start region
+  and only completes partial `start_params`. Differential evolution gets a
+  finite box from the random draws. Extra parameters with infinite bounds
+  start at their declared value.
+- **Greek labels.** Summaries print the symbols of the specification
+  (`parameter_symbols`), dated regressors, good/bad descriptions and
+  moment rows Vₜ, √Vₜ, Sₜ, Kₜ, pₜ, nₜ. `print(model)` lists `ρ₁ (rho_1)` etc.
+  `ShapeProcess.descriptions` lets a custom process describe its parameters.
+- **User manual on generic data.** `scripts/build_example_data.py` writes
+  `code/src/bege_current/datasets/simulated_monthly.csv` (1,200 months, 1926-01 to 2025-12, y and
+  a Gaussian AR(1) predictor x, Full BEGE-GJR with ARX(1) mean) and
+  `simulated_monthly.json` (truth, seed, a note on how the seed was chosen).
+  The calm-period shapes are 1.5 and 0.6 so that p + n stays above one: an
+  earlier design with smaller intercepts let the optimizer put a density
+  spike on an observation. A second design at T = 600 (bad shape more
+  persistent) had a nearly symmetric global maximum unlike the truth, and a
+  5-start fit stopped below it, so the LR tests in the guide pointed the
+  wrong way. The bundled design has asymmetric loadings (φp⁺ .30, φp⁻ .15,
+  φn⁺ .15, φn⁻ .40) and T = 1,200. Seed 7 was chosen among ten draws
+  (a screen of seeds 1–10 with n_starts = 10 each, run outside the repository):
+  the Full fit is interior with standard errors in seeds 3, 5, 7 and 8 and
+  withheld in the other six; seed 7 has the smallest largest t-error
+  (1.84). The JSON and the data page disclose the selection. `scripts/build_guide.py` was rewritten around the
+  econometric choices, with few code cells.
+- **Inflation page restyled, not re-estimated.** The five summary cells were
+  rebuilt from the archived Mac results (estimates and standard errors from
+  `examples/results/inflation/*_parameters.csv`, statistics and notes copied
+  from the archived summaries, moments from `fix` at the archived estimates,
+  checked identical) and cell 7 (`print(model)`) was regenerated. The
+  inflation notebook still reflects the previous estimator (least-squares
+  start); rerun it on the Mac to bring the estimation cells up to date.
+
 ## Simulation studies (`examples/recovery_study.py`)
 
 | Design | Model | Sizes T | Replications | Truth |
@@ -151,6 +195,19 @@ separate folders, then the parts merged and combined). Batch jobs need
 fails to start. Per replication about 30 minutes on an AMD EPYC 9354 core;
 5.2 core-hours (iid) and 5.3 core-hours (GJR); 37 and 35 minutes wall time.
 
+**Rerun with the general defaults (2026-12-23).** Both studies were rerun
+after the bounds became the parameter space and the least-squares start was
+removed (`recovery_v2.sh`, same seeds and settings, output merged into
+`examples/results/recovery_*`): 4.1 core-hours (iid) and 4.5 (GJR), 31
+minutes wall time for both arrays together. GJR: every fit reached the same
+maximum as before (log likelihoods within 2e-8, estimates within 1e-4);
+replication 6 at T = 2,000 now falls inside the branch-point guard, so 46
+instead of 47 fits have standard errors. iid: identical for T ≥ 1,000. At
+T = 250 the two fits that had stopped at the old cap of 10 now reach higher
+interior maxima (replication 3: p̄ ≈ 98, σp ≈ 0.08; replication 8:
+n̄ ≈ 32, p̄ ≈ 0.003, σp ≈ 39) and report standard errors; the T = 250 RMSE
+of p̄ rose from 3.7 to 30.5.
+
 **Findings.**
 - All 120 fits converged and every fit ended above the log likelihood at the
   truth, so no replication needed `--n-starts 10`.
@@ -163,9 +220,9 @@ fails to start. Per replication about 30 minutes on an AMD EPYC 9354 core;
   T = 5,000, 20,000, 100,000. At T = 100,000 only 6 of 10 fits have standard
   errors, and for p and σp the mean standard error is about 0.8 × RMSE.
   Ten replications cannot separate this from noise; more replications would.
-- Standard errors are missing for 9 of 50 iid fits and 23 of 70 GJR fits:
-  estimates on a bound at small T, and the branch-point guard at large T
-  (see below).
+- Standard errors are missing for 7 of 50 iid fits and 24 of 70 GJR fits:
+  estimates on the boundary of the parameter space at small T, and the
+  branch-point guard at large T (see below).
 
 To rerun a study: `python examples/recovery_study.py <design> --jobs 10`
 (resumes; to redo a replication delete its two files in `parts/`).
@@ -174,6 +231,7 @@ To rerun a study: `python examples/recovery_study.py <design> --jobs 10`
 
 | Page | Command |
 |---|---|
+| Example data for the guide | `python scripts/build_example_data.py` (deterministic; rerun the guide after it) |
 | Guide (Getting started 1–5, Advanced) | `python scripts/build_guide.py` (`--render` to re-render only) |
 | Synthetic data (iid BEGE, Full BEGE-GJR) | `python scripts/build_synthetic_notebooks.py` (`--which iid`/`gjr`, `--render`) |
 | Inflation dynamics | `python scripts/build_inflation_notebook.py && python scripts/render_examples.py` (see the platform note below) |
@@ -181,6 +239,11 @@ To rerun a study: `python examples/recovery_study.py <design> --jobs 10`
 | Density explorer data (density page) | `python scripts/density_explorer.py` |
 | Examples gallery thumbnails | `python scripts/build_gallery.py` |
 | Site | `python scripts/docs.py build` then `python scripts/docs.py serve` |
+
+Build the notebooks on the ResearchGrid login node, not on the SGE compute
+nodes: the compute nodes have no Arial, so matplotlib falls back to another
+font and prints `findfont` warnings into the plot cells. The guide takes
+about 7 minutes on the login node.
 
 ## Known numerical points
 
@@ -206,6 +269,14 @@ To rerun a study: `python examples/recovery_study.py <design> --jobs 10`
 - **The archived BEGE-EGARCH inflation estimate sits at a density spike.** In
   1986Q4 the shapes sum to less than 1 and the innovation lies at the spike.
   Routine searches do not end there.
+- **A shape process in |u| gave implausible standard errors.** A custom
+  process with loadings on |uₜ₋₁|/σ instead of u²ₜ₋₁/(2σ²), tried for the
+  Advanced page on the earlier 600-month data, converged with standard
+  errors that were far too small (s.e.(c) about 0.0005, against 0.09 in
+  every GJR fit). The cause was not found; the kink at u = 0 is not enough
+  of an explanation, since BEGE-EGARCH also uses |z| and behaves. The page
+  uses a common-persistence process instead. Worth a look before anyone
+  recommends |u| loadings.
 - **Very large shapes.** Nearly normal data push both shapes toward infinity.
   Once the shapes reach the thousands, the density engine returns non-finite
   values, and `fit` rejects those points.

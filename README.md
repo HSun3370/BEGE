@@ -20,7 +20,7 @@ Journal of Econometrics 186, 258–275.
 simulation studies and how to regenerate the website.
 
 - [Documentation](docs/index.md)
-- [Getting started: load, specify, estimate, report, analyze](docs/getting-started.md)
+- [Getting started: data, specification, estimation, results, conditional distributions](docs/getting-started.md)
 - [Package structure and public API](docs/package-structure.md)
 - [Preview and release instructions](release/README.md)
 - [Package examples](code/README.md)

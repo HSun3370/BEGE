@@ -127,10 +127,13 @@ become conditionally Gaussian.
 
 The Full BEGE-GJR model has ten volatility parameters,
 $\theta_v=(p_0,\ n_0,\ \rho_p,\ \rho_n,\ \phi_p^+,\ \phi_p^-,\ \phi_n^+,\ \phi_n^-,\ \sigma_p,\ \sigma_n)'$.
-Estimation imposes $p_0,n_0\in[0,10]$, $\rho_j\in[0,1]$, $\phi_j^\pm\in[0,2]$
-and the admissibility condition $\rho_j+(\phi_j^++\phi_j^-)/2<1-10^{-6}$ for
-$j=p,n$, inherited from the research code rather than derived as a
-stationarity condition for the coupled process. The recursion starts from
+Estimation imposes only the sign restrictions that keep the shapes
+positive, $p_0,n_0\geq0$, $\rho_j\in[0,1]$ and $\phi_j^\pm\geq0$, positive
+scales, and the admissibility condition
+$\rho_j+(\phi_j^++\phi_j^-)/2<1-10^{-6}$ for $j=p,n$, inherited from the
+research code rather than derived as a stationarity condition for the
+coupled process. The admissibility condition also bounds the loadings
+above. The recursion starts from
 $p_0/[1-\rho_p-(\phi_p^++\phi_p^-)/2]$ and the analogous value for $n$, a
 backcast convention that need not equal the unconditional mean of the shape.
 In the package this is `volatility="full"` or the `FullBEGE` class.
@@ -156,7 +159,7 @@ persistence, loading and scale, so the model separates good from bad
 volatility without making the response depend on the sign of the news. It
 has eight volatility parameters,
 $\theta_v=(p_0,\ n_0,\ \rho_p,\ \rho_n,\ \phi_p,\ \phi_n,\ \sigma_p,\ \sigma_n)'$,
-with the ranges above, the restriction $\rho_j+\phi_j<1-10^{-6}$ and the
+with the sign restrictions above, the restriction $\rho_j+\phi_j<1-10^{-6}$ and the
 starting value $p_0/(1-\rho_p-\phi_p)$ for $p$, analogously for $n$. In the
 package: `volatility="badgood"` or `BadGoodBEGE`.
 
@@ -184,7 +187,7 @@ shocks are then independent and identically BEGE distributed, with constant
 variance $\bar p\sigma_p^2+\bar n\sigma_n^2$, skewness and kurtosis, and only
 the conditional mean of $y_t$ moves over time. The model has four volatility
 parameters, $\theta_v=(\bar p,\ \bar n,\ \sigma_p,\ \sigma_n)'$, with
-$0<\bar p,\bar n\leq10$. It is the baseline for testing whether the
+$\bar p,\bar n>0$. It is the baseline for testing whether the
 distribution changes over time at all. In the package:
 `volatility="constant"` or `ConstantBEGE`.
 
@@ -213,8 +216,8 @@ convention rather than an exact mean adjustment.
 
 The model has ten volatility parameters,
 $\theta_v=(\omega_p,\ \omega_n,\ \beta_p,\ \beta_n,\ \alpha_p,\ \alpha_n,\ \gamma_p,\ \gamma_n,\ \sigma_p,\ \sigma_n)'$.
-Estimation imposes $\omega_j\in[-5,5]$, $\beta_j\in[0,1-10^{-6})$,
-$\alpha_j\in[0,2]$ and $\gamma_j\in[-2,2]$, and the recursion starts from
+Estimation imposes $\beta_j\in[0,1-10^{-6})$ and $\alpha_j\geq0$ and leaves
+$\omega_j$ and $\gamma_j$ unrestricted, and the recursion starts from
 $\ln j=\omega_j/(1-\beta_j)$. BEGE-EGARCH is not nested in the GJR family.
 In the package: `volatility="egarch"` or `BEGEEGARCH`.
 
@@ -257,10 +260,16 @@ model, with every shape subscript one period later.
 
 ### Bounds and numerical guards
 
-The scales start from the bounds $[10^{-5},2]$, and the upper limit widens
-to 10 standard deviations of the modeled series when that is larger, so data
-in other units fit without rescaling. `model.bounds` shows the bounds in use,
-and `fit(bounds=...)` can narrow them.
+`model.bounds` is the parameter space and nothing more. The scales are
+positive; shape intercepts, levels and loadings are nonnegative; persistence
+lies in $[0,1]$; AR coefficients lie in the range their stationarity
+restriction allows; intercepts, regressor coefficients and the EGARCH
+$\omega_j$ and $\gamma_j$ are unrestricted. No limit depends on a data set or
+on the units of $y_t$. The restrictions that involve several parameters,
+AR stationarity and shape persistence, are imposed as constraints.
+`fit(bounds=...)` can narrow the search; differential evolution, which needs
+a finite box, searches the range of the screened random draws where a limit
+is infinite.
 
 The shapes have a floor of $10^{-4}$: each GJR update is
 $\max(\cdot,10^{-4})$, and EGARCH log shapes are clipped to
@@ -271,14 +280,18 @@ $[\ln10^{-4},\,50]$. `shape_floor`, `log_cap` and an explicit
 ### Random starting values
 
 `fit` draws its starting values inside a stable region rather than over the
-whole parameter box. Long-run shapes are log-uniform on $[0.3,6]$ with
+whole parameter space. Long-run shapes are log-uniform on $[0.3,6]$ with
 $\bar p+\bar n>1.5$, which keeps the starts away from the density's branch
 point. The least-squares residual variance is split at random between the
 two components, which fixes the scales. Total persistence is uniform on
 $[0.3,0.99]$ and split at random between $\rho_j$ and the shock loadings.
 EGARCH draws $\beta_j\in[0.3,0.97]$, $\alpha_j\in[0,0.8]$ and
-$\gamma_j\in[-0.5,0.5]$. Every draw satisfies the restrictions above.
-[Step 3 of the guide](guide/estimate.md) explains how the draws are screened
+$\gamma_j\in[-0.5,0.5]$. Every draw satisfies the restrictions above. These
+ranges define where the search begins, not where it may go, and they are
+the same for every data set apart from the variance that sets the scales.
+Every local search starts from a random draw unless you supply starting
+values.
+[Estimation](guide/estimate.md) explains how the draws are screened
 and searched.
 
 ```{raw} html

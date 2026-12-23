@@ -1,4 +1,4 @@
-"""Shape processes using the Inflation_Dynamics parameterization.
+"""Shape processes of the BEGE model.
 
 Each process maps past innovations to the two conditional gamma shapes
 ``p_t`` and ``n_t``. The two gamma scales ``sigma_p`` and ``sigma_n`` are
@@ -58,6 +58,19 @@ _DEFAULT_RANGES = {
     "omega": (-0.5, 0.5),
     "delta": (-0.3, 0.3),
 }
+_OTHER_RANGE = (0.05, 1.0)  # Shape intercepts and any other unnamed parameter.
+
+
+class _Center:
+    """Stands in for a random generator: every draw is the middle of its range."""
+
+    @staticmethod
+    def uniform(low=0.0, high=1.0, size=None):
+        middle = (np.asarray(low, dtype=float) + np.asarray(high, dtype=float)) / 2
+        return middle if size is None else np.broadcast_to(middle, (size,)).copy()
+
+
+_CENTER = _Center()
 
 INNOVATION = (
     "Innovation",
@@ -90,8 +103,9 @@ class ShapeProcess:
     GJR-type recursion, or define ``step(state, innovation, params)`` and
     ``initial(params)`` for any other recursion. Optionally override
     ``constraints`` (positive values are feasible), ``bounds``,
-    ``start_ranges`` (ranges for random starting values) and ``equations``
-    (how the process is written in summaries).
+    ``start_ranges`` (ranges for random starting values), ``equations``
+    (how the process is written in summaries) and ``descriptions`` (what
+    each parameter does, by name, for the summary tables).
     """
 
     margin = 1e-6
@@ -99,6 +113,7 @@ class ShapeProcess:
     egarch = False
     parameter_names = ()
     start_ranges = {}
+    descriptions = {}  # Optional summary descriptions, by parameter name.
 
     def __init__(self, initial_state=None, shape_floor=1e-4, log_cap=50.0):
         if not np.isfinite(shape_floor) or shape_floor <= 0:
@@ -125,35 +140,23 @@ class ShapeProcess:
 
     @property
     def bounds(self):
-        """Finite search bounds, chosen by parameter-name prefix."""
+        """The parameter space, chosen by parameter-name prefix.
+
+        Only the model's own restrictions are imposed: positive scales,
+        nonnegative shape intercepts and levels, persistence between 0 and
+        1, and nonnegative loadings (EGARCH size effects). EGARCH intercepts
+        and sign effects are unrestricted. Upper limits on loadings follow
+        from the persistence restrictions in ``constraints``.
+        """
         pairs = []
         for name in self.parameter_names:
-            if name.startswith("sigma"):
-                pair = (1e-5, 2.0)
-            elif name.startswith("omega"):
-                pair = (-5.0, 5.0)
-            elif name.startswith(("gamma", "delta")):
-                pair = (-2.0, 2.0)
+            if name.startswith(("omega", "gamma", "delta")):
+                pair = (-np.inf, np.inf)
             elif name.startswith(("rho", "beta")):
                 pair = (0.0, 1.0)
-            elif name.startswith(("phi", "alpha")):
-                pair = (0.0, 2.0)
-            else:
-                pair = (0.0, 10.0)
+            else:  # scales, shape intercepts and levels, loadings
+                pair = (0.0, np.inf)
             pairs.append(pair)
-        return pairs
-
-    def scaled_bounds(self, scale):
-        """Bounds with the scale upper limit widened to the data's units.
-
-        ``scale`` is the standard deviation of the innovations. The source
-        project's limit of 2 is kept unless 10 standard deviations exceed it.
-        """
-        pairs = list(self.bounds)
-        for i, name in enumerate(self.parameter_names):
-            if name.startswith("sigma") and np.isfinite(scale) and scale > 0:
-                lo, hi = pairs[i]
-                pairs[i] = (lo, max(hi, 10.0 * float(scale)))
         return pairs
 
     # -- Recursion ------------------------------------------------------------
@@ -186,15 +189,12 @@ class ShapeProcess:
         a = np.asarray(parameters, dtype=float)
         if a.shape != (self.num_params,) or not np.isfinite(a).all():
             raise ValueError("Invalid volatility parameter vector")
-        bounds = np.asarray(self.bounds)
-        if np.any(a < bounds[:, 0]) or np.any(self.constraints(a) <= 0):
-            raise ValueError(
-                "Volatility parameters violate bounds or persistence constraints"
-            )
-        upper = bounds[:, 1].copy()
-        # Scale bounds widen with the data; only their positivity is checked here.
-        is_scale = np.array([n.startswith("sigma") for n in self.parameter_names])
-        if np.any(a[~is_scale] > upper[~is_scale]):
+        bounds = np.asarray(self.bounds, dtype=float)
+        if (
+            np.any(a < bounds[:, 0])
+            or np.any(a > bounds[:, 1])
+            or np.any(self.constraints(a) <= 0)
+        ):
             raise ValueError(
                 "Volatility parameters violate bounds or persistence constraints"
             )
@@ -259,40 +259,16 @@ class ShapeProcess:
     # -- Starting values ----------------------------------------------------
 
     def starting_values(self, innovations):
-        """Deterministic starting values scaled to the innovations."""
+        """Deterministic start: the center of the random-start region.
+
+        Every quantity that ``random_start`` draws takes the middle of its
+        range, and the scales split the variance of ``innovations`` equally
+        between the two components. Nothing depends on a particular data
+        set beyond that variance.
+        """
         sd = float(np.std(innovations))
-        scale = sd / np.sqrt(3) if np.isfinite(sd) and sd > 0 else 1.0
-        values = {
-            "p0": 0.15,
-            "n0": 0.075,
-            "rho_p": 0.8,
-            "rho_n": 0.8,
-            "phi_p": 0.1,
-            "phi_n": 0.1,
-            "phi_p_plus": 0.1,
-            "phi_p_minus": 0.15,
-            "phi_n_plus": 0.1,
-            "phi_n_minus": 0.15,
-            "p_bar": 2.0,
-            "n_bar": 1.0,
-            "omega_p": 0.1 * np.log(2),
-            "omega_n": 0.0,
-            "beta_p": 0.9,
-            "beta_n": 0.9,
-            "alpha_p": 0.1,
-            "alpha_n": 0.1,
-            "gamma_p": 0.03,
-            "gamma_n": -0.03,
-            "sigma_p": scale,
-            "sigma_n": scale,
-        }
-        draws = self._generic_draw(np.random.default_rng(0), sd**2, midpoint=True)
-        return np.array(
-            [
-                values.get(k, draws[i]) if k in values else draws[i]
-                for i, k in enumerate(self.parameter_names)
-            ]
-        )
+        variance = sd**2 if np.isfinite(sd) and sd > 0 else 1.0
+        return self._feasible(self._draw(_CENTER, variance))
 
     def random_start(self, rng, variance):
         """Draw one feasible random starting vector.
@@ -301,42 +277,45 @@ class ShapeProcess:
         fit of the mean. Shapes, scales and persistence are drawn from
         stable ranges, and the draw is repeated until it is feasible.
         """
-        bounds = np.asarray(self.bounds, dtype=float)
         for _ in range(500):
-            a = np.asarray(self._draw(rng, float(variance)), dtype=float)
-            is_scale = np.array([n.startswith("sigma") for n in self.parameter_names])
-            low = bounds[:, 0] + 1e-6
-            high = np.where(is_scale, np.inf, bounds[:, 1] - 1e-6)
-            a = np.clip(a, low, high)
-            try:
-                self.validate(a)
-                state = self.initial(a)
-            except (ValueError, NotImplementedError, FloatingPointError):
-                continue
-            if np.isfinite(state).all() and np.all(state > 0):
+            a = self._feasible(self._draw(rng, float(variance)), quiet=True)
+            if a is not None:
                 return a
         raise RuntimeError(f"Could not draw feasible starting values for {self.name}")
+
+    def _feasible(self, values, quiet=False):
+        """Move a draw just inside the bounds and check every restriction."""
+        bounds = np.asarray(self.bounds, dtype=float)
+        a = np.clip(
+            np.asarray(values, dtype=float), bounds[:, 0] + 1e-6, bounds[:, 1] - 1e-6
+        )
+        try:
+            self.validate(a)
+            state = self.initial(a)
+            if np.isfinite(state).all() and np.all(state > 0):
+                return a
+        except (ValueError, NotImplementedError, FloatingPointError):
+            pass
+        if quiet:
+            return None
+        raise RuntimeError(f"Could not form feasible starting values for {self.name}")
 
     def _draw(self, rng, variance):
         """Draw raw starting values; built-in processes override this."""
         return self._generic_draw(rng, variance)
 
-    def _generic_draw(self, rng, variance, midpoint=False):
+    def _generic_draw(self, rng, variance):
         """Draw by parameter-name conventions, for custom processes."""
         sd = np.sqrt(variance) if np.isfinite(variance) and variance > 0 else 1.0
-        bounds = np.asarray(self.bounds, dtype=float)
         values = []
-        for (lo, hi), name in zip(bounds, self.parameter_names):
+        for name in self.parameter_names:
             if name in self.start_ranges:
                 low, high = self.start_ranges[name]
             elif name.startswith("sigma"):
                 low, high = 0.3 * sd, 0.9 * sd
             else:
-                prefix = name.split("_")[0]
-                low, high = _DEFAULT_RANGES.get(
-                    prefix, (0.05 * max(hi, 1.0) / 10, 0.1 * max(hi, 1.0))
-                )
-            values.append((low + high) / 2 if midpoint else rng.uniform(low, high))
+                low, high = _DEFAULT_RANGES.get(name.split("_")[0], _OTHER_RANGE)
+            values.append(rng.uniform(low, high))
         return np.array(values)
 
     @staticmethod

@@ -130,6 +130,37 @@ def test_random_starts_are_feasible_and_fits_are_reproducible():
     assert isinstance(fresh.seed, int)
 
 
+def test_bounds_are_the_parameter_space_and_starts_are_random():
+    rng = np.random.default_rng(7)
+    frame = pd.DataFrame({"y": rng.normal(size=150), "x": rng.normal(size=150)})
+    for volatility in ("constant", "badgood", "inflationdeflation", "full", "egarch"):
+        model = bg.BEGE(frame, endog="y", exog="x", lags=1, volatility=volatility)
+        bounds = dict(zip(model.parameter_names, model.bounds))
+        assert bounds["c"] == (-np.inf, np.inf) and bounds["phi_1"] == (-np.inf, np.inf)
+        assert bounds["rho_1"] == (-1.0, 1.0)
+        assert bounds["sigma_p"] == bounds["sigma_n"] == (0.0, np.inf)
+        for name, (lower, upper) in bounds.items():
+            if name.startswith(("rho_p", "rho_n", "beta")):
+                assert (lower, upper) == (0.0, 1.0)
+            elif name.startswith(("omega", "gamma")):
+                assert (lower, upper) == (-np.inf, np.inf)
+            elif name not in ("c", "rho_1", "phi_1"):
+                assert (lower, upper) == (0.0, np.inf)
+    # The bounds do not depend on the units of the data.
+    scaled = bg.BEGE(frame.assign(y=100 * frame.y), endog="y", exog="x", lags=1,
+                     volatility="full")
+    assert scaled.bounds == bg.BEGE(frame, endog="y", exog="x", lags=1,
+                                    volatility="full").bounds
+    model = bg.BEGE(frame.y, volatility="badgood")
+    result = model.fit(seed=3, n_starts=3, n_candidates=30, maxiter=30, cov_type=None)
+    assert all(label.startswith("random") for label in result.starts.start)
+    with pytest.raises(ValueError, match="n_candidates"):
+        model.fit(n_candidates=0)
+    # Differential evolution searches a finite box around the random draws.
+    de = model.fit(method="de", maxiter=3, n_candidates=30, seed=1, cov_type=None)
+    assert np.isfinite(de.loglikelihood)
+
+
 def test_partial_start_params_and_optimizer_choices():
     rng = np.random.default_rng(4)
     model = bg.BEGE(rng.normal(size=80), volatility="constant")
@@ -162,14 +193,20 @@ def test_summary_reports_specification_statistics_and_moment_quantiles():
         "Conditional moments over the sample", "Notes:")]
     assert order == sorted(order)
     for item in ("Log likelihood", "AIC", "BIC", "HQIC", "Converged", "Random seed: ",
-                 "Returnsₜ = c + uₜ", "p (positive shape)", "Kurtosis"):
+                 "Returnsₜ = c + uₜ", "Good shape pₜ", "Kurtosis Kₜ"):
         assert item.split(": ")[0] in text
     assert result.hqic == pytest.approx(
         2 * np.log(np.log(result.nobs)) * result.df_model - 2 * result.loglikelihood
     )
     table = result.moment_summary()
     assert list(table.columns) == ["Mean", "Min", "5%", "25%", "Median", "75%", "95%", "Max"]
-    np.testing.assert_allclose(table.loc["Variance", "Median"], result.paths.variance.median())
+    np.testing.assert_allclose(table.loc["Variance Vₜ", "Median"],
+                               result.paths.variance.median())
+    # Parameters are labeled by the symbols of the printed specification.
+    for label in ("ρₚ", "φₙ", "σₚ", "Good-environment scale"):
+        assert label in text
+    assert "rho_p" not in text and "sigma_p" not in text
+    assert r"\(\rho_{p}\)" in result.summary().as_html()
     html = result.summary().as_html()
     assert "<table" in html and 'class="math notranslate nohighlight"' in html
     if result.converged and result.covariance is not None:
@@ -253,4 +290,17 @@ def test_subclass_with_extra_parameters():
     result = model.fit(seed=1, n_starts=1, n_candidates=10, maxiter=3, cov_type=None)
     assert [g[0] for g in result.parameter_groups()] == [
         "Mean model", "Additional parameters", "Volatility model"]
-    assert "lam" in str(result.summary())
+    assert "λ" in str(result.summary())  # printed by its symbol
+
+
+def test_simulated_monthly_data_match_their_model():
+    data = bg.datasets.load_simulated_monthly()
+    assert data.shape == (1200, 2) and list(data.columns) == ["y", "x"]
+    assert str(data.index[0]) == "1926-01" and data.index.freqstr.startswith("M")
+    truth = bg.datasets.simulated_parameters()
+    model = bg.BEGE(data, endog="y", exog="x", exog_lags=[1], lags=1, volatility="full")
+    assert list(model.parameter_names) == list(truth)
+    assert np.isfinite(model.log_likelihood(truth))
+    symbols = model.parameter_symbols
+    assert symbols["phi_n_minus"] == "φₙ⁻" and symbols["rho_1"] == "ρ₁"
+    assert "ρ₁ (rho_1)" in str(model)

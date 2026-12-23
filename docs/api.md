@@ -57,7 +57,7 @@ and [numerical behavior](numerics.md) for the density implementation's limits.
 
 ```{eval-rst}
 .. automodule:: bege_current.datasets
-   :members: load_quarterly_inflation, file_path, inflation_model, archived_parameters
+   :members: load_simulated_monthly, simulated_parameters, file_path, load_quarterly_inflation, inflation_model, archived_parameters
 ```
 
 ## Numerical diagnostics

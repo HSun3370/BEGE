@@ -1,5 +1,47 @@
 # Change log
 
+## General estimation defaults and a rewritten user manual
+
+- `model.bounds` is now the parameter space and nothing more: positive
+  scales, nonnegative shape intercepts and loadings, persistence in
+  $[0,1]$, stationary AR coefficients; intercepts, regressor coefficients and
+  the EGARCH $\omega_j$ and $\gamma_j$ are unrestricted. The limits inherited
+  from the inflation research code (scales at most 2 or 10 standard
+  deviations, shape intercepts and levels at most 10, loadings at most 2,
+  $\omega_j\in[-5,5]$, $\gamma_j\in[-2,2]$, data-scaled boxes for the mean)
+  are gone, and no limit depends on the data or their units.
+- `fit` starts every local search from a screened random draw, or from
+  `start_params`. The deterministic start built from the research code's
+  default shape values is gone. `starting_values()` now returns the center
+  of the random-start region, used only to complete a partial
+  `start_params` dict. Differential evolution searches the range of the
+  random draws, widened by half, where a limit is infinite.
+- Summaries label parameters by the symbols of the printed specification
+  (ρ₁, φₚ⁺, σₙ, typeset in notebooks), regressors as dated variables (yₜ₋₁,
+  xₜ₋₁), parameter descriptions in terms of the good and bad environment,
+  and the conditional-moment rows as Vₜ, √Vₜ, Sₜ, Kₜ, pₜ and nₜ.
+  `parameter_symbols` labels your own tables the same way, and
+  `print(model)` lists each symbol with its name in code. Custom shape
+  processes can describe their parameters through `descriptions`.
+- The bundled data set `simulated_monthly.csv` (1,200 months of a series `y`
+  and a predictor `x`, with `datasets.load_simulated_monthly()` and the true
+  values in `datasets.simulated_parameters()`) replaces the inflation data
+  in the user manual.
+- The user manual (Getting started) no longer uses the inflation example.
+  It explains each modeling choice and its econometrics with little code:
+  what the model assumes about the data, the information set for the mean,
+  what each volatility specification asks of the data, identification and
+  boundaries, why the likelihood needs random starts, sandwich standard
+  errors and when they are withheld, the news impact of shocks, tests of
+  nested specifications with boundary and nuisance-parameter caveats, and
+  residual diagnostics.
+- The inflation example shows its archived estimates in the new summary
+  layout; the numbers are unchanged.
+- Both simulation studies were rerun with the new defaults. Every Full
+  BEGE-GJR fit reaches the same maximum as before. In the iid study only
+  T = 250 changes: two fits that had stopped at the old upper limit of 10 on
+  a shape now reach higher maxima with much larger shapes.
+
 ## Learn BEGE rewritten for economists
 
 - A new opening page introduces the model and the package, with four cards

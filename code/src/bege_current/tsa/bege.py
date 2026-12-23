@@ -19,6 +19,7 @@ from ..base.optimizer import DifferentialEvolution, MaximumLikelihood, local_met
 from ..distributions.bege import BEGEDistribution
 from ..iolib.summary import ModelSpecification
 from .data import frequency_name, set_time_index
+from ._symbols import symbol
 from .mean import MEANS, ARXMean, ForecastMean, MeanModel
 from .volatility import (
     INNOVATION,
@@ -482,6 +483,30 @@ class BEGE:
         """First and last labels of the estimation sample."""
         return self.index[0], self.index[-1]
 
+    def _parameter_symbol_pairs(self):
+        """(Unicode, LaTeX) symbols of every parameter, as the equations write them."""
+        volatility = set(self.volatility.parameter_names)
+        return {
+            name: (
+                self.volatility.parameter_symbol(name)
+                if name in volatility
+                else symbol(name)
+            )
+            for name in self.parameter_names
+        }
+
+    @property
+    def parameter_symbols(self):
+        """The parameters' symbols, such as ``φₚ⁺`` for ``phi_p_plus``.
+
+        Use them to label tables of estimates in the notation of the printed
+        specification, for example ``table.rename(index=model.parameter_symbols)``.
+        """
+        pairs = self._parameter_symbol_pairs()
+        return pd.Series(
+            {name: pair[0] for name, pair in pairs.items()}, name="Symbol", dtype=object
+        )
+
     @property
     def mean_terms(self):
         """Map mathematical coefficient names to observed variables and AR lags."""
@@ -525,19 +550,26 @@ class BEGE:
             f"volatility={self.volatility.name!r})"
         )
 
+    def _parameter_list(self):
+        """Each parameter's symbol with its name in code, such as ``ρ₁ (rho_1)``."""
+        return ", ".join(
+            symbol if symbol == name else f"{symbol} ({name})"
+            for name, symbol in self.parameter_symbols.items()
+        )
+
     def __str__(self):
         first, last = self.sample
         return (
             f"{self.specification}\n"
             f"Sample: {first} – {last} ({self.nobs} observations, {self.freq.lower()})\n"
-            f"Parameters: {', '.join(self.parameter_names)}"
+            f"Parameters: {self._parameter_list()}"
         )
 
     def _repr_html_(self):
         first, last = self.sample
         note = (
             f"Sample {first} – {last}: {self.nobs} observations, "
-            f"{self.freq.lower()}. Parameters: {', '.join(self.parameter_names)}."
+            f"{self.freq.lower()}. Parameters: {self._parameter_list()}."
         )
         return self.specification.as_html(note)
 
@@ -555,21 +587,19 @@ class BEGE:
 
     @property
     def bounds(self):
+        """The parameter space: lower and upper limits for every parameter.
+
+        Only the model's own restrictions appear here: positive scales,
+        nonnegative shape intercepts and loadings, persistence in [0, 1] and
+        the AR range implied by stationarity. Other limits are infinite. The
+        cross-parameter restrictions are in ``constraints``.
+        """
         k_exog = len(self.mean_names) - int(self.mean.intercept) - self.mean.num_lags
-        scale = (
-            np.nanstd(self.design[:, len(self.mean_names) - k_exog :], axis=0)
-            if k_exog > 0
-            else None
-        )
-        try:
-            mean_bounds = self.mean.bounds(self.y, max(k_exog, 0), exog_scale=scale)
-        except TypeError:
-            mean_bounds = self.mean.bounds(self.y, max(k_exog, 0))
         extra = [tuple(map(float, v[:2])) for v in self.extra_parameters.values()]
         return (
-            list(mean_bounds)
+            list(self.mean.bounds(self.y, max(k_exog, 0)))
             + extra
-            + list(self.volatility.scaled_bounds(float(np.std(self.y))))
+            + list(self.volatility.bounds)
         )
 
     def _parameters(self, parameters):
@@ -637,7 +667,12 @@ class BEGE:
         return np.clip(a, b[:, 0] + 1e-7, b[:, 1] - 1e-7)
 
     def starting_values(self):
-        """Deterministic start: least-squares mean and default shapes."""
+        """Deterministic start: the least-squares mean and the center of the
+        random-start region for the shape process.
+
+        ``fit`` does not search from this point; it fills the parameters a
+        partial ``start_params`` dict leaves out.
+        """
         beta, _, resid = self._ols()
         beta = self._stationary(beta)
         resid = self.y - self.offset - self.design @ beta
@@ -650,8 +685,9 @@ class BEGE:
         Mean coefficients are drawn around least squares, using its standard
         errors, with AR coefficients shrunk until stationary. Shape
         processes draw long-run shapes between 0.3 and 6, a split of the
-        least-squares variance between the two components, and persistence
-        below 0.98. Each draw satisfies every model restriction.
+        least-squares variance between the two components, and total
+        persistence between 0.3 and 0.99. Each draw satisfies every model
+        restriction.
         """
         rng = np.random.default_rng(seed)
         beta, se, resid = self._ols()
@@ -662,14 +698,14 @@ class BEGE:
         for _ in range(int(n)):
             for _attempt in range(50):
                 m = self._stationary(beta + rng.normal(size=len(beta)) * se)
-                e = (
-                    rng.uniform(
-                        extra_b[:, 0] + 0.25 * (extra_b[:, 1] - extra_b[:, 0]),
-                        extra_b[:, 1] - 0.25 * (extra_b[:, 1] - extra_b[:, 0]),
-                    )
-                    if self._k_extra
-                    else np.empty(0)
-                )
+                e = np.empty(0)
+                if self._k_extra:
+                    # Middle half of a finite range; otherwise the declared start.
+                    finite = np.isfinite(extra_b).all(axis=1)
+                    width = np.where(finite, extra_b[:, 1] - extra_b[:, 0], 0.0)
+                    low = np.where(finite, extra_b[:, 0] + 0.25 * width, 0.0)
+                    draw = rng.uniform(low, low + 0.5 * width)
+                    e = np.where(finite, draw, self._extra_start())
                 v = self.volatility.random_start(rng, variance)
                 a = self._clip(np.r_[m, e, v])
                 if np.all(self.constraints(a) > 0):
@@ -777,6 +813,23 @@ class BEGE:
         )
         return solver, methods[key]
 
+    @staticmethod
+    def _search_box(bounds, draws):
+        """A finite box for global search: the range of the feasible random
+        draws, widened by half on each side, inside the parameter space."""
+        draws = np.asarray(draws, dtype=float)
+        if draws.ndim != 2 or len(draws) < 2:
+            raise ValueError(
+                "Differential evolution needs finite bounds or at least two "
+                "feasible random draws; pass bounds= or raise n_candidates"
+            )
+        low, high = draws.min(axis=0), draws.max(axis=0)
+        pad = np.maximum(0.5 * (high - low), 1e-3 * np.maximum(np.abs(high), 1.0))
+        box = np.column_stack([low - pad, high + pad])
+        finite = np.isfinite(bounds)
+        box[finite] = bounds[finite]  # finite limits are kept as they are
+        return box
+
     def fit(
         self,
         start_params=None,
@@ -800,7 +853,8 @@ class BEGE:
         start_params : dict, Series or array-like, optional
             Starting values. A dict may name only some parameters; the rest
             come from ``starting_values()``. With starting values and no
-            ``n_starts``, a single local search starts there.
+            ``n_starts``, a single local search starts there. Without them,
+            every search starts from a random draw.
         method : str or optimizer, default "slsqp"
             ``"slsqp"``, ``"l-bfgs-b"``, ``"trust-constr"``, ``"nelder-mead"``,
             ``"powell"``, ``"tnc"``, ``"de"`` (differential evolution) or
@@ -811,9 +865,8 @@ class BEGE:
             differential evolution.
         n_candidates : int, optional
             Random feasible vectors drawn and ranked by log likelihood. The
-            best ``n_starts`` (together with any ``start_params`` and the
-            least-squares start) begin the local searches. Default
-            ``max(100, 20 × number of parameters)``.
+            best ``n_starts`` (together with any ``start_params``) begin the
+            local searches. Default ``max(100, 20 × number of parameters)``.
         seed : int, optional
             Seed for the random starting values. A fresh seed is drawn and
             reported in the summary when omitted, so any fit can be repeated.
@@ -822,7 +875,11 @@ class BEGE:
         cov_type : {"robust", "observed", None}, default "robust"
             Covariance computed after a converged fit. ``None`` skips it.
         bounds : sequence of (lower, upper), optional
-            Narrower search bounds than ``model.bounds``.
+            Narrower search bounds than ``model.bounds``, the parameter
+            space. Infinite limits are allowed. Differential evolution
+            needs a finite box: where a limit is infinite it searches the
+            range of the screened random draws, widened by half on each
+            side.
 
         Returns
         -------
@@ -865,13 +922,17 @@ class BEGE:
             raise ValueError("n_candidates must be a nonnegative integer")
 
         b = np.asarray(self.bounds if bounds is None else bounds, dtype=float)
-        default = np.asarray(self.bounds)
+        default = np.asarray(self.bounds, dtype=float)
         if (
             b.shape != (self.num_params, 2)
-            or not np.isfinite(b).all()
+            or np.isnan(b).any()
             or np.any(b[:, 0] >= b[:, 1])
         ):
             raise ValueError("Invalid bounds")
+        if start_params is None and n_candidates == 0:
+            raise ValueError(
+                "n_candidates must be positive when no start_params are given"
+            )
         if np.any(b[:, 0] < default[:, 0]) or np.any(b[:, 1] > default[:, 1]):
             raise ValueError("Custom bounds must lie inside the specification bounds")
 
@@ -916,9 +977,6 @@ class BEGE:
                 )
             self.log_likelihood(user)
             candidates.append(("supplied", user))
-        candidates.append(
-            ("least squares", np.clip(self.starting_values(), b[:, 0], b[:, 1]))
-        )
         if n_candidates:
             for i, draw in enumerate(self.random_starts(n_candidates, rng)):
                 candidates.append((f"random {i + 1}", np.clip(draw, b[:, 0], b[:, 1])))
@@ -937,13 +995,17 @@ class BEGE:
         if not chosen_starts:
             raise RuntimeError("No feasible starting values; check the data and bounds")
 
+        box = b
+        if is_global and not np.isfinite(b).all():
+            box = self._search_box(b, [a for _, a, value in scored if np.isfinite(value)])
+
         attempts, rows = [], []
 
         def search(label, start, initial):
             with warnings.catch_warnings():
                 for message in _QUIET:
                     warnings.filterwarnings("ignore", message=message)
-                r = solver.solve(objective, start, b, self.constraints)
+                r = solver.solve(objective, start, box, self.constraints)
             final = loglik(np.asarray(r.x, dtype=float))
             attempts.append(r)
             rows.append(

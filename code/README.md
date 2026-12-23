@@ -21,12 +21,12 @@ published release. The distribution name is `bege-current`, version `1.0.0`.
 ```python
 import bege_current.api as bg
 
-data = bg.datasets.load_quarterly_inflation(presample=True)   # 1. load
-model = bg.BEGE(data, endog="Inflation", exog="SPF", lags=1,  # 2. specify
-                volatility="full", start="1969Q2")
-result = model.fit(seed=1)                                    # 3. estimate
-print(result.summary())                                       # 4. report
-figure = result.plot_moments()                                # 5. analyze
+data = bg.datasets.load_simulated_monthly()                    # 1. data
+model = bg.BEGE(data, endog="y", exog="x", exog_lags=[1],      # 2. specification
+                lags=1, volatility="full")
+result = model.fit(seed=1)                                     # 3. estimation
+print(result.summary())                                        # 4. results
+figure = result.plot()                                         # 5. conditional distributions
 ```
 
 `bg.load_timeseries` reads your own CSV, Excel or Parquet files into a
@@ -35,8 +35,9 @@ time-indexed DataFrame. Means are `"zero"`, `"constant"`, AR/ARX with
 Volatility processes are `"constant"`, `"badgood"`, `"inflationdeflation"`,
 `"full"` and `"egarch"`. `print(model)` shows the model in equations.
 
-`fit` draws feasible random starting values from stable ranges, ranks them
-by log likelihood, runs local searches from the best (`n_starts=5` by
+`fit` draws random starting values that satisfy the model's restrictions,
+scaled by least-squares estimates so that any units work, ranks them by log
+likelihood, runs local searches from the best (`n_starts=5` by
 default) and records the seed. Pass `start_params` (complete or partial) to
 start from your own values, and `method=` to choose `"slsqp"`, `"l-bfgs-b"`,
 `"trust-constr"`, `"tnc"`, `"powell"`, `"nelder-mead"`, `"de"` or
@@ -71,7 +72,8 @@ python examples/synthetic_recovery.py --sizes 200 600 --replications 2 --maxiter
 python examples/quarterly_inflation.py --maxiter 60
 ```
 
-The package bundles the quarterly inflation snapshot and provenance notes.
+The package bundles a simulated monthly data set with its true parameters,
+and the quarterly inflation snapshot with provenance notes.
 Examples include all five specifications. Stock return data and estimation
 are reserved for the coauthor in `examples/stock_returns.py`.
 

@@ -123,40 +123,40 @@ table(pd.DataFrame({"Shock u": points, "Density": bg.bege_pdf(points, **truth),
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [2]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table id="T_236a9">
+<table id="T_f0d55">
   <caption>The true density at five points</caption>
   <thead>
     <tr>
-      <th id="T_236a9_level0_col0" class="col_heading level0 col0" >Shock u</th>
-      <th id="T_236a9_level0_col1" class="col_heading level0 col1" >Density</th>
-      <th id="T_236a9_level0_col2" class="col_heading level0 col2" >Log density</th>
+      <th id="T_f0d55_level0_col0" class="col_heading level0 col0" >Shock u</th>
+      <th id="T_f0d55_level0_col1" class="col_heading level0 col1" >Density</th>
+      <th id="T_f0d55_level0_col2" class="col_heading level0 col2" >Log density</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_236a9_row0_col0" class="data row0 col0" >−3.0000</td>
-      <td id="T_236a9_row0_col1" class="data row0 col1" >0.0187</td>
-      <td id="T_236a9_row0_col2" class="data row0 col2" >−3.9800</td>
+      <td id="T_f0d55_row0_col0" class="data row0 col0" >−3.0000</td>
+      <td id="T_f0d55_row0_col1" class="data row0 col1" >0.0187</td>
+      <td id="T_f0d55_row0_col2" class="data row0 col2" >−3.9800</td>
     </tr>
     <tr>
-      <td id="T_236a9_row1_col0" class="data row1 col0" >−1.5000</td>
-      <td id="T_236a9_row1_col1" class="data row1 col1" >0.1064</td>
-      <td id="T_236a9_row1_col2" class="data row1 col2" >−2.2403</td>
+      <td id="T_f0d55_row1_col0" class="data row1 col0" >−1.5000</td>
+      <td id="T_f0d55_row1_col1" class="data row1 col1" >0.1064</td>
+      <td id="T_f0d55_row1_col2" class="data row1 col2" >−2.2403</td>
     </tr>
     <tr>
-      <td id="T_236a9_row2_col0" class="data row2 col0" >0.0000</td>
-      <td id="T_236a9_row2_col1" class="data row2 col1" >0.4333</td>
-      <td id="T_236a9_row2_col2" class="data row2 col2" >−0.8362</td>
+      <td id="T_f0d55_row2_col0" class="data row2 col0" >0.0000</td>
+      <td id="T_f0d55_row2_col1" class="data row2 col1" >0.4333</td>
+      <td id="T_f0d55_row2_col2" class="data row2 col2" >−0.8362</td>
     </tr>
     <tr>
-      <td id="T_236a9_row3_col0" class="data row3 col0" >1.5000</td>
-      <td id="T_236a9_row3_col1" class="data row3 col1" >0.1181</td>
-      <td id="T_236a9_row3_col2" class="data row3 col2" >−2.1366</td>
+      <td id="T_f0d55_row3_col0" class="data row3 col0" >1.5000</td>
+      <td id="T_f0d55_row3_col1" class="data row3 col1" >0.1181</td>
+      <td id="T_f0d55_row3_col2" class="data row3 col2" >−2.1366</td>
     </tr>
     <tr>
-      <td id="T_236a9_row4_col0" class="data row4 col0" >3.0000</td>
-      <td id="T_236a9_row4_col1" class="data row4 col1" >0.0107</td>
-      <td id="T_236a9_row4_col2" class="data row4 col2" >−4.5367</td>
+      <td id="T_f0d55_row4_col0" class="data row4 col0" >3.0000</td>
+      <td id="T_f0d55_row4_col1" class="data row4 col1" >0.0107</td>
+      <td id="T_f0d55_row4_col2" class="data row4 col2" >−4.5367</td>
     </tr>
   </tbody>
 </table>
@@ -184,22 +184,22 @@ table(pd.DataFrame([moments])[["variance", "volatility", "skewness", "kurtosis"]
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [3]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table id="T_2f169">
+<table id="T_5a863">
   <caption>Moments of the true density; kurtosis includes the normal value of 3</caption>
   <thead>
     <tr>
-      <th id="T_2f169_level0_col0" class="col_heading level0 col0" >Variance</th>
-      <th id="T_2f169_level0_col1" class="col_heading level0 col1" >Standard deviation</th>
-      <th id="T_2f169_level0_col2" class="col_heading level0 col2" >Skewness</th>
-      <th id="T_2f169_level0_col3" class="col_heading level0 col3" >Kurtosis</th>
+      <th id="T_5a863_level0_col0" class="col_heading level0 col0" >Variance</th>
+      <th id="T_5a863_level0_col1" class="col_heading level0 col1" >Standard deviation</th>
+      <th id="T_5a863_level0_col2" class="col_heading level0 col2" >Skewness</th>
+      <th id="T_5a863_level0_col3" class="col_heading level0 col3" >Kurtosis</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_2f169_row0_col0" class="data row0 col0" >1.3438</td>
-      <td id="T_2f169_row0_col1" class="data row0 col1" >1.1592</td>
-      <td id="T_2f169_row0_col2" class="data row0 col2" >−0.4915</td>
-      <td id="T_2f169_row0_col3" class="data row0 col3" >4.9924</td>
+      <td id="T_5a863_row0_col0" class="data row0 col0" >1.3438</td>
+      <td id="T_5a863_row0_col1" class="data row0 col1" >1.1592</td>
+      <td id="T_5a863_row0_col2" class="data row0 col2" >−0.4915</td>
+      <td id="T_5a863_row0_col3" class="data row0 col3" >4.9924</td>
     </tr>
   </tbody>
 </table>
@@ -306,41 +306,41 @@ table(pd.DataFrame(partials, columns=["∂/∂u", "∂/∂p", "∂/∂n", "∂/�
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [6]:</div><div class="bege-nb-output"><style type="text/css">
-#T_33ccc td.col0 {
+#T_29f85 td.col0 {
   text-align: left;
 }
-#T_33ccc  th.col0 {
+#T_29f85  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_33ccc">
+<table id="T_29f85">
   <caption>Derivatives of log f at p = 2.1, n = 1, σₚ = 0.5, σₙ = 0.25</caption>
   <thead>
     <tr>
-      <th id="T_33ccc_level0_col0" class="col_heading level0 col0" >Shock u</th>
-      <th id="T_33ccc_level0_col1" class="col_heading level0 col1" >∂/∂u</th>
-      <th id="T_33ccc_level0_col2" class="col_heading level0 col2" >∂/∂p</th>
-      <th id="T_33ccc_level0_col3" class="col_heading level0 col3" >∂/∂n</th>
-      <th id="T_33ccc_level0_col4" class="col_heading level0 col4" >∂/∂σₚ</th>
-      <th id="T_33ccc_level0_col5" class="col_heading level0 col5" >∂/∂σₙ</th>
+      <th id="T_29f85_level0_col0" class="col_heading level0 col0" >Shock u</th>
+      <th id="T_29f85_level0_col1" class="col_heading level0 col1" >∂/∂u</th>
+      <th id="T_29f85_level0_col2" class="col_heading level0 col2" >∂/∂p</th>
+      <th id="T_29f85_level0_col3" class="col_heading level0 col3" >∂/∂n</th>
+      <th id="T_29f85_level0_col4" class="col_heading level0 col4" >∂/∂σₚ</th>
+      <th id="T_29f85_level0_col5" class="col_heading level0 col5" >∂/∂σₙ</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_33ccc_row0_col0" class="data row0 col0" >−0.25</td>
-      <td id="T_33ccc_row0_col1" class="data row0 col1" >−0.472334</td>
-      <td id="T_33ccc_row0_col2" class="data row0 col2" >−0.331961</td>
-      <td id="T_33ccc_row0_col3" class="data row0 col3" >−0.030047</td>
-      <td id="T_33ccc_row0_col4" class="data row0 col4" >−2.152045</td>
-      <td id="T_33ccc_row0_col5" class="data row0 col5" >−0.168244</td>
+      <td id="T_29f85_row0_col0" class="data row0 col0" >−0.25</td>
+      <td id="T_29f85_row0_col1" class="data row0 col1" >−0.472334</td>
+      <td id="T_29f85_row0_col2" class="data row0 col2" >−0.331961</td>
+      <td id="T_29f85_row0_col3" class="data row0 col3" >−0.030047</td>
+      <td id="T_29f85_row0_col4" class="data row0 col4" >−2.152045</td>
+      <td id="T_29f85_row0_col5" class="data row0 col5" >−0.168244</td>
     </tr>
     <tr>
-      <td id="T_33ccc_row1_col0" class="data row1 col0" >0.20</td>
-      <td id="T_33ccc_row1_col1" class="data row1 col1" >−1.058887</td>
-      <td id="T_33ccc_row1_col2" class="data row1 col2" >−0.155990</td>
-      <td id="T_33ccc_row1_col3" class="data row1 col3" >0.017162</td>
-      <td id="T_33ccc_row1_col4" class="data row1 col4" >−1.651071</td>
-      <td id="T_33ccc_row1_col5" class="data row1 col5" >0.149253</td>
+      <td id="T_29f85_row1_col0" class="data row1 col0" >0.20</td>
+      <td id="T_29f85_row1_col1" class="data row1 col1" >−1.058887</td>
+      <td id="T_29f85_row1_col2" class="data row1 col2" >−0.155990</td>
+      <td id="T_29f85_row1_col3" class="data row1 col3" >0.017162</td>
+      <td id="T_29f85_row1_col4" class="data row1 col4" >−1.651071</td>
+      <td id="T_29f85_row1_col5" class="data row1 col5" >0.149253</td>
     </tr>
   </tbody>
 </table>
@@ -378,42 +378,42 @@ table(pd.DataFrame({
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [7]:</div><div class="bege-nb-output"><style type="text/css">
-#T_8865c td.col0 {
+#T_5c96b td.col0 {
   text-align: left;
 }
-#T_8865c  th.col0 {
+#T_5c96b  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_8865c">
+<table id="T_5c96b">
   <caption>Sample moments of 5,000 draws</caption>
   <thead>
     <tr>
-      <th id="T_8865c_level0_col0" class="col_heading level0 col0" >Moment</th>
-      <th id="T_8865c_level0_col1" class="col_heading level0 col1" >True density</th>
-      <th id="T_8865c_level0_col2" class="col_heading level0 col2" >Sample</th>
+      <th id="T_5c96b_level0_col0" class="col_heading level0 col0" >Moment</th>
+      <th id="T_5c96b_level0_col1" class="col_heading level0 col1" >True density</th>
+      <th id="T_5c96b_level0_col2" class="col_heading level0 col2" >Sample</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_8865c_row0_col0" class="data row0 col0" >Mean</td>
-      <td id="T_8865c_row0_col1" class="data row0 col1" >0.0000</td>
-      <td id="T_8865c_row0_col2" class="data row0 col2" >−0.0167</td>
+      <td id="T_5c96b_row0_col0" class="data row0 col0" >Mean</td>
+      <td id="T_5c96b_row0_col1" class="data row0 col1" >0.0000</td>
+      <td id="T_5c96b_row0_col2" class="data row0 col2" >−0.0167</td>
     </tr>
     <tr>
-      <td id="T_8865c_row1_col0" class="data row1 col0" >Variance</td>
-      <td id="T_8865c_row1_col1" class="data row1 col1" >1.3438</td>
-      <td id="T_8865c_row1_col2" class="data row1 col2" >1.3789</td>
+      <td id="T_5c96b_row1_col0" class="data row1 col0" >Variance</td>
+      <td id="T_5c96b_row1_col1" class="data row1 col1" >1.3438</td>
+      <td id="T_5c96b_row1_col2" class="data row1 col2" >1.3789</td>
     </tr>
     <tr>
-      <td id="T_8865c_row2_col0" class="data row2 col0" >Skewness</td>
-      <td id="T_8865c_row2_col1" class="data row2 col1" >−0.4915</td>
-      <td id="T_8865c_row2_col2" class="data row2 col2" >−0.6002</td>
+      <td id="T_5c96b_row2_col0" class="data row2 col0" >Skewness</td>
+      <td id="T_5c96b_row2_col1" class="data row2 col1" >−0.4915</td>
+      <td id="T_5c96b_row2_col2" class="data row2 col2" >−0.6002</td>
     </tr>
     <tr>
-      <td id="T_8865c_row3_col0" class="data row3 col0" >Kurtosis</td>
-      <td id="T_8865c_row3_col1" class="data row3 col1" >4.9924</td>
-      <td id="T_8865c_row3_col2" class="data row3 col2" >4.8866</td>
+      <td id="T_5c96b_row3_col0" class="data row3 col0" >Kurtosis</td>
+      <td id="T_5c96b_row3_col1" class="data row3 col1" >4.9924</td>
+      <td id="T_5c96b_row3_col2" class="data row3 col2" >4.8866</td>
     </tr>
   </tbody>
 </table>
@@ -462,7 +462,7 @@ result.summary()
 .bege-spec .math{overflow-x:auto}
 .bege-summary ol{font-size:.85rem;margin:.3rem 0;padding-left:1.4rem}
 .bege-summary p.bege-note{font-size:.85rem;opacity:.8;margin:.3rem 0}
-</style><section class="bege-summary"><h2>BEGE model results: y</h2><h3>Model specification</h3><div class="bege-spec"><div class="bege-spec-label">Mean</div><div><span class="math notranslate nohighlight">\(\displaystyle y_{t} = u_t\)</span></div><div class="bege-spec-label">Innovation</div><div><span class="math notranslate nohighlight">\(\displaystyle u_t = \sigma_p\,(G_{p,t}-p_t) - \sigma_n\,(G_{n,t}-n_t),\quad G_{p,t}\sim\Gamma(p_t,1),\ G_{n,t}\sim\Gamma(n_t,1)\)</span></div><div class="bege-spec-label">Shapes</div><div><span class="math notranslate nohighlight">\(\displaystyle p_t = \bar{p},\quad n_t = \bar{n}\)</span></div><div class="bege-spec-label">Moments</div><div><span class="math notranslate nohighlight">\(\displaystyle V_t = p_t\sigma_p^2 + n_t\sigma_n^2\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle S_t = \frac{2\,(p_t\sigma_p^3 - n_t\sigma_n^3)}{V_t^{3/2}}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle K_t = 3 + \frac{6\,(p_t\sigma_p^4 + n_t\sigma_n^4)}{V_t^{2}}\)</span></div></div><h3>Volatility model</h3><table><thead><tr><th></th><th>Variable</th><th>coef</th><th>std err</th><th>z</th><th>P&gt;|z|</th><th>[0.025</th><th>0.975]</th></tr></thead><tbody><tr><td>p_bar</td><td class="bege-term">p level</td><td>2.0178</td><td>0.6603</td><td>3.056</td><td>0.002</td><td>0.7237</td><td>3.3119</td></tr><tr><td>n_bar</td><td class="bege-term">n level</td><td>1.4334</td><td>0.2684</td><td>5.340</td><td>0.000</td><td>0.9073</td><td>1.9596</td></tr><tr><td>sigma_p</td><td class="bege-term">positive scale</td><td>0.4848</td><td>0.0678</td><td>7.151</td><td>0.000</td><td>0.3519</td><td>0.6177</td></tr><tr><td>sigma_n</td><td class="bege-term">negative scale</td><td>0.7913</td><td>0.0681</td><td>11.622</td><td>0.000</td><td>0.6578</td><td>0.9247</td></tr></tbody></table><h3>Estimation</h3><table class="bege-stats"><tbody><tr><td>Dep. variable</td><td>y</td><td>Log likelihood</td><td>-7669.048</td></tr><tr><td>Mean model</td><td>Zero</td><td>AIC</td><td>15346.095</td></tr><tr><td>Volatility model</td><td>Constant BEGE</td><td>BIC</td><td>15372.164</td></tr><tr><td>Distribution</td><td>BEGE</td><td>HQIC</td><td>15355.232</td></tr><tr><td>Method</td><td>Maximum likelihood</td><td>Df model</td><td>4</td></tr><tr><td>Optimizer</td><td>SLSQP</td><td>Converged</td><td>Yes</td></tr><tr><td>Sample</td><td>0 – 4999</td><td>Local searches</td><td>5 (best: #4)</td></tr><tr><td>Frequency</td><td>None</td><td>Screened starts</td><td>100</td></tr><tr><td>No. observations</td><td>5000</td><td>Random seed</td><td>20261222</td></tr><tr><td>Covariance</td><td>Robust (sandwich)</td><td>Time</td><td>97.13 s</td></tr></tbody></table><h3>Conditional moments over the sample</h3><table><thead><tr><th></th><th>Mean</th><th>Min</th><th>5%</th><th>25%</th><th>Median</th><th>75%</th><th>95%</th><th>Max</th></tr></thead><tbody><tr><td>Variance</td><td>1.372</td><td>1.372</td><td>1.372</td><td>1.372</td><td>1.372</td><td>1.372</td><td>1.372</td><td>1.372</td></tr><tr><td>Volatility</td><td>1.171</td><td>1.171</td><td>1.171</td><td>1.171</td><td>1.171</td><td>1.171</td><td>1.171</td><td>1.171</td></tr><tr><td>Skewness</td><td>-0.5978</td><td>-0.5978</td><td>-0.5978</td><td>-0.5978</td><td>-0.5978</td><td>-0.5978</td><td>-0.5978</td><td>-0.5978</td></tr><tr><td>Kurtosis</td><td>5.147</td><td>5.147</td><td>5.147</td><td>5.147</td><td>5.147</td><td>5.147</td><td>5.147</td><td>5.147</td></tr><tr><td>p (positive shape)</td><td>2.018</td><td>2.018</td><td>2.018</td><td>2.018</td><td>2.018</td><td>2.018</td><td>2.018</td><td>2.018</td></tr><tr><td>n (negative shape)</td><td>1.433</td><td>1.433</td><td>1.433</td><td>1.433</td><td>1.433</td><td>1.433</td><td>1.433</td><td>1.433</td></tr></tbody></table><h3>Notes</h3><ol><li>Optimizer message: Optimization terminated successfully</li><li>Standard errors use the robust sandwich covariance from numerical scores and Hessian.</li><li>Kurtosis includes 3, the normal value. Moment quantiles describe variation over the sample, not parameter uncertainty.</li></ol></section></div>
+</style><section class="bege-summary"><h2>BEGE model results: y</h2><h3>Model specification</h3><div class="bege-spec"><div class="bege-spec-label">Mean</div><div><span class="math notranslate nohighlight">\(\displaystyle y_{t} = u_t\)</span></div><div class="bege-spec-label">Innovation</div><div><span class="math notranslate nohighlight">\(\displaystyle u_t = \sigma_p\,(G_{p,t}-p_t) - \sigma_n\,(G_{n,t}-n_t),\quad G_{p,t}\sim\Gamma(p_t,1),\ G_{n,t}\sim\Gamma(n_t,1)\)</span></div><div class="bege-spec-label">Shapes</div><div><span class="math notranslate nohighlight">\(\displaystyle p_t = \bar{p},\quad n_t = \bar{n}\)</span></div><div class="bege-spec-label">Moments</div><div><span class="math notranslate nohighlight">\(\displaystyle V_t = p_t\sigma_p^2 + n_t\sigma_n^2\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle S_t = \frac{2\,(p_t\sigma_p^3 - n_t\sigma_n^3)}{V_t^{3/2}}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle K_t = 3 + \frac{6\,(p_t\sigma_p^4 + n_t\sigma_n^4)}{V_t^{2}}\)</span></div></div><h3>Volatility model</h3><table><thead><tr><th></th><th>Description</th><th>coef</th><th>std err</th><th>z</th><th>P&gt;|z|</th><th>[0.025</th><th>0.975]</th></tr></thead><tbody><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(\bar{p}\)</span></td><td class="bege-term">Good shape: level</td><td>2.0178</td><td>0.6598</td><td>3.058</td><td>0.002</td><td>0.7246</td><td>3.3110</td></tr><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(\bar{n}\)</span></td><td class="bege-term">Bad shape: level</td><td>1.4334</td><td>0.2682</td><td>5.344</td><td>0.000</td><td>0.9077</td><td>1.9592</td></tr><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(\sigma_{p}\)</span></td><td class="bege-term">Good-environment scale</td><td>0.4848</td><td>0.0677</td><td>7.156</td><td>0.000</td><td>0.3520</td><td>0.6176</td></tr><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(\sigma_{n}\)</span></td><td class="bege-term">Bad-environment scale</td><td>0.7913</td><td>0.0680</td><td>11.631</td><td>0.000</td><td>0.6579</td><td>0.9246</td></tr></tbody></table><h3>Estimation</h3><table class="bege-stats"><tbody><tr><td>Dep. variable</td><td>y</td><td>Log likelihood</td><td>-7669.048</td></tr><tr><td>Mean model</td><td>Zero</td><td>AIC</td><td>15346.095</td></tr><tr><td>Volatility model</td><td>Constant BEGE</td><td>BIC</td><td>15372.164</td></tr><tr><td>Distribution</td><td>BEGE</td><td>HQIC</td><td>15355.232</td></tr><tr><td>Method</td><td>Maximum likelihood</td><td>Df model</td><td>4</td></tr><tr><td>Optimizer</td><td>SLSQP</td><td>Converged</td><td>Yes</td></tr><tr><td>Sample</td><td>0 – 4999</td><td>Local searches</td><td>5 (best: #1)</td></tr><tr><td>Frequency</td><td>None</td><td>Screened starts</td><td>100</td></tr><tr><td>No. observations</td><td>5000</td><td>Random seed</td><td>20261222</td></tr><tr><td>Covariance</td><td>Robust (sandwich)</td><td>Time</td><td>92.32 s</td></tr></tbody></table><h3>Conditional moments over the sample</h3><table><thead><tr><th></th><th>Mean</th><th>Min</th><th>5%</th><th>25%</th><th>Median</th><th>75%</th><th>95%</th><th>Max</th></tr></thead><tbody><tr><td>Variance Vₜ</td><td>1.372</td><td>1.372</td><td>1.372</td><td>1.372</td><td>1.372</td><td>1.372</td><td>1.372</td><td>1.372</td></tr><tr><td>Volatility √Vₜ</td><td>1.171</td><td>1.171</td><td>1.171</td><td>1.171</td><td>1.171</td><td>1.171</td><td>1.171</td><td>1.171</td></tr><tr><td>Skewness Sₜ</td><td>-0.5978</td><td>-0.5978</td><td>-0.5978</td><td>-0.5978</td><td>-0.5978</td><td>-0.5978</td><td>-0.5978</td><td>-0.5978</td></tr><tr><td>Kurtosis Kₜ</td><td>5.147</td><td>5.147</td><td>5.147</td><td>5.147</td><td>5.147</td><td>5.147</td><td>5.147</td><td>5.147</td></tr><tr><td>Good shape pₜ</td><td>2.018</td><td>2.018</td><td>2.018</td><td>2.018</td><td>2.018</td><td>2.018</td><td>2.018</td><td>2.018</td></tr><tr><td>Bad shape nₜ</td><td>1.433</td><td>1.433</td><td>1.433</td><td>1.433</td><td>1.433</td><td>1.433</td><td>1.433</td><td>1.433</td></tr></tbody></table><h3>Notes</h3><ol><li>Optimizer message: Optimization terminated successfully</li><li>Standard errors use the robust sandwich covariance from numerical scores and Hessian.</li><li>Kurtosis includes 3, the normal value. Moment quantiles describe variation over the sample, not parameter uncertainty.</li></ol></section></div>
 ```
 
 :::::
@@ -497,56 +497,56 @@ table(comparison.rename(index=SYMBOL), digits={"Error / s.e.": 2}, label="Parame
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [9]:</div><div class="bege-nb-output"><style type="text/css">
-#T_bf392 td.col0 {
+#T_f9642 td.col0 {
   text-align: left;
 }
-#T_bf392  th.col0 {
+#T_f9642  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_bf392">
+<table id="T_f9642">
   <thead>
     <tr>
-      <th id="T_bf392_level0_col0" class="col_heading level0 col0" >Parameter</th>
-      <th id="T_bf392_level0_col1" class="col_heading level0 col1" >True</th>
-      <th id="T_bf392_level0_col2" class="col_heading level0 col2" >Estimate</th>
-      <th id="T_bf392_level0_col3" class="col_heading level0 col3" >Std. error</th>
-      <th id="T_bf392_level0_col4" class="col_heading level0 col4" >Error</th>
-      <th id="T_bf392_level0_col5" class="col_heading level0 col5" >Error / s.e.</th>
+      <th id="T_f9642_level0_col0" class="col_heading level0 col0" >Parameter</th>
+      <th id="T_f9642_level0_col1" class="col_heading level0 col1" >True</th>
+      <th id="T_f9642_level0_col2" class="col_heading level0 col2" >Estimate</th>
+      <th id="T_f9642_level0_col3" class="col_heading level0 col3" >Std. error</th>
+      <th id="T_f9642_level0_col4" class="col_heading level0 col4" >Error</th>
+      <th id="T_f9642_level0_col5" class="col_heading level0 col5" >Error / s.e.</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_bf392_row0_col0" class="data row0 col0" >p</td>
-      <td id="T_bf392_row0_col1" class="data row0 col1" >2.000</td>
-      <td id="T_bf392_row0_col2" class="data row0 col2" >2.018</td>
-      <td id="T_bf392_row0_col3" class="data row0 col3" >0.660</td>
-      <td id="T_bf392_row0_col4" class="data row0 col4" >0.018</td>
-      <td id="T_bf392_row0_col5" class="data row0 col5" >0.03</td>
+      <td id="T_f9642_row0_col0" class="data row0 col0" >p</td>
+      <td id="T_f9642_row0_col1" class="data row0 col1" >2.000</td>
+      <td id="T_f9642_row0_col2" class="data row0 col2" >2.018</td>
+      <td id="T_f9642_row0_col3" class="data row0 col3" >0.660</td>
+      <td id="T_f9642_row0_col4" class="data row0 col4" >0.018</td>
+      <td id="T_f9642_row0_col5" class="data row0 col5" >0.03</td>
     </tr>
     <tr>
-      <td id="T_bf392_row1_col0" class="data row1 col0" >n</td>
-      <td id="T_bf392_row1_col1" class="data row1 col1" >1.500</td>
-      <td id="T_bf392_row1_col2" class="data row1 col2" >1.433</td>
-      <td id="T_bf392_row1_col3" class="data row1 col3" >0.268</td>
-      <td id="T_bf392_row1_col4" class="data row1 col4" >−0.067</td>
-      <td id="T_bf392_row1_col5" class="data row1 col5" >−0.25</td>
+      <td id="T_f9642_row1_col0" class="data row1 col0" >n</td>
+      <td id="T_f9642_row1_col1" class="data row1 col1" >1.500</td>
+      <td id="T_f9642_row1_col2" class="data row1 col2" >1.433</td>
+      <td id="T_f9642_row1_col3" class="data row1 col3" >0.268</td>
+      <td id="T_f9642_row1_col4" class="data row1 col4" >−0.067</td>
+      <td id="T_f9642_row1_col5" class="data row1 col5" >−0.25</td>
     </tr>
     <tr>
-      <td id="T_bf392_row2_col0" class="data row2 col0" >σₚ</td>
-      <td id="T_bf392_row2_col1" class="data row2 col1" >0.500</td>
-      <td id="T_bf392_row2_col2" class="data row2 col2" >0.485</td>
-      <td id="T_bf392_row2_col3" class="data row2 col3" >0.068</td>
-      <td id="T_bf392_row2_col4" class="data row2 col4" >−0.015</td>
-      <td id="T_bf392_row2_col5" class="data row2 col5" >−0.22</td>
+      <td id="T_f9642_row2_col0" class="data row2 col0" >σₚ</td>
+      <td id="T_f9642_row2_col1" class="data row2 col1" >0.500</td>
+      <td id="T_f9642_row2_col2" class="data row2 col2" >0.485</td>
+      <td id="T_f9642_row2_col3" class="data row2 col3" >0.068</td>
+      <td id="T_f9642_row2_col4" class="data row2 col4" >−0.015</td>
+      <td id="T_f9642_row2_col5" class="data row2 col5" >−0.22</td>
     </tr>
     <tr>
-      <td id="T_bf392_row3_col0" class="data row3 col0" >σₙ</td>
-      <td id="T_bf392_row3_col1" class="data row3 col1" >0.750</td>
-      <td id="T_bf392_row3_col2" class="data row3 col2" >0.791</td>
-      <td id="T_bf392_row3_col3" class="data row3 col3" >0.068</td>
-      <td id="T_bf392_row3_col4" class="data row3 col4" >0.041</td>
-      <td id="T_bf392_row3_col5" class="data row3 col5" >0.61</td>
+      <td id="T_f9642_row3_col0" class="data row3 col0" >σₙ</td>
+      <td id="T_f9642_row3_col1" class="data row3 col1" >0.750</td>
+      <td id="T_f9642_row3_col2" class="data row3 col2" >0.791</td>
+      <td id="T_f9642_row3_col3" class="data row3 col3" >0.068</td>
+      <td id="T_f9642_row3_col4" class="data row3 col4" >0.041</td>
+      <td id="T_f9642_row3_col5" class="data row3 col5" >0.61</td>
     </tr>
   </tbody>
 </table>
@@ -578,41 +578,41 @@ table(implied.rename(index=str.capitalize), digits=4, label="Moment",
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [10]:</div><div class="bege-nb-output"><style type="text/css">
-#T_d302d td.col0 {
+#T_4d14d td.col0 {
   text-align: left;
 }
-#T_d302d  th.col0 {
+#T_4d14d  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_d302d">
+<table id="T_4d14d">
   <caption>Moments implied by the true and the estimated parameters, and sample moments</caption>
   <thead>
     <tr>
-      <th id="T_d302d_level0_col0" class="col_heading level0 col0" >Moment</th>
-      <th id="T_d302d_level0_col1" class="col_heading level0 col1" >True parameters</th>
-      <th id="T_d302d_level0_col2" class="col_heading level0 col2" >Estimates</th>
-      <th id="T_d302d_level0_col3" class="col_heading level0 col3" >Sample</th>
+      <th id="T_4d14d_level0_col0" class="col_heading level0 col0" >Moment</th>
+      <th id="T_4d14d_level0_col1" class="col_heading level0 col1" >True parameters</th>
+      <th id="T_4d14d_level0_col2" class="col_heading level0 col2" >Estimates</th>
+      <th id="T_4d14d_level0_col3" class="col_heading level0 col3" >Sample</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_d302d_row0_col0" class="data row0 col0" >Variance</td>
-      <td id="T_d302d_row0_col1" class="data row0 col1" >1.3438</td>
-      <td id="T_d302d_row0_col2" class="data row0 col2" >1.3717</td>
-      <td id="T_d302d_row0_col3" class="data row0 col3" >1.3789</td>
+      <td id="T_4d14d_row0_col0" class="data row0 col0" >Variance</td>
+      <td id="T_4d14d_row0_col1" class="data row0 col1" >1.3438</td>
+      <td id="T_4d14d_row0_col2" class="data row0 col2" >1.3717</td>
+      <td id="T_4d14d_row0_col3" class="data row0 col3" >1.3789</td>
     </tr>
     <tr>
-      <td id="T_d302d_row1_col0" class="data row1 col0" >Skewness</td>
-      <td id="T_d302d_row1_col1" class="data row1 col1" >−0.4915</td>
-      <td id="T_d302d_row1_col2" class="data row1 col2" >−0.5978</td>
-      <td id="T_d302d_row1_col3" class="data row1 col3" >−0.6002</td>
+      <td id="T_4d14d_row1_col0" class="data row1 col0" >Skewness</td>
+      <td id="T_4d14d_row1_col1" class="data row1 col1" >−0.4915</td>
+      <td id="T_4d14d_row1_col2" class="data row1 col2" >−0.5978</td>
+      <td id="T_4d14d_row1_col3" class="data row1 col3" >−0.6002</td>
     </tr>
     <tr>
-      <td id="T_d302d_row2_col0" class="data row2 col0" >Kurtosis</td>
-      <td id="T_d302d_row2_col1" class="data row2 col1" >4.9924</td>
-      <td id="T_d302d_row2_col2" class="data row2 col2" >5.1472</td>
-      <td id="T_d302d_row2_col3" class="data row2 col3" >4.8866</td>
+      <td id="T_4d14d_row2_col0" class="data row2 col0" >Kurtosis</td>
+      <td id="T_4d14d_row2_col1" class="data row2 col1" >4.9924</td>
+      <td id="T_4d14d_row2_col2" class="data row2 col2" >5.1472</td>
+      <td id="T_4d14d_row2_col3" class="data row2 col3" >4.8866</td>
     </tr>
   </tbody>
 </table>
@@ -679,8 +679,8 @@ such a replication with ten local searches (`--n-starts 10`). Here every
 fit ended above the truth, so none was rerun.
 
 The column "With s.e." counts fits that report robust standard errors. The
-package declines to compute them when an estimate sits on a bound of the
-search region, which is common in small samples, or when an observation
+package declines to compute them when an estimate sits on the boundary of
+the parameter space, which is common in small samples, or when an observation
 lies within $10^{-5}$ conditional volatilities of the density's branch
 point $x=0$, where finite differences are unreliable. The chance of the
 latter grows with T.
@@ -711,64 +711,64 @@ table(check, digits=0, label="T",
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [12]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table id="T_3a6dc">
+<table id="T_c1ad6">
   <caption>Fits per sample size: converged, with standard errors, at or above the log likelihood at the truth; local searches and mean time per fit</caption>
   <thead>
     <tr>
-      <th id="T_3a6dc_level0_col0" class="col_heading level0 col0" >T</th>
-      <th id="T_3a6dc_level0_col1" class="col_heading level0 col1" >Fits</th>
-      <th id="T_3a6dc_level0_col2" class="col_heading level0 col2" >Converged</th>
-      <th id="T_3a6dc_level0_col3" class="col_heading level0 col3" >With s.e.</th>
-      <th id="T_3a6dc_level0_col4" class="col_heading level0 col4" >≥ truth</th>
-      <th id="T_3a6dc_level0_col5" class="col_heading level0 col5" >Searches</th>
-      <th id="T_3a6dc_level0_col6" class="col_heading level0 col6" >Time (s)</th>
+      <th id="T_c1ad6_level0_col0" class="col_heading level0 col0" >T</th>
+      <th id="T_c1ad6_level0_col1" class="col_heading level0 col1" >Fits</th>
+      <th id="T_c1ad6_level0_col2" class="col_heading level0 col2" >Converged</th>
+      <th id="T_c1ad6_level0_col3" class="col_heading level0 col3" >With s.e.</th>
+      <th id="T_c1ad6_level0_col4" class="col_heading level0 col4" >≥ truth</th>
+      <th id="T_c1ad6_level0_col5" class="col_heading level0 col5" >Searches</th>
+      <th id="T_c1ad6_level0_col6" class="col_heading level0 col6" >Time (s)</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_3a6dc_row0_col0" class="data row0 col0" >250</td>
-      <td id="T_3a6dc_row0_col1" class="data row0 col1" >10</td>
-      <td id="T_3a6dc_row0_col2" class="data row0 col2" >10</td>
-      <td id="T_3a6dc_row0_col3" class="data row0 col3" >8</td>
-      <td id="T_3a6dc_row0_col4" class="data row0 col4" >10</td>
-      <td id="T_3a6dc_row0_col5" class="data row0 col5" >5</td>
-      <td id="T_3a6dc_row0_col6" class="data row0 col6" >5</td>
+      <td id="T_c1ad6_row0_col0" class="data row0 col0" >250</td>
+      <td id="T_c1ad6_row0_col1" class="data row0 col1" >10</td>
+      <td id="T_c1ad6_row0_col2" class="data row0 col2" >10</td>
+      <td id="T_c1ad6_row0_col3" class="data row0 col3" >10</td>
+      <td id="T_c1ad6_row0_col4" class="data row0 col4" >10</td>
+      <td id="T_c1ad6_row0_col5" class="data row0 col5" >5</td>
+      <td id="T_c1ad6_row0_col6" class="data row0 col6" >3</td>
     </tr>
     <tr>
-      <td id="T_3a6dc_row1_col0" class="data row1 col0" >1,000</td>
-      <td id="T_3a6dc_row1_col1" class="data row1 col1" >10</td>
-      <td id="T_3a6dc_row1_col2" class="data row1 col2" >10</td>
-      <td id="T_3a6dc_row1_col3" class="data row1 col3" >10</td>
-      <td id="T_3a6dc_row1_col4" class="data row1 col4" >10</td>
-      <td id="T_3a6dc_row1_col5" class="data row1 col5" >5</td>
-      <td id="T_3a6dc_row1_col6" class="data row1 col6" >16</td>
+      <td id="T_c1ad6_row1_col0" class="data row1 col0" >1,000</td>
+      <td id="T_c1ad6_row1_col1" class="data row1 col1" >10</td>
+      <td id="T_c1ad6_row1_col2" class="data row1 col2" >10</td>
+      <td id="T_c1ad6_row1_col3" class="data row1 col3" >10</td>
+      <td id="T_c1ad6_row1_col4" class="data row1 col4" >10</td>
+      <td id="T_c1ad6_row1_col5" class="data row1 col5" >5</td>
+      <td id="T_c1ad6_row1_col6" class="data row1 col6" >8</td>
     </tr>
     <tr>
-      <td id="T_3a6dc_row2_col0" class="data row2 col0" >5,000</td>
-      <td id="T_3a6dc_row2_col1" class="data row2 col1" >10</td>
-      <td id="T_3a6dc_row2_col2" class="data row2 col2" >10</td>
-      <td id="T_3a6dc_row2_col3" class="data row2 col3" >9</td>
-      <td id="T_3a6dc_row2_col4" class="data row2 col4" >10</td>
-      <td id="T_3a6dc_row2_col5" class="data row2 col5" >5</td>
-      <td id="T_3a6dc_row2_col6" class="data row2 col6" >95</td>
+      <td id="T_c1ad6_row2_col0" class="data row2 col0" >5,000</td>
+      <td id="T_c1ad6_row2_col1" class="data row2 col1" >10</td>
+      <td id="T_c1ad6_row2_col2" class="data row2 col2" >10</td>
+      <td id="T_c1ad6_row2_col3" class="data row2 col3" >9</td>
+      <td id="T_c1ad6_row2_col4" class="data row2 col4" >10</td>
+      <td id="T_c1ad6_row2_col5" class="data row2 col5" >5</td>
+      <td id="T_c1ad6_row2_col6" class="data row2 col6" >43</td>
     </tr>
     <tr>
-      <td id="T_3a6dc_row3_col0" class="data row3 col0" >20,000</td>
-      <td id="T_3a6dc_row3_col1" class="data row3 col1" >10</td>
-      <td id="T_3a6dc_row3_col2" class="data row3 col2" >10</td>
-      <td id="T_3a6dc_row3_col3" class="data row3 col3" >8</td>
-      <td id="T_3a6dc_row3_col4" class="data row3 col4" >10</td>
-      <td id="T_3a6dc_row3_col5" class="data row3 col5" >5</td>
-      <td id="T_3a6dc_row3_col6" class="data row3 col6" >362</td>
+      <td id="T_c1ad6_row3_col0" class="data row3 col0" >20,000</td>
+      <td id="T_c1ad6_row3_col1" class="data row3 col1" >10</td>
+      <td id="T_c1ad6_row3_col2" class="data row3 col2" >10</td>
+      <td id="T_c1ad6_row3_col3" class="data row3 col3" >8</td>
+      <td id="T_c1ad6_row3_col4" class="data row3 col4" >10</td>
+      <td id="T_c1ad6_row3_col5" class="data row3 col5" >5</td>
+      <td id="T_c1ad6_row3_col6" class="data row3 col6" >187</td>
     </tr>
     <tr>
-      <td id="T_3a6dc_row4_col0" class="data row4 col0" >100,000</td>
-      <td id="T_3a6dc_row4_col1" class="data row4 col1" >10</td>
-      <td id="T_3a6dc_row4_col2" class="data row4 col2" >10</td>
-      <td id="T_3a6dc_row4_col3" class="data row4 col3" >6</td>
-      <td id="T_3a6dc_row4_col4" class="data row4 col4" >10</td>
-      <td id="T_3a6dc_row4_col5" class="data row4 col5" >5</td>
-      <td id="T_3a6dc_row4_col6" class="data row4 col6" >1,409</td>
+      <td id="T_c1ad6_row4_col0" class="data row4 col0" >100,000</td>
+      <td id="T_c1ad6_row4_col1" class="data row4 col1" >10</td>
+      <td id="T_c1ad6_row4_col2" class="data row4 col2" >10</td>
+      <td id="T_c1ad6_row4_col3" class="data row4 col3" >6</td>
+      <td id="T_c1ad6_row4_col4" class="data row4 col4" >10</td>
+      <td id="T_c1ad6_row4_col5" class="data row4 col5" >5</td>
+      <td id="T_c1ad6_row4_col6" class="data row4 col6" >1,231</td>
     </tr>
   </tbody>
 </table>
@@ -781,7 +781,9 @@ table(check, digits=0, label="T",
 
 Thin gray lines follow each replication as its sample grows, the blue line
 is the median across replications, and the dashed line is the true value.
-The horizontal axis is logarithmic.
+The horizontal axis is logarithmic. Where a few small-sample estimates lie so
+far out that they would flatten the rest of a panel, the panel is cut and
+triangles at its edge mark those estimates.
 
 :::::{container} bege-nb-cell
 
@@ -801,6 +803,16 @@ def size_axis(ax):
     ax.xaxis.set_minor_locator(NullLocator())
 
 
+def vertical_range(values, true_value):
+    """Cut a panel only when a few outliers would flatten the other estimates."""
+    low, high = np.percentile(values, [5, 95])
+    low, high = min(low, true_value), max(high, true_value)
+    if values.max() - values.min() <= 3 * (high - low):
+        return None
+    pad = 0.3 * (high - low)
+    return low - pad, high + pad
+
+
 nrows = -(-len(names) // 2)
 fig, axes = plt.subplots(nrows, 2, figsize=(9.5, 2.3 * nrows + 0.4),
                          layout="constrained", sharex=True)
@@ -811,14 +823,24 @@ for ax, name in zip(axes.ravel(), names):
     median = block.groupby("nobs").estimate.median()
     ax.plot(median.index, median, color=BLUE, lw=1.6, marker="o", ms=3.5, label="Median estimate")
     ax.axhline(settings["truth"][name], color=MUTED, lw=1.1, ls=DASHED, label="True value")
+    span = vertical_range(block.estimate.to_numpy(), settings["truth"][name])
+    if span is not None:
+        ax.set_ylim(*span)
+        for side, marker in ((0, "v"), (1, "^")):
+            out = block[block.estimate < span[0]] if side == 0 else block[block.estimate > span[1]]
+            ax.scatter(out.nobs, np.full(len(out), span[side]), marker=marker, s=22, color=GRAY,
+                       clip_on=False, zorder=3, label="Estimate off the scale")
     ax.set_title(TEX[name], loc="left")
     size_axis(ax)
 for ax in axes[-1]:
     ax.set_xlabel("Observations T")
 for ax in axes.ravel()[len(names):]:
     ax.axis("off")
-handles, labels = axes.ravel()[0].get_legend_handles_labels()
-fig.legend(handles, labels, loc="outside lower center", ncols=2)
+legend = {}
+for ax in axes.ravel():
+    for handle, label in zip(*ax.get_legend_handles_labels()):
+        legend.setdefault(label, handle)
+fig.legend(legend.values(), legend.keys(), loc="outside lower center", ncols=len(legend))
 plt.show()
 ```
 
@@ -852,57 +874,57 @@ table(bias.rename(index=SYMBOL), label="Parameter",
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [14]:</div><div class="bege-nb-output"><style type="text/css">
-#T_8ab3e td.col0 {
+#T_9323e td.col0 {
   text-align: left;
 }
-#T_8ab3e  th.col0 {
+#T_9323e  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_8ab3e">
+<table id="T_9323e">
   <caption>Bias (mean estimate minus true value), by sample size T</caption>
   <thead>
     <tr>
-      <th id="T_8ab3e_level0_col0" class="col_heading level0 col0" >Parameter</th>
-      <th id="T_8ab3e_level0_col1" class="col_heading level0 col1" >250</th>
-      <th id="T_8ab3e_level0_col2" class="col_heading level0 col2" >1,000</th>
-      <th id="T_8ab3e_level0_col3" class="col_heading level0 col3" >5,000</th>
-      <th id="T_8ab3e_level0_col4" class="col_heading level0 col4" >20,000</th>
-      <th id="T_8ab3e_level0_col5" class="col_heading level0 col5" >100,000</th>
+      <th id="T_9323e_level0_col0" class="col_heading level0 col0" >Parameter</th>
+      <th id="T_9323e_level0_col1" class="col_heading level0 col1" >250</th>
+      <th id="T_9323e_level0_col2" class="col_heading level0 col2" >1,000</th>
+      <th id="T_9323e_level0_col3" class="col_heading level0 col3" >5,000</th>
+      <th id="T_9323e_level0_col4" class="col_heading level0 col4" >20,000</th>
+      <th id="T_9323e_level0_col5" class="col_heading level0 col5" >100,000</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_8ab3e_row0_col0" class="data row0 col0" >p</td>
-      <td id="T_8ab3e_row0_col1" class="data row0 col1" >1.485</td>
-      <td id="T_8ab3e_row0_col2" class="data row0 col2" >0.542</td>
-      <td id="T_8ab3e_row0_col3" class="data row0 col3" >0.259</td>
-      <td id="T_8ab3e_row0_col4" class="data row0 col4" >0.065</td>
-      <td id="T_8ab3e_row0_col5" class="data row0 col5" >0.004</td>
+      <td id="T_9323e_row0_col0" class="data row0 col0" >p</td>
+      <td id="T_9323e_row0_col1" class="data row0 col1" >10.306</td>
+      <td id="T_9323e_row0_col2" class="data row0 col2" >0.542</td>
+      <td id="T_9323e_row0_col3" class="data row0 col3" >0.259</td>
+      <td id="T_9323e_row0_col4" class="data row0 col4" >0.065</td>
+      <td id="T_9323e_row0_col5" class="data row0 col5" >0.004</td>
     </tr>
     <tr>
-      <td id="T_8ab3e_row1_col0" class="data row1 col0" >n</td>
-      <td id="T_8ab3e_row1_col1" class="data row1 col1" >0.900</td>
-      <td id="T_8ab3e_row1_col2" class="data row1 col2" >0.179</td>
-      <td id="T_8ab3e_row1_col3" class="data row1 col3" >−0.116</td>
-      <td id="T_8ab3e_row1_col4" class="data row1 col4" >−0.022</td>
-      <td id="T_8ab3e_row1_col5" class="data row1 col5" >−0.010</td>
+      <td id="T_9323e_row1_col0" class="data row1 col0" >n</td>
+      <td id="T_9323e_row1_col1" class="data row1 col1" >2.980</td>
+      <td id="T_9323e_row1_col2" class="data row1 col2" >0.179</td>
+      <td id="T_9323e_row1_col3" class="data row1 col3" >−0.116</td>
+      <td id="T_9323e_row1_col4" class="data row1 col4" >−0.022</td>
+      <td id="T_9323e_row1_col5" class="data row1 col5" >−0.010</td>
     </tr>
     <tr>
-      <td id="T_8ab3e_row2_col0" class="data row2 col0" >σₚ</td>
-      <td id="T_8ab3e_row2_col1" class="data row2 col1" >1.057</td>
-      <td id="T_8ab3e_row2_col2" class="data row2 col2" >0.000</td>
-      <td id="T_8ab3e_row2_col3" class="data row2 col3" >−0.018</td>
-      <td id="T_8ab3e_row2_col4" class="data row2 col4" >−0.006</td>
-      <td id="T_8ab3e_row2_col5" class="data row2 col5" >−0.001</td>
+      <td id="T_9323e_row2_col0" class="data row2 col0" >σₚ</td>
+      <td id="T_9323e_row2_col1" class="data row2 col1" >3.861</td>
+      <td id="T_9323e_row2_col2" class="data row2 col2" >0.000</td>
+      <td id="T_9323e_row2_col3" class="data row2 col3" >−0.018</td>
+      <td id="T_9323e_row2_col4" class="data row2 col4" >−0.006</td>
+      <td id="T_9323e_row2_col5" class="data row2 col5" >−0.001</td>
     </tr>
     <tr>
-      <td id="T_8ab3e_row3_col0" class="data row3 col0" >σₙ</td>
-      <td id="T_8ab3e_row3_col1" class="data row3 col1" >−0.022</td>
-      <td id="T_8ab3e_row3_col2" class="data row3 col2" >−0.008</td>
-      <td id="T_8ab3e_row3_col3" class="data row3 col3" >0.027</td>
-      <td id="T_8ab3e_row3_col4" class="data row3 col4" >0.004</td>
-      <td id="T_8ab3e_row3_col5" class="data row3 col5" >0.002</td>
+      <td id="T_9323e_row3_col0" class="data row3 col0" >σₙ</td>
+      <td id="T_9323e_row3_col1" class="data row3 col1" >−0.011</td>
+      <td id="T_9323e_row3_col2" class="data row3 col2" >−0.008</td>
+      <td id="T_9323e_row3_col3" class="data row3 col3" >0.027</td>
+      <td id="T_9323e_row3_col4" class="data row3 col4" >0.004</td>
+      <td id="T_9323e_row3_col5" class="data row3 col5" >0.002</td>
     </tr>
   </tbody>
 </table>
@@ -978,67 +1000,67 @@ table(rmse.rename(index=SYMBOL), digits=dict.fromkeys(sizes, 4), label="Paramete
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [16]:</div><div class="bege-nb-output"><style type="text/css">
-#T_e6ca7 td.col0 {
+#T_03cf4 td.col0 {
   text-align: left;
 }
-#T_e6ca7  th.col0 {
+#T_03cf4  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_e6ca7">
+<table id="T_03cf4">
   <caption>RMSE by sample size T, and the slope of log RMSE on log T</caption>
   <thead>
     <tr>
-      <th id="T_e6ca7_level0_col0" class="col_heading level0 col0" >Parameter</th>
-      <th id="T_e6ca7_level0_col1" class="col_heading level0 col1" >250</th>
-      <th id="T_e6ca7_level0_col2" class="col_heading level0 col2" >1,000</th>
-      <th id="T_e6ca7_level0_col3" class="col_heading level0 col3" >5,000</th>
-      <th id="T_e6ca7_level0_col4" class="col_heading level0 col4" >20,000</th>
-      <th id="T_e6ca7_level0_col5" class="col_heading level0 col5" >100,000</th>
-      <th id="T_e6ca7_level0_col6" class="col_heading level0 col6" >Slope, all T</th>
-      <th id="T_e6ca7_level0_col7" class="col_heading level0 col7" >Slope, T ≥ 5,000</th>
+      <th id="T_03cf4_level0_col0" class="col_heading level0 col0" >Parameter</th>
+      <th id="T_03cf4_level0_col1" class="col_heading level0 col1" >250</th>
+      <th id="T_03cf4_level0_col2" class="col_heading level0 col2" >1,000</th>
+      <th id="T_03cf4_level0_col3" class="col_heading level0 col3" >5,000</th>
+      <th id="T_03cf4_level0_col4" class="col_heading level0 col4" >20,000</th>
+      <th id="T_03cf4_level0_col5" class="col_heading level0 col5" >100,000</th>
+      <th id="T_03cf4_level0_col6" class="col_heading level0 col6" >Slope, all T</th>
+      <th id="T_03cf4_level0_col7" class="col_heading level0 col7" >Slope, T ≥ 5,000</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_e6ca7_row0_col0" class="data row0 col0" >p</td>
-      <td id="T_e6ca7_row0_col1" class="data row0 col1" >3.6878</td>
-      <td id="T_e6ca7_row0_col2" class="data row0 col2" >1.5874</td>
-      <td id="T_e6ca7_row0_col3" class="data row0 col3" >0.6139</td>
-      <td id="T_e6ca7_row0_col4" class="data row0 col4" >0.2508</td>
-      <td id="T_e6ca7_row0_col5" class="data row0 col5" >0.1064</td>
-      <td id="T_e6ca7_row0_col6" class="data row0 col6" >−0.596</td>
-      <td id="T_e6ca7_row0_col7" class="data row0 col7" >−0.584</td>
+      <td id="T_03cf4_row0_col0" class="data row0 col0" >p</td>
+      <td id="T_03cf4_row0_col1" class="data row0 col1" >30.5431</td>
+      <td id="T_03cf4_row0_col2" class="data row0 col2" >1.5874</td>
+      <td id="T_03cf4_row0_col3" class="data row0 col3" >0.6139</td>
+      <td id="T_03cf4_row0_col4" class="data row0 col4" >0.2508</td>
+      <td id="T_03cf4_row0_col5" class="data row0 col5" >0.1064</td>
+      <td id="T_03cf4_row0_col6" class="data row0 col6" >−0.874</td>
+      <td id="T_03cf4_row0_col7" class="data row0 col7" >−0.584</td>
     </tr>
     <tr>
-      <td id="T_e6ca7_row1_col0" class="data row1 col0" >n</td>
-      <td id="T_e6ca7_row1_col1" class="data row1 col1" >2.7944</td>
-      <td id="T_e6ca7_row1_col2" class="data row1 col2" >0.7722</td>
-      <td id="T_e6ca7_row1_col3" class="data row1 col3" >0.1786</td>
-      <td id="T_e6ca7_row1_col4" class="data row1 col4" >0.1023</td>
-      <td id="T_e6ca7_row1_col5" class="data row1 col5" >0.0459</td>
-      <td id="T_e6ca7_row1_col6" class="data row1 col6" >−0.683</td>
-      <td id="T_e6ca7_row1_col7" class="data row1 col7" >−0.455</td>
+      <td id="T_03cf4_row1_col0" class="data row1 col0" >n</td>
+      <td id="T_03cf4_row1_col1" class="data row1 col1" >9.5920</td>
+      <td id="T_03cf4_row1_col2" class="data row1 col2" >0.7722</td>
+      <td id="T_03cf4_row1_col3" class="data row1 col3" >0.1786</td>
+      <td id="T_03cf4_row1_col4" class="data row1 col4" >0.1023</td>
+      <td id="T_03cf4_row1_col5" class="data row1 col5" >0.0459</td>
+      <td id="T_03cf4_row1_col6" class="data row1 col6" >−0.845</td>
+      <td id="T_03cf4_row1_col7" class="data row1 col7" >−0.455</td>
     </tr>
     <tr>
-      <td id="T_e6ca7_row2_col0" class="data row2 col0" >σₚ</td>
-      <td id="T_e6ca7_row2_col1" class="data row2 col1" >3.3291</td>
-      <td id="T_e6ca7_row2_col2" class="data row2 col2" >0.1278</td>
-      <td id="T_e6ca7_row2_col3" class="data row2 col3" >0.0658</td>
-      <td id="T_e6ca7_row2_col4" class="data row2 col4" >0.0266</td>
-      <td id="T_e6ca7_row2_col5" class="data row2 col5" >0.0126</td>
-      <td id="T_e6ca7_row2_col6" class="data row2 col6" >−0.843</td>
-      <td id="T_e6ca7_row2_col7" class="data row2 col7" >−0.548</td>
+      <td id="T_03cf4_row2_col0" class="data row2 col0" >σₚ</td>
+      <td id="T_03cf4_row2_col1" class="data row2 col1" >12.2283</td>
+      <td id="T_03cf4_row2_col2" class="data row2 col2" >0.1278</td>
+      <td id="T_03cf4_row2_col3" class="data row2 col3" >0.0658</td>
+      <td id="T_03cf4_row2_col4" class="data row2 col4" >0.0266</td>
+      <td id="T_03cf4_row2_col5" class="data row2 col5" >0.0126</td>
+      <td id="T_03cf4_row2_col6" class="data row2 col6" >−1.014</td>
+      <td id="T_03cf4_row2_col7" class="data row2 col7" >−0.548</td>
     </tr>
     <tr>
-      <td id="T_e6ca7_row3_col0" class="data row3 col0" >σₙ</td>
-      <td id="T_e6ca7_row3_col1" class="data row3 col1" >0.1968</td>
-      <td id="T_e6ca7_row3_col2" class="data row3 col2" >0.1478</td>
-      <td id="T_e6ca7_row3_col3" class="data row3 col3" >0.0444</td>
-      <td id="T_e6ca7_row3_col4" class="data row3 col4" >0.0246</td>
-      <td id="T_e6ca7_row3_col5" class="data row3 col5" >0.0106</td>
-      <td id="T_e6ca7_row3_col6" class="data row3 col6" >−0.511</td>
-      <td id="T_e6ca7_row3_col7" class="data row3 col7" >−0.480</td>
+      <td id="T_03cf4_row3_col0" class="data row3 col0" >σₙ</td>
+      <td id="T_03cf4_row3_col1" class="data row3 col1" >0.2420</td>
+      <td id="T_03cf4_row3_col2" class="data row3 col2" >0.1478</td>
+      <td id="T_03cf4_row3_col3" class="data row3 col3" >0.0444</td>
+      <td id="T_03cf4_row3_col4" class="data row3 col4" >0.0246</td>
+      <td id="T_03cf4_row3_col5" class="data row3 col5" >0.0106</td>
+      <td id="T_03cf4_row3_col6" class="data row3 col6" >−0.539</td>
+      <td id="T_03cf4_row3_col7" class="data row3 col7" >−0.480</td>
     </tr>
   </tbody>
 </table>
@@ -1073,65 +1095,65 @@ table(coverage, digits=2, label="Parameter",
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [17]:</div><div class="bege-nb-output"><style type="text/css">
-#T_92d45 td.col0 {
+#T_06e31 td.col0 {
   text-align: left;
 }
-#T_92d45  th.col0 {
+#T_06e31  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_92d45">
+<table id="T_06e31">
   <caption>Share of 95% intervals that contain the true value, by sample size T</caption>
   <thead>
     <tr>
-      <th id="T_92d45_level0_col0" class="col_heading level0 col0" >Parameter</th>
-      <th id="T_92d45_level0_col1" class="col_heading level0 col1" >250</th>
-      <th id="T_92d45_level0_col2" class="col_heading level0 col2" >1,000</th>
-      <th id="T_92d45_level0_col3" class="col_heading level0 col3" >5,000</th>
-      <th id="T_92d45_level0_col4" class="col_heading level0 col4" >20,000</th>
-      <th id="T_92d45_level0_col5" class="col_heading level0 col5" >100,000</th>
+      <th id="T_06e31_level0_col0" class="col_heading level0 col0" >Parameter</th>
+      <th id="T_06e31_level0_col1" class="col_heading level0 col1" >250</th>
+      <th id="T_06e31_level0_col2" class="col_heading level0 col2" >1,000</th>
+      <th id="T_06e31_level0_col3" class="col_heading level0 col3" >5,000</th>
+      <th id="T_06e31_level0_col4" class="col_heading level0 col4" >20,000</th>
+      <th id="T_06e31_level0_col5" class="col_heading level0 col5" >100,000</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_92d45_row0_col0" class="data row0 col0" >p</td>
-      <td id="T_92d45_row0_col1" class="data row0 col1" >0.75</td>
-      <td id="T_92d45_row0_col2" class="data row0 col2" >0.80</td>
-      <td id="T_92d45_row0_col3" class="data row0 col3" >0.89</td>
-      <td id="T_92d45_row0_col4" class="data row0 col4" >1.00</td>
-      <td id="T_92d45_row0_col5" class="data row0 col5" >0.67</td>
+      <td id="T_06e31_row0_col0" class="data row0 col0" >p</td>
+      <td id="T_06e31_row0_col1" class="data row0 col1" >0.70</td>
+      <td id="T_06e31_row0_col2" class="data row0 col2" >0.80</td>
+      <td id="T_06e31_row0_col3" class="data row0 col3" >0.89</td>
+      <td id="T_06e31_row0_col4" class="data row0 col4" >1.00</td>
+      <td id="T_06e31_row0_col5" class="data row0 col5" >0.67</td>
     </tr>
     <tr>
-      <td id="T_92d45_row1_col0" class="data row1 col0" >n</td>
-      <td id="T_92d45_row1_col1" class="data row1 col1" >0.62</td>
-      <td id="T_92d45_row1_col2" class="data row1 col2" >0.70</td>
-      <td id="T_92d45_row1_col3" class="data row1 col3" >0.89</td>
-      <td id="T_92d45_row1_col4" class="data row1 col4" >0.88</td>
-      <td id="T_92d45_row1_col5" class="data row1 col5" >0.83</td>
+      <td id="T_06e31_row1_col0" class="data row1 col0" >n</td>
+      <td id="T_06e31_row1_col1" class="data row1 col1" >0.70</td>
+      <td id="T_06e31_row1_col2" class="data row1 col2" >0.70</td>
+      <td id="T_06e31_row1_col3" class="data row1 col3" >0.89</td>
+      <td id="T_06e31_row1_col4" class="data row1 col4" >0.88</td>
+      <td id="T_06e31_row1_col5" class="data row1 col5" >0.83</td>
     </tr>
     <tr>
-      <td id="T_92d45_row2_col0" class="data row2 col0" >σₚ</td>
-      <td id="T_92d45_row2_col1" class="data row2 col1" >1.00</td>
-      <td id="T_92d45_row2_col2" class="data row2 col2" >0.90</td>
-      <td id="T_92d45_row2_col3" class="data row2 col3" >0.89</td>
-      <td id="T_92d45_row2_col4" class="data row2 col4" >0.75</td>
-      <td id="T_92d45_row2_col5" class="data row2 col5" >0.83</td>
+      <td id="T_06e31_row2_col0" class="data row2 col0" >σₚ</td>
+      <td id="T_06e31_row2_col1" class="data row2 col1" >0.90</td>
+      <td id="T_06e31_row2_col2" class="data row2 col2" >0.90</td>
+      <td id="T_06e31_row2_col3" class="data row2 col3" >0.89</td>
+      <td id="T_06e31_row2_col4" class="data row2 col4" >0.75</td>
+      <td id="T_06e31_row2_col5" class="data row2 col5" >0.83</td>
     </tr>
     <tr>
-      <td id="T_92d45_row3_col0" class="data row3 col0" >σₙ</td>
-      <td id="T_92d45_row3_col1" class="data row3 col1" >0.88</td>
-      <td id="T_92d45_row3_col2" class="data row3 col2" >0.70</td>
-      <td id="T_92d45_row3_col3" class="data row3 col3" >1.00</td>
-      <td id="T_92d45_row3_col4" class="data row3 col4" >1.00</td>
-      <td id="T_92d45_row3_col5" class="data row3 col5" >0.83</td>
+      <td id="T_06e31_row3_col0" class="data row3 col0" >σₙ</td>
+      <td id="T_06e31_row3_col1" class="data row3 col1" >0.80</td>
+      <td id="T_06e31_row3_col2" class="data row3 col2" >0.70</td>
+      <td id="T_06e31_row3_col3" class="data row3 col3" >1.00</td>
+      <td id="T_06e31_row3_col4" class="data row3 col4" >1.00</td>
+      <td id="T_06e31_row3_col5" class="data row3 col5" >0.83</td>
     </tr>
     <tr>
-      <td id="T_92d45_row4_col0" class="data row4 col0" >All parameters</td>
-      <td id="T_92d45_row4_col1" class="data row4 col1" >0.81</td>
-      <td id="T_92d45_row4_col2" class="data row4 col2" >0.78</td>
-      <td id="T_92d45_row4_col3" class="data row4 col3" >0.92</td>
-      <td id="T_92d45_row4_col4" class="data row4 col4" >0.91</td>
-      <td id="T_92d45_row4_col5" class="data row4 col5" >0.79</td>
+      <td id="T_06e31_row4_col0" class="data row4 col0" >All parameters</td>
+      <td id="T_06e31_row4_col1" class="data row4 col1" >0.78</td>
+      <td id="T_06e31_row4_col2" class="data row4 col2" >0.78</td>
+      <td id="T_06e31_row4_col3" class="data row4 col3" >0.92</td>
+      <td id="T_06e31_row4_col4" class="data row4 col4" >0.91</td>
+      <td id="T_06e31_row4_col5" class="data row4 col5" >0.79</td>
     </tr>
   </tbody>
 </table>
@@ -1161,57 +1183,57 @@ table(ratio.rename(index=SYMBOL), digits=2, label="Parameter",
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [18]:</div><div class="bege-nb-output"><style type="text/css">
-#T_7a294 td.col0 {
+#T_a232d td.col0 {
   text-align: left;
 }
-#T_7a294  th.col0 {
+#T_a232d  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_7a294">
+<table id="T_a232d">
   <caption>Mean standard error divided by RMSE, by sample size T</caption>
   <thead>
     <tr>
-      <th id="T_7a294_level0_col0" class="col_heading level0 col0" >Parameter</th>
-      <th id="T_7a294_level0_col1" class="col_heading level0 col1" >250</th>
-      <th id="T_7a294_level0_col2" class="col_heading level0 col2" >1,000</th>
-      <th id="T_7a294_level0_col3" class="col_heading level0 col3" >5,000</th>
-      <th id="T_7a294_level0_col4" class="col_heading level0 col4" >20,000</th>
-      <th id="T_7a294_level0_col5" class="col_heading level0 col5" >100,000</th>
+      <th id="T_a232d_level0_col0" class="col_heading level0 col0" >Parameter</th>
+      <th id="T_a232d_level0_col1" class="col_heading level0 col1" >250</th>
+      <th id="T_a232d_level0_col2" class="col_heading level0 col2" >1,000</th>
+      <th id="T_a232d_level0_col3" class="col_heading level0 col3" >5,000</th>
+      <th id="T_a232d_level0_col4" class="col_heading level0 col4" >20,000</th>
+      <th id="T_a232d_level0_col5" class="col_heading level0 col5" >100,000</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_7a294_row0_col0" class="data row0 col0" >p</td>
-      <td id="T_7a294_row0_col1" class="data row0 col1" >0.81</td>
-      <td id="T_7a294_row0_col2" class="data row0 col2" >0.72</td>
-      <td id="T_7a294_row0_col3" class="data row0 col3" >1.06</td>
-      <td id="T_7a294_row0_col4" class="data row0 col4" >0.81</td>
-      <td id="T_7a294_row0_col5" class="data row0 col5" >0.81</td>
+      <td id="T_a232d_row0_col0" class="data row0 col0" >p</td>
+      <td id="T_a232d_row0_col1" class="data row0 col1" >0.76</td>
+      <td id="T_a232d_row0_col2" class="data row0 col2" >0.72</td>
+      <td id="T_a232d_row0_col3" class="data row0 col3" >1.06</td>
+      <td id="T_a232d_row0_col4" class="data row0 col4" >0.81</td>
+      <td id="T_a232d_row0_col5" class="data row0 col5" >0.81</td>
     </tr>
     <tr>
-      <td id="T_7a294_row1_col0" class="data row1 col0" >n</td>
-      <td id="T_7a294_row1_col1" class="data row1 col1" >0.27</td>
-      <td id="T_7a294_row1_col2" class="data row1 col2" >0.59</td>
-      <td id="T_7a294_row1_col3" class="data row1 col3" >1.32</td>
-      <td id="T_7a294_row1_col4" class="data row1 col4" >0.92</td>
-      <td id="T_7a294_row1_col5" class="data row1 col5" >0.95</td>
+      <td id="T_a232d_row1_col0" class="data row1 col0" >n</td>
+      <td id="T_a232d_row1_col1" class="data row1 col1" >0.36</td>
+      <td id="T_a232d_row1_col2" class="data row1 col2" >0.59</td>
+      <td id="T_a232d_row1_col3" class="data row1 col3" >1.32</td>
+      <td id="T_a232d_row1_col4" class="data row1 col4" >0.92</td>
+      <td id="T_a232d_row1_col5" class="data row1 col5" >0.95</td>
     </tr>
     <tr>
-      <td id="T_7a294_row2_col0" class="data row2 col0" >σₚ</td>
-      <td id="T_7a294_row2_col1" class="data row2 col1" >0.06</td>
-      <td id="T_7a294_row2_col2" class="data row2 col2" >0.78</td>
-      <td id="T_7a294_row2_col3" class="data row2 col3" >0.87</td>
-      <td id="T_7a294_row2_col4" class="data row2 col4" >0.81</td>
-      <td id="T_7a294_row2_col5" class="data row2 col5" >0.79</td>
+      <td id="T_a232d_row2_col0" class="data row2 col0" >σₚ</td>
+      <td id="T_a232d_row2_col1" class="data row2 col1" >1.01</td>
+      <td id="T_a232d_row2_col2" class="data row2 col2" >0.79</td>
+      <td id="T_a232d_row2_col3" class="data row2 col3" >0.87</td>
+      <td id="T_a232d_row2_col4" class="data row2 col4" >0.81</td>
+      <td id="T_a232d_row2_col5" class="data row2 col5" >0.79</td>
     </tr>
     <tr>
-      <td id="T_7a294_row3_col0" class="data row3 col0" >σₙ</td>
-      <td id="T_7a294_row3_col1" class="data row3 col1" >1.15</td>
-      <td id="T_7a294_row3_col2" class="data row3 col2" >0.71</td>
-      <td id="T_7a294_row3_col3" class="data row3 col3" >1.38</td>
-      <td id="T_7a294_row3_col4" class="data row3 col4" >1.02</td>
-      <td id="T_7a294_row3_col5" class="data row3 col5" >1.05</td>
+      <td id="T_a232d_row3_col0" class="data row3 col0" >σₙ</td>
+      <td id="T_a232d_row3_col1" class="data row3 col1" >0.91</td>
+      <td id="T_a232d_row3_col2" class="data row3 col2" >0.71</td>
+      <td id="T_a232d_row3_col3" class="data row3 col3" >1.38</td>
+      <td id="T_a232d_row3_col4" class="data row3 col4" >1.02</td>
+      <td id="T_a232d_row3_col5" class="data row3 col5" >1.05</td>
     </tr>
   </tbody>
 </table>
@@ -1223,9 +1245,11 @@ table(ratio.rename(index=SYMBOL), digits=2, label="Parameter",
 ## What the study shows
 
 Every fit converged and ended above the log likelihood at the truth. Bias
-and RMSE fall steadily as T grows. At T = 250 a few fits end far from the
-truth, some on a bound of the search region, which inflates the
-small-sample RMSE and steepens the slopes fitted over all T. From
+and RMSE fall steadily as T grows. At T = 250 two fits end far from the
+truth, with one shape in the dozens or above: a gamma component with a large
+shape is close to normal, and 250 observations cannot tell it from a moderate
+shape. These fits inflate the small-sample RMSE and steepen the slopes fitted
+over all T. From
 T = 5,000 on, the RMSE of every parameter falls at close to the
 $T^{-1/2}$ rate.
 

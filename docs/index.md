@@ -53,8 +53,8 @@ reports and plots the results.
   <div class="bege-author"><strong><a href="https://business.columbia.edu/faculty/people/geert-bekaert">Geert Bekaert</a></strong><span>Columbia Business School and NBER</span></div>
   <div class="bege-author"><strong><a href="https://www.federalreserve.gov/econres/eric-c-engstrom.htm">Eric Engstrom</a></strong><span>Federal Reserve Board</span></div>
   <div class="bege-author"><strong><a href="https://faculty.fordham.edu/aermolov1/">Andrey Ermolov</a></strong><span>Fordham University</span></div>
-  <div class="bege-author"><strong><a href="https://github.com/HSun3370">Haoyang Sun</a></strong><span>Fisher College of Business, The Ohio State University</span></div>
-  <div class="bege-author"><strong>Justin Hanzhao Yu</strong><span>Gies College of Business, University of Illinois Urbana-Champaign</span></div>
+  <div class="bege-author"><strong><a href="https://fisher.osu.edu/people/sun.4323">Haoyang Sun</a></strong><span>Fisher College of Business, The Ohio State University</span></div>
+  <div class="bege-author"><strong><a href="https://giesbusiness.illinois.edu/profile/hanzhao-yu">Justin Hanzhao Yu</a></strong><span>Gies College of Business, University of Illinois Urbana-Champaign</span></div>
 </div>
 ```
 

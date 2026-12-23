@@ -2,7 +2,8 @@
 
 Every function returns a Matplotlib ``Figure`` and leaves the global
 Matplotlib style unchanged. Colors follow one rule: blue for a single
-series and for the positive shape p, orange for the negative shape n, and
+series and for the good-environment shape p, orange for the bad-environment
+shape n, and
 gray for observed data. Reference lines are dashed and labeled.
 """
 
@@ -34,19 +35,19 @@ DEFAULT_COLUMNS = (
 SPECIAL = ("mean", "shapes", "volatility_fit")
 TITLES = {
     "mean": "Observed series and conditional mean",
-    "shapes": "Gamma shapes",
-    "p": "Positive shape p",
-    "n": "Negative shape n",
-    "variance": "Conditional variance",
+    "shapes": "Gamma shapes pₜ and nₜ",
+    "p": "Good-environment shape pₜ",
+    "n": "Bad-environment shape nₜ",
+    "variance": "Conditional variance Vₜ",
     "volatility": "Conditional volatility",
     "volatility_fit": "Conditional volatility and absolute innovations",
-    "skewness": "Conditional skewness",
-    "kurtosis": "Conditional kurtosis",
+    "skewness": "Conditional skewness Sₜ",
+    "kurtosis": "Conditional kurtosis Kₜ",
     "excess_kurtosis": "Conditional excess kurtosis",
     "residual": "Innovations",
     "standardized_residual": "Standardized innovations",
-    "positive_variance": "Positive variance component",
-    "negative_variance": "Negative variance component",
+    "positive_variance": "Good-environment variance σₚ²pₜ",
+    "negative_variance": "Bad-environment variance σₙ²nₜ",
     "log_density": "Log density",
 }
 REFERENCES = {
@@ -60,12 +61,12 @@ SUBTITLES = {
     "skewness": "Dashed line: symmetric distribution, 0",
     "kurtosis": "Dashed line: normal distribution, 3",
     "excess_kurtosis": "Dashed line: normal distribution, 0",
-    "p": "Shape of the positive gamma shock",
-    "n": "Shape of the negative gamma shock",
+    "p": "Shape of the good-environment gamma shock",
+    "n": "Shape of the bad-environment gamma shock",
     "residual": "Observed value minus conditional mean",
     "standardized_residual": "Innovation over conditional volatility; dashed lines at ±2",
-    "positive_variance": "Variance contributed by the positive shock",
-    "negative_variance": "Variance contributed by the negative shock",
+    "positive_variance": "Variance contributed by the good-environment shock",
+    "negative_variance": "Variance contributed by the bad-environment shock",
     "log_density": "Contribution to the log likelihood",
 }
 POSITIVE = (
@@ -179,8 +180,8 @@ def _draw(ax, column, dates, paths):
         )
         return True
     if column == "shapes":
-        ax.plot(x, paths.p, color=COLORS["blue"], lw=1.6, label="p, positive shape")
-        ax.plot(x, paths.n, color=COLORS["orange"], lw=1.6, label="n, negative shape")
+        ax.plot(x, paths.p, color=COLORS["blue"], lw=1.6, label="p, good environment")
+        ax.plot(x, paths.n, color=COLORS["orange"], lw=1.6, label="n, bad environment")
         p_end, n_end = float(paths.p.iloc[-1]), float(paths.n.iloc[-1])
         low, high = (
             np.nanmin(paths[["p", "n"]].to_numpy()),

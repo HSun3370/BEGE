@@ -158,12 +158,33 @@ class ResultSummary:
     groups: list | None = None
     moments: pd.DataFrame | None = None
     terms: dict = field(default_factory=dict)
+    symbols: dict = field(default_factory=dict)
+
+    # Parameters are labeled by the symbols of the printed specification.
+    # ``symbols`` and ``terms`` map a parameter name to a (Unicode, LaTeX)
+    # pair; a term may also be plain text.
+
+    def _symbol(self, name):
+        pair = self.symbols.get(str(name))
+        return pair[0] if pair else str(name)
+
+    def _term(self, name):
+        term = self.terms.get(str(name), "")
+        return term[0] if isinstance(term, tuple) else str(term)
+
+    @staticmethod
+    def _math(pair):
+        return (
+            '<span class="math notranslate nohighlight">\\('
+            + escape(pair[1], quote=False)
+            + "\\)</span>"
+        )
 
     # -- Text ---------------------------------------------------------------
 
     def _parameter_lines(self, frame):
-        names = [str(i) for i in frame.index]
-        terms = [self.terms.get(n, "") for n in names]
+        names = [self._symbol(i) for i in frame.index]
+        terms = [self._term(i) for i in frame.index]
         name_w = max([display_width(n) for n in names] + [4])
         term_w = max([display_width(t) for t in terms] + [0])
         heads = ["coef", "std err", "z", "P>|z|", "[0.025", "0.975]"]
@@ -277,11 +298,11 @@ class ResultSummary:
 
     # -- HTML ---------------------------------------------------------------
 
-    def _parameter_html(self, frame):
-        has_terms = any(self.terms.get(str(n)) for n in frame.index)
+    def _parameter_html(self, frame, term_head="Variable"):
+        has_terms = any(self._term(n) for n in frame.index)
         heads = [
             "",
-            *(["Variable"] if has_terms else []),
+            *([term_head] if has_terms else []),
             "coef",
             "std err",
             "z",
@@ -291,11 +312,13 @@ class ResultSummary:
         ]
         rows = []
         for name, row in frame.iterrows():
-            cells = [f"<td>{escape(str(name))}</td>"]
+            pair = self.symbols.get(str(name))
+            label = self._math(pair) if pair else escape(str(name))
+            cells = [f'<td class="bege-symbol">{label}</td>']
             if has_terms:
-                cells.append(
-                    f'<td class="bege-term">{escape(self.terms.get(str(name), ""))}</td>'
-                )
+                term = self.terms.get(str(name), "")
+                text = self._math(term) if isinstance(term, tuple) else escape(term)
+                cells.append(f'<td class="bege-term">{text}</td>')
             cells += [
                 f"<td>{escape(v)}</td>"
                 for v in (
@@ -352,7 +375,11 @@ class ResultSummary:
             parts += ["<h3>Model specification</h3>", self.specification.html_rows()]
         for title, frame in self.groups or [("Parameter estimates", self.parameters)]:
             if len(frame):
-                parts += [f"<h3>{escape(title)}</h3>", self._parameter_html(frame)]
+                head = "Variable" if title == "Mean model" else "Description"
+                parts += [
+                    f"<h3>{escape(title)}</h3>",
+                    self._parameter_html(frame, head),
+                ]
         parts += ["<h3>Estimation</h3>", self._statistics_html()]
         if self.moments is not None:
             parts += [

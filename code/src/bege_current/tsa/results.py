@@ -1,5 +1,6 @@
 """Result summaries, conditional paths, plots and inference."""
 
+import re
 from dataclasses import dataclass
 
 import numpy as np
@@ -7,15 +8,17 @@ import pandas as pd
 from scipy.stats import norm
 
 from ..iolib.summary import ResultSummary
+from ._symbols import symbol, variable
 
 MOMENT_ROWS = {
-    "variance": "Variance",
-    "volatility": "Volatility",
-    "skewness": "Skewness",
-    "kurtosis": "Kurtosis",
-    "p": "p (positive shape)",
-    "n": "n (negative shape)",
+    "variance": "Variance Vₜ",
+    "volatility": "Volatility √Vₜ",
+    "skewness": "Skewness Sₜ",
+    "kurtosis": "Kurtosis Kₜ",
+    "p": "Good shape pₜ",
+    "n": "Bad shape nₜ",
 }
+_SHAPES = {"p": "good shape", "n": "bad shape"}
 _ROLES = {
     "rho": "persistence",
     "beta": "persistence",
@@ -30,24 +33,34 @@ def parameter_role(name):
     """Short description of a shape-process parameter, from its name."""
     parts = str(name).split("_")
     if name in ("p0", "n0"):
-        return f"{name[0]} intercept"
+        return f"{_SHAPES[name[0]].capitalize()}: intercept"
     if name in ("p_bar", "n_bar"):
-        return f"{name[0]} level"
+        return f"{_SHAPES[name[0]].capitalize()}: level"
     if parts[0] == "sigma" and len(parts) == 2:
-        return {"p": "positive scale", "n": "negative scale"}.get(parts[1], "scale")
-    if parts[0] in _ROLES and len(parts) >= 2 and parts[1] in ("p", "n"):
-        shape = (
-            parts[1]
-            if parts[0] not in ("omega", "beta", "alpha", "gamma")
-            else f"ln {parts[1]}"
+        return {"p": "Good-environment scale", "n": "Bad-environment scale"}.get(
+            parts[1], "Scale"
         )
-        role = f"{shape} {_ROLES[parts[0]]}"
+    if parts[0] in _ROLES and len(parts) >= 2 and parts[1] in _SHAPES:
+        shape = _SHAPES[parts[1]]
+        if parts[0] in ("omega", "beta", "alpha", "gamma"):
+            shape = f"ln {shape}"
+        role = f"{shape[0].upper()}{shape[1:]}: {_ROLES[parts[0]]}"
         if parts[-1] == "plus":
             role += ", u > 0"
         elif parts[-1] == "minus":
             role += ", u ≤ 0"
+        elif parts[0] == "phi":
+            role += " on u²"
         return role
     return ""
+
+
+def _dated(label):
+    """Write a regressor label such as ``x[t-1]`` as the dated variable xₜ₋₁."""
+    match = re.fullmatch(r"(.+)\[t-(\d+)\]", str(label))
+    if match:
+        return variable(match.group(1), int(match.group(2)))
+    return variable(label)
 
 
 @dataclass
@@ -196,6 +209,11 @@ class BEGEResult:
     def bse(self):
         """Standard errors, under their statsmodels name."""
         return self.std_errors
+
+    @property
+    def parameter_symbols(self):
+        """The parameters' symbols, as in the printed specification."""
+        return self.model.parameter_symbols
 
     @property
     def parameter_table(self):
@@ -368,14 +386,19 @@ class BEGEResult:
         summary displays as HTML with typeset equations.
         """
         model = self.model
-        terms = dict(model.mean_terms.items())
-        terms.update(
-            {
-                name: parameter_role(name)
-                for name in model.volatility.parameter_names
-                if parameter_role(name)
-            }
-        )
+        terms = {
+            name: label if label == "Intercept" else _dated(label)
+            for name, label in model.mean_terms.items()
+        }
+        described = getattr(model.volatility, "descriptions", {}) or {}
+        for name in model.volatility.parameter_names:
+            role = described.get(name, parameter_role(name))
+            if role:
+                terms[name] = role
+        if hasattr(model, "_parameter_symbol_pairs"):
+            symbols = model._parameter_symbol_pairs()
+        else:
+            symbols = {name: symbol(name) for name in self.params.index}
         return ResultSummary(
             f"BEGE model results: {model.endog_name}",
             self._statistics(),
@@ -385,6 +408,7 @@ class BEGEResult:
             groups=self.parameter_groups(),
             moments=self.moment_summary(),
             terms=terms,
+            symbols=symbols,
         )
 
     def _repr_html_(self):

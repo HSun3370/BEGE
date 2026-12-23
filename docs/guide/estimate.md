@@ -1,52 +1,76 @@
-# 3. Estimate
+```{raw} html
+<div class="bege-eyebrow">User manual · Step 3</div>
+```
 
-`fit` estimates every parameter by maximum likelihood:
+# 3. Estimation
+
+## The likelihood
+
+Given the parameters $\theta$, the shapes are computed recursively from past
+shocks, starting from their long-run level; there are no latent states to
+filter. The log likelihood is the sum of the log BEGE densities of the
+shocks,
+
+$$\mathcal L(\theta)=\sum_{t=1}^{T}\log f\bigl(y_t-\mu_{t-1};\ p_{t-1},\ n_{t-1},\ \sigma_p,\ \sigma_n\bigr),$$
+
+conditional on the presample observations, exactly as for a GARCH model. The
+estimator maximizes $\mathcal L$ over the parameter space, subject to AR
+stationarity and shape persistence below one.
+
+## Why one search is not enough
+
+The BEGE likelihood is not concave and often has several local maxima. Two
+features of the model are responsible:
+
+- **Flat directions.** Shapes trade off against scales when a component is
+  close to normal (step 2), and, as in GARCH models, the persistence of the
+  shapes trades off against their response to news.
+- **Density spikes.** When $p+n\le1$ at some date, the density of that
+  date's shock is unbounded at one point, $u=n\sigma_n-p\sigma_p$. Parameters
+  that move the spike onto an observation raise the likelihood without
+  limit, as in a mixture of normals with free variances. The random starts
+  keep the long-run shapes away from this region, and the summary reports any
+  date where $p+n\le1$.
+
+A local optimizer started from one point can therefore stop at a local
+maximum. `fit` searches from several random points instead.
+
+## Random starting values
+
+`fit` draws its starting values at random rather than taking values chosen
+for a particular data set:
+
+- the mean coefficients are drawn around their least-squares estimates,
+  using the least-squares standard errors, and shrunk until the AR part is
+  stationary;
+- the long-run shapes are drawn between 0.3 and 6, from heavy-tailed to
+  nearly normal components, and the least-squares residual variance is split
+  at random between the two components, which sets the scales;
+- the total persistence of each shape is drawn between 0.3 and 0.99 and
+  split at random between the autoregressive term and the loadings.
+
+The only inputs from the data are least-squares estimates, so the same rule
+works for any series in any units, and every draw satisfies the model's
+restrictions. Of `n_candidates` draws, by default the larger of 100 and 20
+times the number of parameters, the `n_starts` with the highest likelihood
+(default 5) start local searches. `fit` returns the best endpoint, and
+`result.starts` lists every search:
 
 :::::{container} bege-nb-cell
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [13]:</div>
+<div class="bege-nb-prompt">In [5]:</div>
 ```
 
 ```python
 result = model.fit(seed=20261222)
-```
-
-:::::
-
-The log likelihood
-$\mathcal L(\theta)=\sum_t\log f(u_t;\,p_t,n_t,\sigma_p,\sigma_n)$ can have
-several local maxima, so the starting values matter. `fit` therefore draws
-random starting values from stable ranges:
-
-- **Mean coefficients** are drawn around least squares, using its standard
-  errors, and AR coefficients are shrunk until the AR process is stationary.
-- **Shapes** have long-run levels between 0.3 and 6, and the least-squares
-  variance is split at random between the two components to set the scales.
-  Persistence is drawn between 0.3 and 0.99, and split at random between
-  the autoregressive term and the loadings on the innovations.
-
-Every draw satisfies all restrictions. Of `n_candidates` draws (by default
-the larger of 100 and 20 times the number of parameters), the `n_starts`
-best (default 5), together with the least-squares start, begin local
-searches. `fit` returns the best endpoint. `result.starts` lists every
-search:
-
-:::::{container} bege-nb-cell
-
-
-```{raw} html
-<div class="bege-nb-prompt">In [14]:</div>
-```
-
-```python
-result.starts
+result.starts[["start", "initial loglik", "final loglik", "converged", "iterations"]].round(3)
 ```
 
 
 ```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [14]:</div><div class="bege-nb-output"><div>
+<div class="bege-nb-prompt bege-nb-out">Out [5]:</div><div class="bege-nb-output"><div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
         vertical-align: middle;
@@ -69,13 +93,9 @@ result.starts
       <th>final loglik</th>
       <th>converged</th>
       <th>iterations</th>
-      <th>evaluations</th>
-      <th>message</th>
     </tr>
     <tr>
       <th>search</th>
-      <th></th>
-      <th></th>
       <th></th>
       <th></th>
       <th></th>
@@ -86,53 +106,43 @@ result.starts
   <tbody>
     <tr>
       <th>1</th>
-      <td>random 212</td>
-      <td>-180.950540</td>
-      <td>-173.003720</td>
+      <td>random 187</td>
+      <td>-2637.563</td>
+      <td>-2625.013</td>
       <td>True</td>
-      <td>39</td>
-      <td>573</td>
-      <td>Optimization terminated successfully</td>
+      <td>38</td>
     </tr>
     <tr>
       <th>2</th>
-      <td>random 74</td>
-      <td>-183.870005</td>
-      <td>-172.912537</td>
+      <td>random 101</td>
+      <td>-2637.744</td>
+      <td>-2625.013</td>
       <td>True</td>
-      <td>60</td>
-      <td>881</td>
-      <td>Optimization terminated successfully</td>
+      <td>32</td>
     </tr>
     <tr>
       <th>3</th>
-      <td>random 33</td>
-      <td>-185.472308</td>
-      <td>-176.451902</td>
+      <td>random 24</td>
+      <td>-2639.440</td>
+      <td>-2625.014</td>
       <td>True</td>
-      <td>92</td>
-      <td>1335</td>
-      <td>Optimization terminated successfully</td>
+      <td>38</td>
     </tr>
     <tr>
       <th>4</th>
-      <td>random 235</td>
-      <td>-185.541034</td>
-      <td>-171.619629</td>
+      <td>random 21</td>
+      <td>-2641.681</td>
+      <td>-2625.014</td>
       <td>True</td>
-      <td>78</td>
-      <td>1167</td>
-      <td>Optimization terminated successfully</td>
+      <td>35</td>
     </tr>
     <tr>
       <th>5</th>
-      <td>random 15</td>
-      <td>-185.731728</td>
-      <td>-172.912537</td>
+      <td>random 209</td>
+      <td>-2642.883</td>
+      <td>-2625.013</td>
       <td>True</td>
-      <td>47</td>
-      <td>697</td>
-      <td>Optimization terminated successfully</td>
+      <td>42</td>
     </tr>
   </tbody>
 </table>
@@ -141,100 +151,31 @@ result.starts
 
 :::::
 
-A seed makes the draws reproducible. If you omit it, `fit` draws a fresh
-seed and records it, so any run can be repeated:
+Here every search ends at the same log likelihood. The seed makes the draws
+reproducible; without one, `fit` draws a seed and
+records it in the summary, so every fit can be repeated.
+
+## Has the maximum been found?
+
+**Compare seeds.** Different seeds draw different candidates. When they reach
+the same log likelihood, the maximum is probably global; when they do not,
+keep the best fit and raise `n_starts` for the final estimate.
 
 :::::{container} bege-nb-cell
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [15]:</div>
+<div class="bege-nb-prompt">In [6]:</div>
 ```
 
 ```python
-print(f"converged: {result.converged}, log likelihood: {result.loglikelihood:.3f}, seed: {result.seed}")
+seeds = {seed: model.fit(seed=seed, cov_type=None).loglikelihood for seed in (1, 2, 3)}
+pd.Series(seeds, name="Log likelihood").rename_axis("Seed").to_frame().round(3)
 ```
 
 
 ```{raw} html
-<div class="bege-nb-output"><pre>converged: True, log likelihood: -171.620, seed: 20261222
-</pre></div>
-```
-
-:::::
-
-## Local maxima
-
-Different seeds draw different starting values, and a BEGE likelihood often
-has several nearby local maxima. Compare a few seeds:
-
-:::::{container} bege-nb-cell
-
-
-```{raw} html
-<div class="bege-nb-prompt">In [16]:</div>
-```
-
-```python
-{seed: round(model.fit(seed=seed, cov_type=None).loglikelihood, 3) for seed in (1, 2, 3, 4)}
-```
-
-
-```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [16]:</div><div class="bege-nb-output"><pre>{1: -172.734, 2: -171.579, 3: -172.913, 4: -172.913}</pre></div>
-```
-
-:::::
-
-The seeds need not agree. Keep the fit with the highest log likelihood.
-For a final estimate, raise `n_starts` (for example to 20) or `n_candidates`,
-or try several seeds. Each extra search costs about one second here.
-
-## Your own starting values
-
-Pass a complete set of starting values, for example estimates from earlier
-work, and `fit` runs one local search from them:
-
-:::::{container} bege-nb-cell
-
-
-```{raw} html
-<div class="bege-nb-prompt">In [17]:</div>
-```
-
-```python
-archived = bg.datasets.archived_parameters("full", "ARX(1,1)")
-from_archive = model.fit(start_params=archived)
-print(f"{from_archive.loglikelihood:.3f}, converged: {from_archive.converged}")
-```
-
-
-```{raw} html
-<div class="bege-nb-output"><pre>-171.579, converged: True
-</pre></div>
-```
-
-:::::
-
-A dict may also name only some parameters. The others come from
-`model.starting_values()`. Add `n_starts` to combine your values with
-random starts:
-
-:::::{container} bege-nb-cell
-
-
-```{raw} html
-<div class="bege-nb-prompt">In [18]:</div>
-```
-
-```python
-partial = model.fit(start_params={"c": 0.2, "rho_1": 0.1, "phi_1": 0.8}, n_starts=3, seed=20261222)
-partial.starts[["start", "initial loglik", "final loglik", "converged"]]
-```
-
-
-```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [18]:</div><div class="bege-nb-output"><div>
+<div class="bege-nb-prompt bege-nb-out">Out [6]:</div><div class="bege-nb-output"><div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
         vertical-align: middle;
@@ -252,40 +193,25 @@ partial.starts[["start", "initial loglik", "final loglik", "converged"]]
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>start</th>
-      <th>initial loglik</th>
-      <th>final loglik</th>
-      <th>converged</th>
+      <th>Log likelihood</th>
     </tr>
     <tr>
-      <th>search</th>
-      <th></th>
-      <th></th>
-      <th></th>
+      <th>Seed</th>
       <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <th>1</th>
-      <td>supplied</td>
-      <td>-192.846633</td>
-      <td>-183.709226</td>
-      <td>True</td>
+      <td>-2625.013</td>
     </tr>
     <tr>
       <th>2</th>
-      <td>random 212</td>
-      <td>-180.950540</td>
-      <td>-173.003720</td>
-      <td>True</td>
+      <td>-2625.013</td>
     </tr>
     <tr>
       <th>3</th>
-      <td>random 74</td>
-      <td>-183.870005</td>
-      <td>-172.912537</td>
-      <td>True</td>
+      <td>-2625.013</td>
     </tr>
   </tbody>
 </table>
@@ -294,151 +220,83 @@ partial.starts[["start", "initial loglik", "final loglik", "converged"]]
 
 :::::
 
-## Optimization methods
+Here the three seeds agree.
 
-| `method=` | Search | Restrictions |
-|---|---|---|
-| `"slsqp"` (default) | local, gradient-based | imposed as constraints |
-| `"trust-constr"` | local, gradient-based | imposed as constraints |
-| `"l-bfgs-b"`, `"tnc"` | local, gradient-based | bounds; other restrictions by rejection |
-| `"powell"`, `"nelder-mead"` | local, derivative-free | bounds; other restrictions by rejection |
-| `"de"`, `"de+slsqp"` | global differential evolution, optionally refined | imposed as constraints |
-
-Gradients are numerical. `maxiter`, `tol` and `options` pass through to
-scipy, and `bounds` can narrow the search region. Compare methods on the
-same model:
+**Search more for the final estimate.** The default of five searches is a
+quick first pass. For the estimate you report, use more searches and check
+that several of them end at the same, highest value:
 
 :::::{container} bege-nb-cell
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [19]:</div>
+<div class="bege-nb-prompt">In [7]:</div>
 ```
 
 ```python
-lbfgs = model.fit(method="l-bfgs-b", seed=20261222)
-de = model.fit(method="de+slsqp", maxiter=30, seed=20261222)
-bg.compare_results({"SLSQP": result, "L-BFGS-B": lbfgs, "DE + SLSQP": de}).round(3)
+result = model.fit(seed=20261222, n_starts=10)
+reached = (result.starts["final loglik"] > result.llf - 1e-3).sum()
+print(f"Log likelihood {result.llf:.3f}, reached by {reached} of {len(result.starts)} searches")
 ```
 
 
 ```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [19]:</div><div class="bege-nb-output"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>N</th>
-      <th>Parameters</th>
-      <th>Log likelihood</th>
-      <th>AIC</th>
-      <th>BIC</th>
-      <th>HQIC</th>
-      <th>Converged</th>
-      <th>Seconds</th>
-    </tr>
-    <tr>
-      <th>Model</th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>SLSQP</th>
-      <td>230</td>
-      <td>13</td>
-      <td>-171.620</td>
-      <td>369.239</td>
-      <td>413.934</td>
-      <td>387.268</td>
-      <td>True</td>
-      <td>5.041</td>
-    </tr>
-    <tr>
-      <th>L-BFGS-B</th>
-      <td>230</td>
-      <td>13</td>
-      <td>-172.734</td>
-      <td>371.467</td>
-      <td>416.162</td>
-      <td>389.496</td>
-      <td>True</td>
-      <td>10.676</td>
-    </tr>
-    <tr>
-      <th>DE + SLSQP</th>
-      <td>230</td>
-      <td>13</td>
-      <td>-172.734</td>
-      <td>371.467</td>
-      <td>416.162</td>
-      <td>389.496</td>
-      <td>True</td>
-      <td>4.995</td>
-    </tr>
-  </tbody>
-</table>
-</div></div>
+<div class="bege-nb-output"><pre>Log likelihood -2625.013, reached by 10 of 10 searches
+</pre></div>
 ```
 
 :::::
 
-## Convergence and standard errors
+The rest of this manual uses this fit.
 
-`converged` reports the optimizer's own test at the returned endpoint. It
-does not prove that the maximum is global. After a converged search, `fit`
-computes robust (sandwich) standard errors from numerical scores and the
-Hessian. It declines when a parameter sits at a bound, when an innovation
-lies at a density spike, or when the information matrix is not positive
-definite, and the summary then states the reason. Pass `cov_type=None` to
-skip this step, or `cov_type="observed"` for the inverse information matrix.
+**Warm-start from a nested model.** Every restricted specification is a point
+in the parameter space of the Full model, so the Full maximum is at least as
+high as the maximum of any restriction. A Full fit with a lower log
+likelihood than a restricted fit has stopped at a local maximum: restart it
+from the restricted estimates with `start_params`, which also accepts a dict
+that names only some parameters.
 
-:::::{container} bege-nb-cell
+**Read the notes.** `converged` reports the optimizer's own test at the
+endpoint; it does not show that the maximum is global. The summary notes a
+point seen during the search with a higher likelihood that ended no search,
+as happens near a density spike.
+
+## Standard errors
+
+After a converged search, `fit` computes the sandwich covariance
+$\hat H^{-1}\hat S\hat H^{-1}$ from numerical second derivatives $\hat H$
+and the outer product of the scores $\hat S$. Under correct specification it
+agrees asymptotically with the inverse information; under a misspecified
+density it still estimates the sampling variance of the quasi-maximum
+likelihood estimator around its pseudo-true value (White, 1982).
+`cov_type="observed"` uses the inverse information instead. The summary
+withholds standard errors, and says why, in three cases:
+
+- a parameter is at or next to the boundary of the parameter space, such as
+  a loading estimated at zero, where the normal approximation fails;
+- an observation lies close to a density spike, where numerical derivatives
+  are unreliable;
+- the information matrix is not positive definite, a flat direction of the
+  likelihood.
+
+## Known parameter values
+
+`model.fix(params)` evaluates the model at given values, such as published
+estimates, a calibration or the truth in a simulation. It filters the shapes
+and returns the same result object as `fit`, with the summary and the plots,
+without estimating anything.
+
+## Other optimizers
+
+`method=` selects the local optimizer: SLSQP (default) and `"trust-constr"`
+impose the restrictions as constraints, and `"l-bfgs-b"`, `"tnc"`,
+`"powell"` and `"nelder-mead"` reject infeasible points. `"de+slsqp"` runs
+differential evolution, a global search over the region spanned by the
+random draws, and refines its result with SLSQP. Gradients are numerical.
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [20]:</div>
-```
-
-```python
-result.diagnostics
-```
-
-
-```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [20]:</div><div class="bege-nb-output"><pre>{&#x27;optimizer_success&#x27;: True,
- &#x27;numerical_rejections&#x27;: 5,
- &#x27;minimum_total_shape&#x27;: 1.6118149504778538,
- &#x27;minimum_scaled_gap&#x27;: 0.009416054707688791,
- &#x27;shape_floor_dates&#x27;: 0,
- &#x27;maximum_shape&#x27;: 10.654429858483315}</pre></div>
-```
-
-:::::
-
-
-```{raw} html
-<div class="bege-actions"><a class="md-button" href="specify.html">← 2. Specify the model</a><a class="md-button md-button--primary" href="report.html">Next · 4. Report results →</a></div>
+<div class="bege-actions"><a class="md-button" href="specify.html">← 2. Specification</a><a class="md-button md-button--primary" href="report.html">Next · 4. Reading the results →</a></div>
 ```
 
 The outputs on this page come from the executed [guide notebook](../_static/examples/getting-started.ipynb).

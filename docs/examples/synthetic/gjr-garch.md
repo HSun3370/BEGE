@@ -102,35 +102,35 @@ table(pd.DataFrame([truth]).rename(columns=SYMBOL), digits=2)
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [1]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table id="T_68488">
+<table id="T_b2aa3">
   <thead>
     <tr>
-      <th id="T_68488_level0_col0" class="col_heading level0 col0" >c</th>
-      <th id="T_68488_level0_col1" class="col_heading level0 col1" >p₀</th>
-      <th id="T_68488_level0_col2" class="col_heading level0 col2" >n₀</th>
-      <th id="T_68488_level0_col3" class="col_heading level0 col3" >ρₚ</th>
-      <th id="T_68488_level0_col4" class="col_heading level0 col4" >ρₙ</th>
-      <th id="T_68488_level0_col5" class="col_heading level0 col5" >φₚ⁺</th>
-      <th id="T_68488_level0_col6" class="col_heading level0 col6" >φₚ⁻</th>
-      <th id="T_68488_level0_col7" class="col_heading level0 col7" >φₙ⁺</th>
-      <th id="T_68488_level0_col8" class="col_heading level0 col8" >φₙ⁻</th>
-      <th id="T_68488_level0_col9" class="col_heading level0 col9" >σₚ</th>
-      <th id="T_68488_level0_col10" class="col_heading level0 col10" >σₙ</th>
+      <th id="T_b2aa3_level0_col0" class="col_heading level0 col0" >c</th>
+      <th id="T_b2aa3_level0_col1" class="col_heading level0 col1" >p₀</th>
+      <th id="T_b2aa3_level0_col2" class="col_heading level0 col2" >n₀</th>
+      <th id="T_b2aa3_level0_col3" class="col_heading level0 col3" >ρₚ</th>
+      <th id="T_b2aa3_level0_col4" class="col_heading level0 col4" >ρₙ</th>
+      <th id="T_b2aa3_level0_col5" class="col_heading level0 col5" >φₚ⁺</th>
+      <th id="T_b2aa3_level0_col6" class="col_heading level0 col6" >φₚ⁻</th>
+      <th id="T_b2aa3_level0_col7" class="col_heading level0 col7" >φₙ⁺</th>
+      <th id="T_b2aa3_level0_col8" class="col_heading level0 col8" >φₙ⁻</th>
+      <th id="T_b2aa3_level0_col9" class="col_heading level0 col9" >σₚ</th>
+      <th id="T_b2aa3_level0_col10" class="col_heading level0 col10" >σₙ</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_68488_row0_col0" class="data row0 col0" >0.10</td>
-      <td id="T_68488_row0_col1" class="data row0 col1" >0.45</td>
-      <td id="T_68488_row0_col2" class="data row0 col2" >0.30</td>
-      <td id="T_68488_row0_col3" class="data row0 col3" >0.70</td>
-      <td id="T_68488_row0_col4" class="data row0 col4" >0.60</td>
-      <td id="T_68488_row0_col5" class="data row0 col5" >0.10</td>
-      <td id="T_68488_row0_col6" class="data row0 col6" >0.20</td>
-      <td id="T_68488_row0_col7" class="data row0 col7" >0.20</td>
-      <td id="T_68488_row0_col8" class="data row0 col8" >0.10</td>
-      <td id="T_68488_row0_col9" class="data row0 col9" >0.45</td>
-      <td id="T_68488_row0_col10" class="data row0 col10" >0.30</td>
+      <td id="T_b2aa3_row0_col0" class="data row0 col0" >0.10</td>
+      <td id="T_b2aa3_row0_col1" class="data row0 col1" >0.45</td>
+      <td id="T_b2aa3_row0_col2" class="data row0 col2" >0.30</td>
+      <td id="T_b2aa3_row0_col3" class="data row0 col3" >0.70</td>
+      <td id="T_b2aa3_row0_col4" class="data row0 col4" >0.60</td>
+      <td id="T_b2aa3_row0_col5" class="data row0 col5" >0.10</td>
+      <td id="T_b2aa3_row0_col6" class="data row0 col6" >0.20</td>
+      <td id="T_b2aa3_row0_col7" class="data row0 col7" >0.20</td>
+      <td id="T_b2aa3_row0_col8" class="data row0 col8" >0.10</td>
+      <td id="T_b2aa3_row0_col9" class="data row0 col9" >0.45</td>
+      <td id="T_b2aa3_row0_col10" class="data row0 col10" >0.30</td>
     </tr>
   </tbody>
 </table>
@@ -177,73 +177,73 @@ table(pd.DataFrame({"Mean": paths.mean(), "Std. dev.": paths.std(),
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [2]:</div><div class="bege-nb-output"><style type="text/css">
-#T_ef14a td.col0 {
+#T_cb5e7 td.col0 {
   text-align: left;
 }
-#T_ef14a  th.col0 {
+#T_cb5e7  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_ef14a">
+<table id="T_cb5e7">
   <caption>Simulated path: 10,000 observations after a burn-in of 1,000</caption>
   <thead>
     <tr>
-      <th id="T_ef14a_level0_col0" class="col_heading level0 col0" >Series</th>
-      <th id="T_ef14a_level0_col1" class="col_heading level0 col1" >Mean</th>
-      <th id="T_ef14a_level0_col2" class="col_heading level0 col2" >Std. dev.</th>
-      <th id="T_ef14a_level0_col3" class="col_heading level0 col3" >5%</th>
-      <th id="T_ef14a_level0_col4" class="col_heading level0 col4" >Median</th>
-      <th id="T_ef14a_level0_col5" class="col_heading level0 col5" >95%</th>
+      <th id="T_cb5e7_level0_col0" class="col_heading level0 col0" >Series</th>
+      <th id="T_cb5e7_level0_col1" class="col_heading level0 col1" >Mean</th>
+      <th id="T_cb5e7_level0_col2" class="col_heading level0 col2" >Std. dev.</th>
+      <th id="T_cb5e7_level0_col3" class="col_heading level0 col3" >5%</th>
+      <th id="T_cb5e7_level0_col4" class="col_heading level0 col4" >Median</th>
+      <th id="T_cb5e7_level0_col5" class="col_heading level0 col5" >95%</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_ef14a_row0_col0" class="data row0 col0" >Observed y</td>
-      <td id="T_ef14a_row0_col1" class="data row0 col1" >0.092</td>
-      <td id="T_ef14a_row0_col2" class="data row0 col2" >0.808</td>
-      <td id="T_ef14a_row0_col3" class="data row0 col3" >−1.100</td>
-      <td id="T_ef14a_row0_col4" class="data row0 col4" >0.013</td>
-      <td id="T_ef14a_row0_col5" class="data row0 col5" >1.532</td>
+      <td id="T_cb5e7_row0_col0" class="data row0 col0" >Observed y</td>
+      <td id="T_cb5e7_row0_col1" class="data row0 col1" >0.092</td>
+      <td id="T_cb5e7_row0_col2" class="data row0 col2" >0.808</td>
+      <td id="T_cb5e7_row0_col3" class="data row0 col3" >−1.100</td>
+      <td id="T_cb5e7_row0_col4" class="data row0 col4" >0.013</td>
+      <td id="T_cb5e7_row0_col5" class="data row0 col5" >1.532</td>
     </tr>
     <tr>
-      <td id="T_ef14a_row1_col0" class="data row1 col0" >Good-environment shape p</td>
-      <td id="T_ef14a_row1_col1" class="data row1 col1" >2.275</td>
-      <td id="T_ef14a_row1_col2" class="data row1 col2" >0.785</td>
-      <td id="T_ef14a_row1_col3" class="data row1 col3" >1.653</td>
-      <td id="T_ef14a_row1_col4" class="data row1 col4" >2.047</td>
-      <td id="T_ef14a_row1_col5" class="data row1 col5" >3.624</td>
+      <td id="T_cb5e7_row1_col0" class="data row1 col0" >Good-environment shape p</td>
+      <td id="T_cb5e7_row1_col1" class="data row1 col1" >2.275</td>
+      <td id="T_cb5e7_row1_col2" class="data row1 col2" >0.785</td>
+      <td id="T_cb5e7_row1_col3" class="data row1 col3" >1.653</td>
+      <td id="T_cb5e7_row1_col4" class="data row1 col4" >2.047</td>
+      <td id="T_cb5e7_row1_col5" class="data row1 col5" >3.624</td>
     </tr>
     <tr>
-      <td id="T_ef14a_row2_col0" class="data row2 col0" >Bad-environment shape n</td>
-      <td id="T_ef14a_row2_col1" class="data row2 col1" >2.164</td>
-      <td id="T_ef14a_row2_col2" class="data row2 col2" >1.837</td>
-      <td id="T_ef14a_row2_col3" class="data row2 col3" >0.924</td>
-      <td id="T_ef14a_row2_col4" class="data row2 col4" >1.591</td>
-      <td id="T_ef14a_row2_col5" class="data row2 col5" >5.319</td>
+      <td id="T_cb5e7_row2_col0" class="data row2 col0" >Bad-environment shape n</td>
+      <td id="T_cb5e7_row2_col1" class="data row2 col1" >2.164</td>
+      <td id="T_cb5e7_row2_col2" class="data row2 col2" >1.837</td>
+      <td id="T_cb5e7_row2_col3" class="data row2 col3" >0.924</td>
+      <td id="T_cb5e7_row2_col4" class="data row2 col4" >1.591</td>
+      <td id="T_cb5e7_row2_col5" class="data row2 col5" >5.319</td>
     </tr>
     <tr>
-      <td id="T_ef14a_row3_col0" class="data row3 col0" >Conditional variance</td>
-      <td id="T_ef14a_row3_col1" class="data row3 col1" >0.655</td>
-      <td id="T_ef14a_row3_col2" class="data row3 col2" >0.310</td>
-      <td id="T_ef14a_row3_col3" class="data row3 col3" >0.420</td>
-      <td id="T_ef14a_row3_col4" class="data row3 col4" >0.563</td>
-      <td id="T_ef14a_row3_col5" class="data row3 col5" >1.205</td>
+      <td id="T_cb5e7_row3_col0" class="data row3 col0" >Conditional variance</td>
+      <td id="T_cb5e7_row3_col1" class="data row3 col1" >0.655</td>
+      <td id="T_cb5e7_row3_col2" class="data row3 col2" >0.310</td>
+      <td id="T_cb5e7_row3_col3" class="data row3 col3" >0.420</td>
+      <td id="T_cb5e7_row3_col4" class="data row3 col4" >0.563</td>
+      <td id="T_cb5e7_row3_col5" class="data row3 col5" >1.205</td>
     </tr>
     <tr>
-      <td id="T_ef14a_row4_col0" class="data row4 col0" >Conditional skewness</td>
-      <td id="T_ef14a_row4_col1" class="data row4 col1" >0.654</td>
-      <td id="T_ef14a_row4_col2" class="data row4 col2" >0.209</td>
-      <td id="T_ef14a_row4_col3" class="data row4 col3" >0.249</td>
-      <td id="T_ef14a_row4_col4" class="data row4 col4" >0.691</td>
-      <td id="T_ef14a_row4_col5" class="data row4 col5" >0.930</td>
+      <td id="T_cb5e7_row4_col0" class="data row4 col0" >Conditional skewness</td>
+      <td id="T_cb5e7_row4_col1" class="data row4 col1" >0.654</td>
+      <td id="T_cb5e7_row4_col2" class="data row4 col2" >0.209</td>
+      <td id="T_cb5e7_row4_col3" class="data row4 col3" >0.249</td>
+      <td id="T_cb5e7_row4_col4" class="data row4 col4" >0.691</td>
+      <td id="T_cb5e7_row4_col5" class="data row4 col5" >0.930</td>
     </tr>
     <tr>
-      <td id="T_ef14a_row5_col0" class="data row5 col0" >Conditional kurtosis</td>
-      <td id="T_ef14a_row5_col1" class="data row5 col1" >4.788</td>
-      <td id="T_ef14a_row5_col2" class="data row5 col2" >0.545</td>
-      <td id="T_ef14a_row5_col3" class="data row5 col3" >3.784</td>
-      <td id="T_ef14a_row5_col4" class="data row5 col4" >4.849</td>
-      <td id="T_ef14a_row5_col5" class="data row5 col5" >5.570</td>
+      <td id="T_cb5e7_row5_col0" class="data row5 col0" >Conditional kurtosis</td>
+      <td id="T_cb5e7_row5_col1" class="data row5 col1" >4.788</td>
+      <td id="T_cb5e7_row5_col2" class="data row5 col2" >0.545</td>
+      <td id="T_cb5e7_row5_col3" class="data row5 col3" >3.784</td>
+      <td id="T_cb5e7_row5_col4" class="data row5 col4" >4.849</td>
+      <td id="T_cb5e7_row5_col5" class="data row5 col5" >5.570</td>
     </tr>
   </tbody>
 </table>
@@ -324,7 +324,7 @@ result.summary()
 .bege-spec .math{overflow-x:auto}
 .bege-summary ol{font-size:.85rem;margin:.3rem 0;padding-left:1.4rem}
 .bege-summary p.bege-note{font-size:.85rem;opacity:.8;margin:.3rem 0}
-</style><section class="bege-summary"><h2>BEGE model results: observed</h2><h3>Model specification</h3><div class="bege-spec"><div class="bege-spec-label">Mean</div><div><span class="math notranslate nohighlight">\(\displaystyle \mathrm{observed}_{t} = c + u_t\)</span></div><div class="bege-spec-label">Innovation</div><div><span class="math notranslate nohighlight">\(\displaystyle u_t = \sigma_p\,(G_{p,t}-p_t) - \sigma_n\,(G_{n,t}-n_t),\quad G_{p,t}\sim\Gamma(p_t,1),\ G_{n,t}\sim\Gamma(n_t,1)\)</span></div><div class="bege-spec-label">Shapes</div><div><span class="math notranslate nohighlight">\(\displaystyle p_t = p_0 + \rho_p\,p_{t-1} + \frac{\phi_p^{+}(u_{t-1}^{+})^2 + \phi_p^{-}(u_{t-1}^{-})^2}{2\sigma_p^2}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle n_t = n_0 + \rho_n\,n_{t-1} + \frac{\phi_n^{+}(u_{t-1}^{+})^2 + \phi_n^{-}(u_{t-1}^{-})^2}{2\sigma_n^2}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle u_t^{+}=\max(u_t,0),\quad u_t^{-}=\min(u_t,0)\)</span></div><div class="bege-spec-label">Moments</div><div><span class="math notranslate nohighlight">\(\displaystyle V_t = p_t\sigma_p^2 + n_t\sigma_n^2\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle S_t = \frac{2\,(p_t\sigma_p^3 - n_t\sigma_n^3)}{V_t^{3/2}}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle K_t = 3 + \frac{6\,(p_t\sigma_p^4 + n_t\sigma_n^4)}{V_t^{2}}\)</span></div></div><h3>Mean model</h3><table><thead><tr><th></th><th>Variable</th><th>coef</th><th>std err</th><th>z</th><th>P&gt;|z|</th><th>[0.025</th><th>0.975]</th></tr></thead><tbody><tr><td>c</td><td class="bege-term">Intercept</td><td>0.0935</td><td>0.0076</td><td>12.346</td><td>0.000</td><td>0.0787</td><td>0.1084</td></tr></tbody></table><h3>Volatility model</h3><table><thead><tr><th></th><th>Variable</th><th>coef</th><th>std err</th><th>z</th><th>P&gt;|z|</th><th>[0.025</th><th>0.975]</th></tr></thead><tbody><tr><td>p0</td><td class="bege-term">p intercept</td><td>0.4530</td><td>0.1052</td><td>4.306</td><td>0.000</td><td>0.2468</td><td>0.6593</td></tr><tr><td>n0</td><td class="bege-term">n intercept</td><td>0.4650</td><td>0.0962</td><td>4.832</td><td>0.000</td><td>0.2764</td><td>0.6536</td></tr><tr><td>rho_p</td><td class="bege-term">p persistence</td><td>0.6880</td><td>0.0599</td><td>11.477</td><td>0.000</td><td>0.5705</td><td>0.8055</td></tr><tr><td>rho_n</td><td class="bege-term">n persistence</td><td>0.5650</td><td>0.0461</td><td>12.266</td><td>0.000</td><td>0.4747</td><td>0.6553</td></tr><tr><td>phi_p_plus</td><td class="bege-term">p loading, u &gt; 0</td><td>0.0496</td><td>0.0275</td><td>1.807</td><td>0.071</td><td>-0.0042</td><td>0.1035</td></tr><tr><td>phi_p_minus</td><td class="bege-term">p loading, u ≤ 0</td><td>0.1939</td><td>0.0513</td><td>3.782</td><td>0.000</td><td>0.0934</td><td>0.2944</td></tr><tr><td>phi_n_plus</td><td class="bege-term">n loading, u &gt; 0</td><td>0.2591</td><td>0.0331</td><td>7.838</td><td>0.000</td><td>0.1943</td><td>0.3239</td></tr><tr><td>phi_n_minus</td><td class="bege-term">n loading, u ≤ 0</td><td>0.1472</td><td>0.0394</td><td>3.733</td><td>0.000</td><td>0.0699</td><td>0.2245</td></tr><tr><td>sigma_p</td><td class="bege-term">positive scale</td><td>0.4643</td><td>0.0197</td><td>23.603</td><td>0.000</td><td>0.4257</td><td>0.5028</td></tr><tr><td>sigma_n</td><td class="bege-term">negative scale</td><td>0.2518</td><td>0.0205</td><td>12.313</td><td>0.000</td><td>0.2117</td><td>0.2919</td></tr></tbody></table><h3>Estimation</h3><table class="bege-stats"><tbody><tr><td>Dep. variable</td><td>observed</td><td>Log likelihood</td><td>-11316.032</td></tr><tr><td>Mean model</td><td>Constant</td><td>AIC</td><td>22654.064</td></tr><tr><td>Volatility model</td><td>Full BEGE</td><td>BIC</td><td>22733.378</td></tr><tr><td>Distribution</td><td>BEGE</td><td>HQIC</td><td>22680.912</td></tr><tr><td>Method</td><td>Maximum likelihood</td><td>Df model</td><td>11</td></tr><tr><td>Optimizer</td><td>SLSQP</td><td>Converged</td><td>Yes</td></tr><tr><td>Sample</td><td>0 – 9999</td><td>Local searches</td><td>5 (best: #1)</td></tr><tr><td>Frequency</td><td>None</td><td>Screened starts</td><td>220</td></tr><tr><td>No. observations</td><td>10000</td><td>Random seed</td><td>20261222</td></tr><tr><td>Covariance</td><td>Robust (sandwich)</td><td>Time</td><td>646.33 s</td></tr></tbody></table><h3>Conditional moments over the sample</h3><table><thead><tr><th></th><th>Mean</th><th>Min</th><th>5%</th><th>25%</th><th>Median</th><th>75%</th><th>95%</th><th>Max</th></tr></thead><tbody><tr><td>Variance</td><td>0.656</td><td>0.391</td><td>0.424</td><td>0.481</td><td>0.562</td><td>0.713</td><td>1.199</td><td>5.543</td></tr><tr><td>Volatility</td><td>0.795</td><td>0.625</td><td>0.651</td><td>0.693</td><td>0.750</td><td>0.844</td><td>1.095</td><td>2.354</td></tr><tr><td>Skewness</td><td>0.652</td><td>-0.085</td><td>0.176</td><td>0.493</td><td>0.695</td><td>0.849</td><td>0.979</td><td>1.061</td></tr><tr><td>Kurtosis</td><td>4.766</td><td>3.105</td><td>3.701</td><td>4.352</td><td>4.830</td><td>5.238</td><td>5.607</td><td>5.875</td></tr><tr><td>p (positive shape)</td><td>1.998</td><td>1.478</td><td>1.553</td><td>1.666</td><td>1.825</td><td>2.110</td><td>2.989</td><td>11.501</td></tr><tr><td>n (negative shape)</td><td>3.560</td><td>1.138</td><td>1.358</td><td>1.797</td><td>2.529</td><td>3.996</td><td>9.187</td><td>68.084</td></tr></tbody></table><h3>Notes</h3><ol><li>Optimizer message: Optimization terminated successfully</li><li>Standard errors use the robust sandwich covariance from numerical scores and Hessian.</li><li>Kurtosis includes 3, the normal value. Moment quantiles describe variation over the sample, not parameter uncertainty.</li></ol></section></div>
+</style><section class="bege-summary"><h2>BEGE model results: observed</h2><h3>Model specification</h3><div class="bege-spec"><div class="bege-spec-label">Mean</div><div><span class="math notranslate nohighlight">\(\displaystyle \mathrm{observed}_{t} = c + u_t\)</span></div><div class="bege-spec-label">Innovation</div><div><span class="math notranslate nohighlight">\(\displaystyle u_t = \sigma_p\,(G_{p,t}-p_t) - \sigma_n\,(G_{n,t}-n_t),\quad G_{p,t}\sim\Gamma(p_t,1),\ G_{n,t}\sim\Gamma(n_t,1)\)</span></div><div class="bege-spec-label">Shapes</div><div><span class="math notranslate nohighlight">\(\displaystyle p_t = p_0 + \rho_p\,p_{t-1} + \frac{\phi_p^{+}(u_{t-1}^{+})^2 + \phi_p^{-}(u_{t-1}^{-})^2}{2\sigma_p^2}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle n_t = n_0 + \rho_n\,n_{t-1} + \frac{\phi_n^{+}(u_{t-1}^{+})^2 + \phi_n^{-}(u_{t-1}^{-})^2}{2\sigma_n^2}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle u_t^{+}=\max(u_t,0),\quad u_t^{-}=\min(u_t,0)\)</span></div><div class="bege-spec-label">Moments</div><div><span class="math notranslate nohighlight">\(\displaystyle V_t = p_t\sigma_p^2 + n_t\sigma_n^2\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle S_t = \frac{2\,(p_t\sigma_p^3 - n_t\sigma_n^3)}{V_t^{3/2}}\)</span></div><div class="bege-spec-label"></div><div><span class="math notranslate nohighlight">\(\displaystyle K_t = 3 + \frac{6\,(p_t\sigma_p^4 + n_t\sigma_n^4)}{V_t^{2}}\)</span></div></div><h3>Mean model</h3><table><thead><tr><th></th><th>Variable</th><th>coef</th><th>std err</th><th>z</th><th>P&gt;|z|</th><th>[0.025</th><th>0.975]</th></tr></thead><tbody><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(c\)</span></td><td class="bege-term">Intercept</td><td>0.0935</td><td>0.0076</td><td>12.346</td><td>0.000</td><td>0.0787</td><td>0.1084</td></tr></tbody></table><h3>Volatility model</h3><table><thead><tr><th></th><th>Description</th><th>coef</th><th>std err</th><th>z</th><th>P&gt;|z|</th><th>[0.025</th><th>0.975]</th></tr></thead><tbody><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(p_{0}\)</span></td><td class="bege-term">Good shape: intercept</td><td>0.4530</td><td>0.1052</td><td>4.305</td><td>0.000</td><td>0.2468</td><td>0.6593</td></tr><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(n_{0}\)</span></td><td class="bege-term">Bad shape: intercept</td><td>0.4650</td><td>0.0963</td><td>4.831</td><td>0.000</td><td>0.2764</td><td>0.6537</td></tr><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(\rho_{p}\)</span></td><td class="bege-term">Good shape: persistence</td><td>0.6880</td><td>0.0600</td><td>11.474</td><td>0.000</td><td>0.5705</td><td>0.8055</td></tr><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(\rho_{n}\)</span></td><td class="bege-term">Bad shape: persistence</td><td>0.5650</td><td>0.0461</td><td>12.264</td><td>0.000</td><td>0.4747</td><td>0.6553</td></tr><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(\phi_{p}^{+}\)</span></td><td class="bege-term">Good shape: loading, u &gt; 0</td><td>0.0496</td><td>0.0275</td><td>1.807</td><td>0.071</td><td>-0.0042</td><td>0.1035</td></tr><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(\phi_{p}^{-}\)</span></td><td class="bege-term">Good shape: loading, u ≤ 0</td><td>0.1939</td><td>0.0513</td><td>3.781</td><td>0.000</td><td>0.0934</td><td>0.2944</td></tr><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(\phi_{n}^{+}\)</span></td><td class="bege-term">Bad shape: loading, u &gt; 0</td><td>0.2591</td><td>0.0331</td><td>7.838</td><td>0.000</td><td>0.1943</td><td>0.3239</td></tr><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(\phi_{n}^{-}\)</span></td><td class="bege-term">Bad shape: loading, u ≤ 0</td><td>0.1472</td><td>0.0394</td><td>3.732</td><td>0.000</td><td>0.0699</td><td>0.2245</td></tr><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(\sigma_{p}\)</span></td><td class="bege-term">Good-environment scale</td><td>0.4643</td><td>0.0197</td><td>23.604</td><td>0.000</td><td>0.4257</td><td>0.5028</td></tr><tr><td class="bege-symbol"><span class="math notranslate nohighlight">\(\sigma_{n}\)</span></td><td class="bege-term">Bad-environment scale</td><td>0.2518</td><td>0.0205</td><td>12.313</td><td>0.000</td><td>0.2117</td><td>0.2919</td></tr></tbody></table><h3>Estimation</h3><table class="bege-stats"><tbody><tr><td>Dep. variable</td><td>observed</td><td>Log likelihood</td><td>-11316.032</td></tr><tr><td>Mean model</td><td>Constant</td><td>AIC</td><td>22654.064</td></tr><tr><td>Volatility model</td><td>Full BEGE</td><td>BIC</td><td>22733.378</td></tr><tr><td>Distribution</td><td>BEGE</td><td>HQIC</td><td>22680.912</td></tr><tr><td>Method</td><td>Maximum likelihood</td><td>Df model</td><td>11</td></tr><tr><td>Optimizer</td><td>SLSQP</td><td>Converged</td><td>Yes</td></tr><tr><td>Sample</td><td>0 – 9999</td><td>Local searches</td><td>5 (best: #5)</td></tr><tr><td>Frequency</td><td>None</td><td>Screened starts</td><td>220</td></tr><tr><td>No. observations</td><td>10000</td><td>Random seed</td><td>20261222</td></tr><tr><td>Covariance</td><td>Robust (sandwich)</td><td>Time</td><td>353.90 s</td></tr></tbody></table><h3>Conditional moments over the sample</h3><table><thead><tr><th></th><th>Mean</th><th>Min</th><th>5%</th><th>25%</th><th>Median</th><th>75%</th><th>95%</th><th>Max</th></tr></thead><tbody><tr><td>Variance Vₜ</td><td>0.656</td><td>0.391</td><td>0.424</td><td>0.481</td><td>0.562</td><td>0.713</td><td>1.199</td><td>5.543</td></tr><tr><td>Volatility √Vₜ</td><td>0.795</td><td>0.625</td><td>0.651</td><td>0.693</td><td>0.750</td><td>0.844</td><td>1.095</td><td>2.354</td></tr><tr><td>Skewness Sₜ</td><td>0.652</td><td>-0.085</td><td>0.176</td><td>0.493</td><td>0.695</td><td>0.849</td><td>0.979</td><td>1.061</td></tr><tr><td>Kurtosis Kₜ</td><td>4.766</td><td>3.105</td><td>3.701</td><td>4.352</td><td>4.830</td><td>5.238</td><td>5.607</td><td>5.875</td></tr><tr><td>Good shape pₜ</td><td>1.998</td><td>1.478</td><td>1.553</td><td>1.666</td><td>1.825</td><td>2.110</td><td>2.989</td><td>11.501</td></tr><tr><td>Bad shape nₜ</td><td>3.560</td><td>1.138</td><td>1.358</td><td>1.797</td><td>2.529</td><td>3.996</td><td>9.187</td><td>68.084</td></tr></tbody></table><h3>Notes</h3><ol><li>Optimizer message: Optimization terminated successfully</li><li>Standard errors use the robust sandwich covariance from numerical scores and Hessian.</li><li>Kurtosis includes 3, the normal value. Moment quantiles describe variation over the sample, not parameter uncertainty.</li></ol></section></div>
 ```
 
 :::::
@@ -356,112 +356,112 @@ table(comparison.rename(index=SYMBOL), digits={"Error / s.e.": 2}, label="Parame
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [5]:</div><div class="bege-nb-output"><style type="text/css">
-#T_52050 td.col0 {
+#T_1a506 td.col0 {
   text-align: left;
 }
-#T_52050  th.col0 {
+#T_1a506  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_52050">
+<table id="T_1a506">
   <thead>
     <tr>
-      <th id="T_52050_level0_col0" class="col_heading level0 col0" >Parameter</th>
-      <th id="T_52050_level0_col1" class="col_heading level0 col1" >True</th>
-      <th id="T_52050_level0_col2" class="col_heading level0 col2" >Estimate</th>
-      <th id="T_52050_level0_col3" class="col_heading level0 col3" >Std. error</th>
-      <th id="T_52050_level0_col4" class="col_heading level0 col4" >Error</th>
-      <th id="T_52050_level0_col5" class="col_heading level0 col5" >Error / s.e.</th>
+      <th id="T_1a506_level0_col0" class="col_heading level0 col0" >Parameter</th>
+      <th id="T_1a506_level0_col1" class="col_heading level0 col1" >True</th>
+      <th id="T_1a506_level0_col2" class="col_heading level0 col2" >Estimate</th>
+      <th id="T_1a506_level0_col3" class="col_heading level0 col3" >Std. error</th>
+      <th id="T_1a506_level0_col4" class="col_heading level0 col4" >Error</th>
+      <th id="T_1a506_level0_col5" class="col_heading level0 col5" >Error / s.e.</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_52050_row0_col0" class="data row0 col0" >c</td>
-      <td id="T_52050_row0_col1" class="data row0 col1" >0.100</td>
-      <td id="T_52050_row0_col2" class="data row0 col2" >0.094</td>
-      <td id="T_52050_row0_col3" class="data row0 col3" >0.008</td>
-      <td id="T_52050_row0_col4" class="data row0 col4" >−0.006</td>
-      <td id="T_52050_row0_col5" class="data row0 col5" >−0.85</td>
+      <td id="T_1a506_row0_col0" class="data row0 col0" >c</td>
+      <td id="T_1a506_row0_col1" class="data row0 col1" >0.100</td>
+      <td id="T_1a506_row0_col2" class="data row0 col2" >0.094</td>
+      <td id="T_1a506_row0_col3" class="data row0 col3" >0.008</td>
+      <td id="T_1a506_row0_col4" class="data row0 col4" >−0.006</td>
+      <td id="T_1a506_row0_col5" class="data row0 col5" >−0.85</td>
     </tr>
     <tr>
-      <td id="T_52050_row1_col0" class="data row1 col0" >p₀</td>
-      <td id="T_52050_row1_col1" class="data row1 col1" >0.450</td>
-      <td id="T_52050_row1_col2" class="data row1 col2" >0.453</td>
-      <td id="T_52050_row1_col3" class="data row1 col3" >0.105</td>
-      <td id="T_52050_row1_col4" class="data row1 col4" >0.003</td>
-      <td id="T_52050_row1_col5" class="data row1 col5" >0.03</td>
+      <td id="T_1a506_row1_col0" class="data row1 col0" >p₀</td>
+      <td id="T_1a506_row1_col1" class="data row1 col1" >0.450</td>
+      <td id="T_1a506_row1_col2" class="data row1 col2" >0.453</td>
+      <td id="T_1a506_row1_col3" class="data row1 col3" >0.105</td>
+      <td id="T_1a506_row1_col4" class="data row1 col4" >0.003</td>
+      <td id="T_1a506_row1_col5" class="data row1 col5" >0.03</td>
     </tr>
     <tr>
-      <td id="T_52050_row2_col0" class="data row2 col0" >n₀</td>
-      <td id="T_52050_row2_col1" class="data row2 col1" >0.300</td>
-      <td id="T_52050_row2_col2" class="data row2 col2" >0.465</td>
-      <td id="T_52050_row2_col3" class="data row2 col3" >0.096</td>
-      <td id="T_52050_row2_col4" class="data row2 col4" >0.165</td>
-      <td id="T_52050_row2_col5" class="data row2 col5" >1.71</td>
+      <td id="T_1a506_row2_col0" class="data row2 col0" >n₀</td>
+      <td id="T_1a506_row2_col1" class="data row2 col1" >0.300</td>
+      <td id="T_1a506_row2_col2" class="data row2 col2" >0.465</td>
+      <td id="T_1a506_row2_col3" class="data row2 col3" >0.096</td>
+      <td id="T_1a506_row2_col4" class="data row2 col4" >0.165</td>
+      <td id="T_1a506_row2_col5" class="data row2 col5" >1.71</td>
     </tr>
     <tr>
-      <td id="T_52050_row3_col0" class="data row3 col0" >ρₚ</td>
-      <td id="T_52050_row3_col1" class="data row3 col1" >0.700</td>
-      <td id="T_52050_row3_col2" class="data row3 col2" >0.688</td>
-      <td id="T_52050_row3_col3" class="data row3 col3" >0.060</td>
-      <td id="T_52050_row3_col4" class="data row3 col4" >−0.012</td>
-      <td id="T_52050_row3_col5" class="data row3 col5" >−0.20</td>
+      <td id="T_1a506_row3_col0" class="data row3 col0" >ρₚ</td>
+      <td id="T_1a506_row3_col1" class="data row3 col1" >0.700</td>
+      <td id="T_1a506_row3_col2" class="data row3 col2" >0.688</td>
+      <td id="T_1a506_row3_col3" class="data row3 col3" >0.060</td>
+      <td id="T_1a506_row3_col4" class="data row3 col4" >−0.012</td>
+      <td id="T_1a506_row3_col5" class="data row3 col5" >−0.20</td>
     </tr>
     <tr>
-      <td id="T_52050_row4_col0" class="data row4 col0" >ρₙ</td>
-      <td id="T_52050_row4_col1" class="data row4 col1" >0.600</td>
-      <td id="T_52050_row4_col2" class="data row4 col2" >0.565</td>
-      <td id="T_52050_row4_col3" class="data row4 col3" >0.046</td>
-      <td id="T_52050_row4_col4" class="data row4 col4" >−0.035</td>
-      <td id="T_52050_row4_col5" class="data row4 col5" >−0.76</td>
+      <td id="T_1a506_row4_col0" class="data row4 col0" >ρₙ</td>
+      <td id="T_1a506_row4_col1" class="data row4 col1" >0.600</td>
+      <td id="T_1a506_row4_col2" class="data row4 col2" >0.565</td>
+      <td id="T_1a506_row4_col3" class="data row4 col3" >0.046</td>
+      <td id="T_1a506_row4_col4" class="data row4 col4" >−0.035</td>
+      <td id="T_1a506_row4_col5" class="data row4 col5" >−0.76</td>
     </tr>
     <tr>
-      <td id="T_52050_row5_col0" class="data row5 col0" >φₚ⁺</td>
-      <td id="T_52050_row5_col1" class="data row5 col1" >0.100</td>
-      <td id="T_52050_row5_col2" class="data row5 col2" >0.050</td>
-      <td id="T_52050_row5_col3" class="data row5 col3" >0.027</td>
-      <td id="T_52050_row5_col4" class="data row5 col4" >−0.050</td>
-      <td id="T_52050_row5_col5" class="data row5 col5" >−1.83</td>
+      <td id="T_1a506_row5_col0" class="data row5 col0" >φₚ⁺</td>
+      <td id="T_1a506_row5_col1" class="data row5 col1" >0.100</td>
+      <td id="T_1a506_row5_col2" class="data row5 col2" >0.050</td>
+      <td id="T_1a506_row5_col3" class="data row5 col3" >0.027</td>
+      <td id="T_1a506_row5_col4" class="data row5 col4" >−0.050</td>
+      <td id="T_1a506_row5_col5" class="data row5 col5" >−1.83</td>
     </tr>
     <tr>
-      <td id="T_52050_row6_col0" class="data row6 col0" >φₚ⁻</td>
-      <td id="T_52050_row6_col1" class="data row6 col1" >0.200</td>
-      <td id="T_52050_row6_col2" class="data row6 col2" >0.194</td>
-      <td id="T_52050_row6_col3" class="data row6 col3" >0.051</td>
-      <td id="T_52050_row6_col4" class="data row6 col4" >−0.006</td>
-      <td id="T_52050_row6_col5" class="data row6 col5" >−0.12</td>
+      <td id="T_1a506_row6_col0" class="data row6 col0" >φₚ⁻</td>
+      <td id="T_1a506_row6_col1" class="data row6 col1" >0.200</td>
+      <td id="T_1a506_row6_col2" class="data row6 col2" >0.194</td>
+      <td id="T_1a506_row6_col3" class="data row6 col3" >0.051</td>
+      <td id="T_1a506_row6_col4" class="data row6 col4" >−0.006</td>
+      <td id="T_1a506_row6_col5" class="data row6 col5" >−0.12</td>
     </tr>
     <tr>
-      <td id="T_52050_row7_col0" class="data row7 col0" >φₙ⁺</td>
-      <td id="T_52050_row7_col1" class="data row7 col1" >0.200</td>
-      <td id="T_52050_row7_col2" class="data row7 col2" >0.259</td>
-      <td id="T_52050_row7_col3" class="data row7 col3" >0.033</td>
-      <td id="T_52050_row7_col4" class="data row7 col4" >0.059</td>
-      <td id="T_52050_row7_col5" class="data row7 col5" >1.79</td>
+      <td id="T_1a506_row7_col0" class="data row7 col0" >φₙ⁺</td>
+      <td id="T_1a506_row7_col1" class="data row7 col1" >0.200</td>
+      <td id="T_1a506_row7_col2" class="data row7 col2" >0.259</td>
+      <td id="T_1a506_row7_col3" class="data row7 col3" >0.033</td>
+      <td id="T_1a506_row7_col4" class="data row7 col4" >0.059</td>
+      <td id="T_1a506_row7_col5" class="data row7 col5" >1.79</td>
     </tr>
     <tr>
-      <td id="T_52050_row8_col0" class="data row8 col0" >φₙ⁻</td>
-      <td id="T_52050_row8_col1" class="data row8 col1" >0.100</td>
-      <td id="T_52050_row8_col2" class="data row8 col2" >0.147</td>
-      <td id="T_52050_row8_col3" class="data row8 col3" >0.039</td>
-      <td id="T_52050_row8_col4" class="data row8 col4" >0.047</td>
-      <td id="T_52050_row8_col5" class="data row8 col5" >1.20</td>
+      <td id="T_1a506_row8_col0" class="data row8 col0" >φₙ⁻</td>
+      <td id="T_1a506_row8_col1" class="data row8 col1" >0.100</td>
+      <td id="T_1a506_row8_col2" class="data row8 col2" >0.147</td>
+      <td id="T_1a506_row8_col3" class="data row8 col3" >0.039</td>
+      <td id="T_1a506_row8_col4" class="data row8 col4" >0.047</td>
+      <td id="T_1a506_row8_col5" class="data row8 col5" >1.20</td>
     </tr>
     <tr>
-      <td id="T_52050_row9_col0" class="data row9 col0" >σₚ</td>
-      <td id="T_52050_row9_col1" class="data row9 col1" >0.450</td>
-      <td id="T_52050_row9_col2" class="data row9 col2" >0.464</td>
-      <td id="T_52050_row9_col3" class="data row9 col3" >0.020</td>
-      <td id="T_52050_row9_col4" class="data row9 col4" >0.014</td>
-      <td id="T_52050_row9_col5" class="data row9 col5" >0.73</td>
+      <td id="T_1a506_row9_col0" class="data row9 col0" >σₚ</td>
+      <td id="T_1a506_row9_col1" class="data row9 col1" >0.450</td>
+      <td id="T_1a506_row9_col2" class="data row9 col2" >0.464</td>
+      <td id="T_1a506_row9_col3" class="data row9 col3" >0.020</td>
+      <td id="T_1a506_row9_col4" class="data row9 col4" >0.014</td>
+      <td id="T_1a506_row9_col5" class="data row9 col5" >0.73</td>
     </tr>
     <tr>
-      <td id="T_52050_row10_col0" class="data row10 col0" >σₙ</td>
-      <td id="T_52050_row10_col1" class="data row10 col1" >0.300</td>
-      <td id="T_52050_row10_col2" class="data row10 col2" >0.252</td>
-      <td id="T_52050_row10_col3" class="data row10 col3" >0.020</td>
-      <td id="T_52050_row10_col4" class="data row10 col4" >−0.048</td>
-      <td id="T_52050_row10_col5" class="data row10 col5" >−2.36</td>
+      <td id="T_1a506_row10_col0" class="data row10 col0" >σₙ</td>
+      <td id="T_1a506_row10_col1" class="data row10 col1" >0.300</td>
+      <td id="T_1a506_row10_col2" class="data row10 col2" >0.252</td>
+      <td id="T_1a506_row10_col3" class="data row10 col3" >0.020</td>
+      <td id="T_1a506_row10_col4" class="data row10 col4" >−0.048</td>
+      <td id="T_1a506_row10_col5" class="data row10 col5" >−2.36</td>
     </tr>
   </tbody>
 </table>
@@ -526,53 +526,53 @@ table(pd.DataFrame({
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [7]:</div><div class="bege-nb-output"><style type="text/css">
-#T_58fbf td.col0 {
+#T_8ab1b td.col0 {
   text-align: left;
 }
-#T_58fbf  th.col0 {
+#T_8ab1b  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_58fbf">
+<table id="T_8ab1b">
   <caption>Filtered paths at the estimates against the true paths</caption>
   <thead>
     <tr>
-      <th id="T_58fbf_level0_col0" class="col_heading level0 col0" >Path</th>
-      <th id="T_58fbf_level0_col1" class="col_heading level0 col1" >Correlation</th>
-      <th id="T_58fbf_level0_col2" class="col_heading level0 col2" >Mean absolute error</th>
-      <th id="T_58fbf_level0_col3" class="col_heading level0 col3" >Mean of true path</th>
+      <th id="T_8ab1b_level0_col0" class="col_heading level0 col0" >Path</th>
+      <th id="T_8ab1b_level0_col1" class="col_heading level0 col1" >Correlation</th>
+      <th id="T_8ab1b_level0_col2" class="col_heading level0 col2" >Mean absolute error</th>
+      <th id="T_8ab1b_level0_col3" class="col_heading level0 col3" >Mean of true path</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_58fbf_row0_col0" class="data row0 col0" >Good-environment shape p</td>
-      <td id="T_58fbf_row0_col1" class="data row0 col1" >0.9701</td>
-      <td id="T_58fbf_row0_col2" class="data row0 col2" >0.2769</td>
-      <td id="T_58fbf_row0_col3" class="data row0 col3" >2.2748</td>
+      <td id="T_8ab1b_row0_col0" class="data row0 col0" >Good-environment shape p</td>
+      <td id="T_8ab1b_row0_col1" class="data row0 col1" >0.9701</td>
+      <td id="T_8ab1b_row0_col2" class="data row0 col2" >0.2769</td>
+      <td id="T_8ab1b_row0_col3" class="data row0 col3" >2.2748</td>
     </tr>
     <tr>
-      <td id="T_58fbf_row1_col0" class="data row1 col0" >Bad-environment shape n</td>
-      <td id="T_58fbf_row1_col1" class="data row1 col1" >0.9984</td>
-      <td id="T_58fbf_row1_col2" class="data row1 col2" >1.3957</td>
-      <td id="T_58fbf_row1_col3" class="data row1 col3" >2.1638</td>
+      <td id="T_8ab1b_row1_col0" class="data row1 col0" >Bad-environment shape n</td>
+      <td id="T_8ab1b_row1_col1" class="data row1 col1" >0.9984</td>
+      <td id="T_8ab1b_row1_col2" class="data row1 col2" >1.3957</td>
+      <td id="T_8ab1b_row1_col3" class="data row1 col3" >2.1638</td>
     </tr>
     <tr>
-      <td id="T_58fbf_row2_col0" class="data row2 col0" >Conditional volatility</td>
-      <td id="T_58fbf_row2_col1" class="data row2 col1" >0.9973</td>
-      <td id="T_58fbf_row2_col2" class="data row2 col2" >0.0079</td>
-      <td id="T_58fbf_row2_col3" class="data row2 col3" >0.7946</td>
+      <td id="T_8ab1b_row2_col0" class="data row2 col0" >Conditional volatility</td>
+      <td id="T_8ab1b_row2_col1" class="data row2 col1" >0.9973</td>
+      <td id="T_8ab1b_row2_col2" class="data row2 col2" >0.0079</td>
+      <td id="T_8ab1b_row2_col3" class="data row2 col3" >0.7946</td>
     </tr>
     <tr>
-      <td id="T_58fbf_row3_col0" class="data row3 col0" >Conditional skewness</td>
-      <td id="T_58fbf_row3_col1" class="data row3 col1" >0.9984</td>
-      <td id="T_58fbf_row3_col2" class="data row3 col2" >0.0326</td>
-      <td id="T_58fbf_row3_col3" class="data row3 col3" >0.6542</td>
+      <td id="T_8ab1b_row3_col0" class="data row3 col0" >Conditional skewness</td>
+      <td id="T_8ab1b_row3_col1" class="data row3 col1" >0.9984</td>
+      <td id="T_8ab1b_row3_col2" class="data row3 col2" >0.0326</td>
+      <td id="T_8ab1b_row3_col3" class="data row3 col3" >0.6542</td>
     </tr>
     <tr>
-      <td id="T_58fbf_row4_col0" class="data row4 col0" >Conditional kurtosis</td>
-      <td id="T_58fbf_row4_col1" class="data row4 col1" >0.9972</td>
-      <td id="T_58fbf_row4_col2" class="data row4 col2" >0.0488</td>
-      <td id="T_58fbf_row4_col3" class="data row4 col3" >4.7882</td>
+      <td id="T_8ab1b_row4_col0" class="data row4 col0" >Conditional kurtosis</td>
+      <td id="T_8ab1b_row4_col1" class="data row4 col1" >0.9972</td>
+      <td id="T_8ab1b_row4_col2" class="data row4 col2" >0.0488</td>
+      <td id="T_8ab1b_row4_col3" class="data row4 col3" >4.7882</td>
     </tr>
   </tbody>
 </table>
@@ -644,8 +644,8 @@ such a replication with ten local searches (`--n-starts 10`). Here every
 fit ended above the truth, so none was rerun.
 
 The column "With s.e." counts fits that report robust standard errors. The
-package declines to compute them when an estimate sits on a bound of the
-search region, which is common in small samples, or when an observation
+package declines to compute them when an estimate sits on the boundary of
+the parameter space, which is common in small samples, or when an observation
 lies within $10^{-5}$ conditional volatilities of the density's branch
 point $x=0$, where finite differences are unreliable. The chance of the
 latter grows with T.
@@ -676,82 +676,82 @@ table(check, digits=0, label="T",
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [9]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table id="T_3e467">
+<table id="T_63fe4">
   <caption>Fits per sample size: converged, with standard errors, at or above the log likelihood at the truth; local searches and mean time per fit</caption>
   <thead>
     <tr>
-      <th id="T_3e467_level0_col0" class="col_heading level0 col0" >T</th>
-      <th id="T_3e467_level0_col1" class="col_heading level0 col1" >Fits</th>
-      <th id="T_3e467_level0_col2" class="col_heading level0 col2" >Converged</th>
-      <th id="T_3e467_level0_col3" class="col_heading level0 col3" >With s.e.</th>
-      <th id="T_3e467_level0_col4" class="col_heading level0 col4" >≥ truth</th>
-      <th id="T_3e467_level0_col5" class="col_heading level0 col5" >Searches</th>
-      <th id="T_3e467_level0_col6" class="col_heading level0 col6" >Time (s)</th>
+      <th id="T_63fe4_level0_col0" class="col_heading level0 col0" >T</th>
+      <th id="T_63fe4_level0_col1" class="col_heading level0 col1" >Fits</th>
+      <th id="T_63fe4_level0_col2" class="col_heading level0 col2" >Converged</th>
+      <th id="T_63fe4_level0_col3" class="col_heading level0 col3" >With s.e.</th>
+      <th id="T_63fe4_level0_col4" class="col_heading level0 col4" >≥ truth</th>
+      <th id="T_63fe4_level0_col5" class="col_heading level0 col5" >Searches</th>
+      <th id="T_63fe4_level0_col6" class="col_heading level0 col6" >Time (s)</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_3e467_row0_col0" class="data row0 col0" >500</td>
-      <td id="T_3e467_row0_col1" class="data row0 col1" >10</td>
-      <td id="T_3e467_row0_col2" class="data row0 col2" >10</td>
-      <td id="T_3e467_row0_col3" class="data row0 col3" >3</td>
-      <td id="T_3e467_row0_col4" class="data row0 col4" >10</td>
-      <td id="T_3e467_row0_col5" class="data row0 col5" >5</td>
-      <td id="T_3e467_row0_col6" class="data row0 col6" >43</td>
+      <td id="T_63fe4_row0_col0" class="data row0 col0" >500</td>
+      <td id="T_63fe4_row0_col1" class="data row0 col1" >10</td>
+      <td id="T_63fe4_row0_col2" class="data row0 col2" >10</td>
+      <td id="T_63fe4_row0_col3" class="data row0 col3" >3</td>
+      <td id="T_63fe4_row0_col4" class="data row0 col4" >10</td>
+      <td id="T_63fe4_row0_col5" class="data row0 col5" >5</td>
+      <td id="T_63fe4_row0_col6" class="data row0 col6" >19</td>
     </tr>
     <tr>
-      <td id="T_3e467_row1_col0" class="data row1 col0" >1,000</td>
-      <td id="T_3e467_row1_col1" class="data row1 col1" >10</td>
-      <td id="T_3e467_row1_col2" class="data row1 col2" >10</td>
-      <td id="T_3e467_row1_col3" class="data row1 col3" >5</td>
-      <td id="T_3e467_row1_col4" class="data row1 col4" >10</td>
-      <td id="T_3e467_row1_col5" class="data row1 col5" >5</td>
-      <td id="T_3e467_row1_col6" class="data row1 col6" >44</td>
+      <td id="T_63fe4_row1_col0" class="data row1 col0" >1,000</td>
+      <td id="T_63fe4_row1_col1" class="data row1 col1" >10</td>
+      <td id="T_63fe4_row1_col2" class="data row1 col2" >10</td>
+      <td id="T_63fe4_row1_col3" class="data row1 col3" >5</td>
+      <td id="T_63fe4_row1_col4" class="data row1 col4" >10</td>
+      <td id="T_63fe4_row1_col5" class="data row1 col5" >5</td>
+      <td id="T_63fe4_row1_col6" class="data row1 col6" >30</td>
     </tr>
     <tr>
-      <td id="T_3e467_row2_col0" class="data row2 col0" >2,000</td>
-      <td id="T_3e467_row2_col1" class="data row2 col1" >10</td>
-      <td id="T_3e467_row2_col2" class="data row2 col2" >10</td>
-      <td id="T_3e467_row2_col3" class="data row2 col3" >8</td>
-      <td id="T_3e467_row2_col4" class="data row2 col4" >10</td>
-      <td id="T_3e467_row2_col5" class="data row2 col5" >5</td>
-      <td id="T_3e467_row2_col6" class="data row2 col6" >82</td>
+      <td id="T_63fe4_row2_col0" class="data row2 col0" >2,000</td>
+      <td id="T_63fe4_row2_col1" class="data row2 col1" >10</td>
+      <td id="T_63fe4_row2_col2" class="data row2 col2" >10</td>
+      <td id="T_63fe4_row2_col3" class="data row2 col3" >7</td>
+      <td id="T_63fe4_row2_col4" class="data row2 col4" >10</td>
+      <td id="T_63fe4_row2_col5" class="data row2 col5" >5</td>
+      <td id="T_63fe4_row2_col6" class="data row2 col6" >53</td>
     </tr>
     <tr>
-      <td id="T_3e467_row3_col0" class="data row3 col0" >4,000</td>
-      <td id="T_3e467_row3_col1" class="data row3 col1" >10</td>
-      <td id="T_3e467_row3_col2" class="data row3 col2" >10</td>
-      <td id="T_3e467_row3_col3" class="data row3 col3" >8</td>
-      <td id="T_3e467_row3_col4" class="data row3 col4" >10</td>
-      <td id="T_3e467_row3_col5" class="data row3 col5" >5</td>
-      <td id="T_3e467_row3_col6" class="data row3 col6" >163</td>
+      <td id="T_63fe4_row3_col0" class="data row3 col0" >4,000</td>
+      <td id="T_63fe4_row3_col1" class="data row3 col1" >10</td>
+      <td id="T_63fe4_row3_col2" class="data row3 col2" >10</td>
+      <td id="T_63fe4_row3_col3" class="data row3 col3" >8</td>
+      <td id="T_63fe4_row3_col4" class="data row3 col4" >10</td>
+      <td id="T_63fe4_row3_col5" class="data row3 col5" >5</td>
+      <td id="T_63fe4_row3_col6" class="data row3 col6" >100</td>
     </tr>
     <tr>
-      <td id="T_3e467_row4_col0" class="data row4 col0" >8,000</td>
-      <td id="T_3e467_row4_col1" class="data row4 col1" >10</td>
-      <td id="T_3e467_row4_col2" class="data row4 col2" >10</td>
-      <td id="T_3e467_row4_col3" class="data row4 col3" >9</td>
-      <td id="T_3e467_row4_col4" class="data row4 col4" >10</td>
-      <td id="T_3e467_row4_col5" class="data row4 col5" >5</td>
-      <td id="T_3e467_row4_col6" class="data row4 col6" >313</td>
+      <td id="T_63fe4_row4_col0" class="data row4 col0" >8,000</td>
+      <td id="T_63fe4_row4_col1" class="data row4 col1" >10</td>
+      <td id="T_63fe4_row4_col2" class="data row4 col2" >10</td>
+      <td id="T_63fe4_row4_col3" class="data row4 col3" >9</td>
+      <td id="T_63fe4_row4_col4" class="data row4 col4" >10</td>
+      <td id="T_63fe4_row4_col5" class="data row4 col5" >5</td>
+      <td id="T_63fe4_row4_col6" class="data row4 col6" >188</td>
     </tr>
     <tr>
-      <td id="T_3e467_row5_col0" class="data row5 col0" >16,000</td>
-      <td id="T_3e467_row5_col1" class="data row5 col1" >10</td>
-      <td id="T_3e467_row5_col2" class="data row5 col2" >10</td>
-      <td id="T_3e467_row5_col3" class="data row5 col3" >9</td>
-      <td id="T_3e467_row5_col4" class="data row5 col4" >10</td>
-      <td id="T_3e467_row5_col5" class="data row5 col5" >5</td>
-      <td id="T_3e467_row5_col6" class="data row5 col6" >450</td>
+      <td id="T_63fe4_row5_col0" class="data row5 col0" >16,000</td>
+      <td id="T_63fe4_row5_col1" class="data row5 col1" >10</td>
+      <td id="T_63fe4_row5_col2" class="data row5 col2" >10</td>
+      <td id="T_63fe4_row5_col3" class="data row5 col3" >9</td>
+      <td id="T_63fe4_row5_col4" class="data row5 col4" >10</td>
+      <td id="T_63fe4_row5_col5" class="data row5 col5" >5</td>
+      <td id="T_63fe4_row5_col6" class="data row5 col6" >423</td>
     </tr>
     <tr>
-      <td id="T_3e467_row6_col0" class="data row6 col0" >32,000</td>
-      <td id="T_3e467_row6_col1" class="data row6 col1" >10</td>
-      <td id="T_3e467_row6_col2" class="data row6 col2" >10</td>
-      <td id="T_3e467_row6_col3" class="data row6 col3" >5</td>
-      <td id="T_3e467_row6_col4" class="data row6 col4" >10</td>
-      <td id="T_3e467_row6_col5" class="data row6 col5" >5</td>
-      <td id="T_3e467_row6_col6" class="data row6 col6" >819</td>
+      <td id="T_63fe4_row6_col0" class="data row6 col0" >32,000</td>
+      <td id="T_63fe4_row6_col1" class="data row6 col1" >10</td>
+      <td id="T_63fe4_row6_col2" class="data row6 col2" >10</td>
+      <td id="T_63fe4_row6_col3" class="data row6 col3" >5</td>
+      <td id="T_63fe4_row6_col4" class="data row6 col4" >10</td>
+      <td id="T_63fe4_row6_col5" class="data row6 col5" >5</td>
+      <td id="T_63fe4_row6_col6" class="data row6 col6" >791</td>
     </tr>
   </tbody>
 </table>
@@ -764,7 +764,9 @@ table(check, digits=0, label="T",
 
 Thin gray lines follow each replication as its sample grows, the blue line
 is the median across replications, and the dashed line is the true value.
-The horizontal axis is logarithmic.
+The horizontal axis is logarithmic. Where a few small-sample estimates lie so
+far out that they would flatten the rest of a panel, the panel is cut and
+triangles at its edge mark those estimates.
 
 :::::{container} bege-nb-cell
 
@@ -784,6 +786,16 @@ def size_axis(ax):
     ax.xaxis.set_minor_locator(NullLocator())
 
 
+def vertical_range(values, true_value):
+    """Cut a panel only when a few outliers would flatten the other estimates."""
+    low, high = np.percentile(values, [5, 95])
+    low, high = min(low, true_value), max(high, true_value)
+    if values.max() - values.min() <= 3 * (high - low):
+        return None
+    pad = 0.3 * (high - low)
+    return low - pad, high + pad
+
+
 nrows = -(-len(names) // 3)
 fig, axes = plt.subplots(nrows, 3, figsize=(9.5, 2.3 * nrows + 0.4),
                          layout="constrained", sharex=True)
@@ -794,14 +806,24 @@ for ax, name in zip(axes.ravel(), names):
     median = block.groupby("nobs").estimate.median()
     ax.plot(median.index, median, color=BLUE, lw=1.6, marker="o", ms=3.5, label="Median estimate")
     ax.axhline(settings["truth"][name], color=MUTED, lw=1.1, ls=DASHED, label="True value")
+    span = vertical_range(block.estimate.to_numpy(), settings["truth"][name])
+    if span is not None:
+        ax.set_ylim(*span)
+        for side, marker in ((0, "v"), (1, "^")):
+            out = block[block.estimate < span[0]] if side == 0 else block[block.estimate > span[1]]
+            ax.scatter(out.nobs, np.full(len(out), span[side]), marker=marker, s=22, color=GRAY,
+                       clip_on=False, zorder=3, label="Estimate off the scale")
     ax.set_title(TEX[name], loc="left")
     size_axis(ax)
 for ax in axes[-1]:
     ax.set_xlabel("Observations T")
 for ax in axes.ravel()[len(names):]:
     ax.axis("off")
-handles, labels = axes.ravel()[0].get_legend_handles_labels()
-fig.legend(handles, labels, loc="outside lower center", ncols=2)
+legend = {}
+for ax in axes.ravel():
+    for handle, label in zip(*ax.get_legend_handles_labels()):
+        legend.setdefault(label, handle)
+fig.legend(legend.values(), legend.keys(), loc="outside lower center", ncols=len(legend))
 plt.show()
 ```
 
@@ -835,137 +857,137 @@ table(bias.rename(index=SYMBOL), label="Parameter",
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [11]:</div><div class="bege-nb-output"><style type="text/css">
-#T_23f9f td.col0 {
+#T_255cc td.col0 {
   text-align: left;
 }
-#T_23f9f  th.col0 {
+#T_255cc  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_23f9f">
+<table id="T_255cc">
   <caption>Bias (mean estimate minus true value), by sample size T</caption>
   <thead>
     <tr>
-      <th id="T_23f9f_level0_col0" class="col_heading level0 col0" >Parameter</th>
-      <th id="T_23f9f_level0_col1" class="col_heading level0 col1" >500</th>
-      <th id="T_23f9f_level0_col2" class="col_heading level0 col2" >1,000</th>
-      <th id="T_23f9f_level0_col3" class="col_heading level0 col3" >2,000</th>
-      <th id="T_23f9f_level0_col4" class="col_heading level0 col4" >4,000</th>
-      <th id="T_23f9f_level0_col5" class="col_heading level0 col5" >8,000</th>
-      <th id="T_23f9f_level0_col6" class="col_heading level0 col6" >16,000</th>
-      <th id="T_23f9f_level0_col7" class="col_heading level0 col7" >32,000</th>
+      <th id="T_255cc_level0_col0" class="col_heading level0 col0" >Parameter</th>
+      <th id="T_255cc_level0_col1" class="col_heading level0 col1" >500</th>
+      <th id="T_255cc_level0_col2" class="col_heading level0 col2" >1,000</th>
+      <th id="T_255cc_level0_col3" class="col_heading level0 col3" >2,000</th>
+      <th id="T_255cc_level0_col4" class="col_heading level0 col4" >4,000</th>
+      <th id="T_255cc_level0_col5" class="col_heading level0 col5" >8,000</th>
+      <th id="T_255cc_level0_col6" class="col_heading level0 col6" >16,000</th>
+      <th id="T_255cc_level0_col7" class="col_heading level0 col7" >32,000</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_23f9f_row0_col0" class="data row0 col0" >c</td>
-      <td id="T_23f9f_row0_col1" class="data row0 col1" >−0.015</td>
-      <td id="T_23f9f_row0_col2" class="data row0 col2" >−0.002</td>
-      <td id="T_23f9f_row0_col3" class="data row0 col3" >−0.008</td>
-      <td id="T_23f9f_row0_col4" class="data row0 col4" >0.001</td>
-      <td id="T_23f9f_row0_col5" class="data row0 col5" >0.002</td>
-      <td id="T_23f9f_row0_col6" class="data row0 col6" >0.003</td>
-      <td id="T_23f9f_row0_col7" class="data row0 col7" >0.001</td>
+      <td id="T_255cc_row0_col0" class="data row0 col0" >c</td>
+      <td id="T_255cc_row0_col1" class="data row0 col1" >−0.015</td>
+      <td id="T_255cc_row0_col2" class="data row0 col2" >−0.002</td>
+      <td id="T_255cc_row0_col3" class="data row0 col3" >−0.008</td>
+      <td id="T_255cc_row0_col4" class="data row0 col4" >0.001</td>
+      <td id="T_255cc_row0_col5" class="data row0 col5" >0.002</td>
+      <td id="T_255cc_row0_col6" class="data row0 col6" >0.003</td>
+      <td id="T_255cc_row0_col7" class="data row0 col7" >0.001</td>
     </tr>
     <tr>
-      <td id="T_23f9f_row1_col0" class="data row1 col0" >p₀</td>
-      <td id="T_23f9f_row1_col1" class="data row1 col1" >0.184</td>
-      <td id="T_23f9f_row1_col2" class="data row1 col2" >0.241</td>
-      <td id="T_23f9f_row1_col3" class="data row1 col3" >0.052</td>
-      <td id="T_23f9f_row1_col4" class="data row1 col4" >0.070</td>
-      <td id="T_23f9f_row1_col5" class="data row1 col5" >0.054</td>
-      <td id="T_23f9f_row1_col6" class="data row1 col6" >0.024</td>
-      <td id="T_23f9f_row1_col7" class="data row1 col7" >0.019</td>
+      <td id="T_255cc_row1_col0" class="data row1 col0" >p₀</td>
+      <td id="T_255cc_row1_col1" class="data row1 col1" >0.184</td>
+      <td id="T_255cc_row1_col2" class="data row1 col2" >0.241</td>
+      <td id="T_255cc_row1_col3" class="data row1 col3" >0.052</td>
+      <td id="T_255cc_row1_col4" class="data row1 col4" >0.070</td>
+      <td id="T_255cc_row1_col5" class="data row1 col5" >0.054</td>
+      <td id="T_255cc_row1_col6" class="data row1 col6" >0.024</td>
+      <td id="T_255cc_row1_col7" class="data row1 col7" >0.019</td>
     </tr>
     <tr>
-      <td id="T_23f9f_row2_col0" class="data row2 col0" >n₀</td>
-      <td id="T_23f9f_row2_col1" class="data row2 col1" >0.127</td>
-      <td id="T_23f9f_row2_col2" class="data row2 col2" >0.019</td>
-      <td id="T_23f9f_row2_col3" class="data row2 col3" >0.191</td>
-      <td id="T_23f9f_row2_col4" class="data row2 col4" >0.058</td>
-      <td id="T_23f9f_row2_col5" class="data row2 col5" >0.023</td>
-      <td id="T_23f9f_row2_col6" class="data row2 col6" >0.000</td>
-      <td id="T_23f9f_row2_col7" class="data row2 col7" >−0.001</td>
+      <td id="T_255cc_row2_col0" class="data row2 col0" >n₀</td>
+      <td id="T_255cc_row2_col1" class="data row2 col1" >0.127</td>
+      <td id="T_255cc_row2_col2" class="data row2 col2" >0.019</td>
+      <td id="T_255cc_row2_col3" class="data row2 col3" >0.191</td>
+      <td id="T_255cc_row2_col4" class="data row2 col4" >0.058</td>
+      <td id="T_255cc_row2_col5" class="data row2 col5" >0.023</td>
+      <td id="T_255cc_row2_col6" class="data row2 col6" >0.000</td>
+      <td id="T_255cc_row2_col7" class="data row2 col7" >−0.001</td>
     </tr>
     <tr>
-      <td id="T_23f9f_row3_col0" class="data row3 col0" >ρₚ</td>
-      <td id="T_23f9f_row3_col1" class="data row3 col1" >−0.046</td>
-      <td id="T_23f9f_row3_col2" class="data row3 col2" >−0.088</td>
-      <td id="T_23f9f_row3_col3" class="data row3 col3" >−0.015</td>
-      <td id="T_23f9f_row3_col4" class="data row3 col4" >−0.018</td>
-      <td id="T_23f9f_row3_col5" class="data row3 col5" >−0.014</td>
-      <td id="T_23f9f_row3_col6" class="data row3 col6" >−0.010</td>
-      <td id="T_23f9f_row3_col7" class="data row3 col7" >−0.012</td>
+      <td id="T_255cc_row3_col0" class="data row3 col0" >ρₚ</td>
+      <td id="T_255cc_row3_col1" class="data row3 col1" >−0.046</td>
+      <td id="T_255cc_row3_col2" class="data row3 col2" >−0.088</td>
+      <td id="T_255cc_row3_col3" class="data row3 col3" >−0.015</td>
+      <td id="T_255cc_row3_col4" class="data row3 col4" >−0.018</td>
+      <td id="T_255cc_row3_col5" class="data row3 col5" >−0.014</td>
+      <td id="T_255cc_row3_col6" class="data row3 col6" >−0.010</td>
+      <td id="T_255cc_row3_col7" class="data row3 col7" >−0.012</td>
     </tr>
     <tr>
-      <td id="T_23f9f_row4_col0" class="data row4 col0" >ρₙ</td>
-      <td id="T_23f9f_row4_col1" class="data row4 col1" >0.057</td>
-      <td id="T_23f9f_row4_col2" class="data row4 col2" >0.044</td>
-      <td id="T_23f9f_row4_col3" class="data row4 col3" >0.029</td>
-      <td id="T_23f9f_row4_col4" class="data row4 col4" >−0.002</td>
-      <td id="T_23f9f_row4_col5" class="data row4 col5" >0.010</td>
-      <td id="T_23f9f_row4_col6" class="data row4 col6" >0.002</td>
-      <td id="T_23f9f_row4_col7" class="data row4 col7" >0.010</td>
+      <td id="T_255cc_row4_col0" class="data row4 col0" >ρₙ</td>
+      <td id="T_255cc_row4_col1" class="data row4 col1" >0.057</td>
+      <td id="T_255cc_row4_col2" class="data row4 col2" >0.044</td>
+      <td id="T_255cc_row4_col3" class="data row4 col3" >0.029</td>
+      <td id="T_255cc_row4_col4" class="data row4 col4" >−0.002</td>
+      <td id="T_255cc_row4_col5" class="data row4 col5" >0.010</td>
+      <td id="T_255cc_row4_col6" class="data row4 col6" >0.002</td>
+      <td id="T_255cc_row4_col7" class="data row4 col7" >0.010</td>
     </tr>
     <tr>
-      <td id="T_23f9f_row5_col0" class="data row5 col0" >φₚ⁺</td>
-      <td id="T_23f9f_row5_col1" class="data row5 col1" >0.021</td>
-      <td id="T_23f9f_row5_col2" class="data row5 col2" >0.018</td>
-      <td id="T_23f9f_row5_col3" class="data row5 col3" >0.017</td>
-      <td id="T_23f9f_row5_col4" class="data row5 col4" >0.003</td>
-      <td id="T_23f9f_row5_col5" class="data row5 col5" >0.010</td>
-      <td id="T_23f9f_row5_col6" class="data row5 col6" >0.009</td>
-      <td id="T_23f9f_row5_col7" class="data row5 col7" >0.004</td>
+      <td id="T_255cc_row5_col0" class="data row5 col0" >φₚ⁺</td>
+      <td id="T_255cc_row5_col1" class="data row5 col1" >0.021</td>
+      <td id="T_255cc_row5_col2" class="data row5 col2" >0.018</td>
+      <td id="T_255cc_row5_col3" class="data row5 col3" >0.017</td>
+      <td id="T_255cc_row5_col4" class="data row5 col4" >0.003</td>
+      <td id="T_255cc_row5_col5" class="data row5 col5" >0.010</td>
+      <td id="T_255cc_row5_col6" class="data row5 col6" >0.009</td>
+      <td id="T_255cc_row5_col7" class="data row5 col7" >0.004</td>
     </tr>
     <tr>
-      <td id="T_23f9f_row6_col0" class="data row6 col0" >φₚ⁻</td>
-      <td id="T_23f9f_row6_col1" class="data row6 col1" >0.015</td>
-      <td id="T_23f9f_row6_col2" class="data row6 col2" >0.005</td>
-      <td id="T_23f9f_row6_col3" class="data row6 col3" >0.011</td>
-      <td id="T_23f9f_row6_col4" class="data row6 col4" >0.002</td>
-      <td id="T_23f9f_row6_col5" class="data row6 col5" >0.010</td>
-      <td id="T_23f9f_row6_col6" class="data row6 col6" >0.004</td>
-      <td id="T_23f9f_row6_col7" class="data row6 col7" >0.003</td>
+      <td id="T_255cc_row6_col0" class="data row6 col0" >φₚ⁻</td>
+      <td id="T_255cc_row6_col1" class="data row6 col1" >0.015</td>
+      <td id="T_255cc_row6_col2" class="data row6 col2" >0.005</td>
+      <td id="T_255cc_row6_col3" class="data row6 col3" >0.011</td>
+      <td id="T_255cc_row6_col4" class="data row6 col4" >0.002</td>
+      <td id="T_255cc_row6_col5" class="data row6 col5" >0.010</td>
+      <td id="T_255cc_row6_col6" class="data row6 col6" >0.004</td>
+      <td id="T_255cc_row6_col7" class="data row6 col7" >0.003</td>
     </tr>
     <tr>
-      <td id="T_23f9f_row7_col0" class="data row7 col0" >φₙ⁺</td>
-      <td id="T_23f9f_row7_col1" class="data row7 col1" >−0.026</td>
-      <td id="T_23f9f_row7_col2" class="data row7 col2" >−0.007</td>
-      <td id="T_23f9f_row7_col3" class="data row7 col3" >−0.025</td>
-      <td id="T_23f9f_row7_col4" class="data row7 col4" >−0.005</td>
-      <td id="T_23f9f_row7_col5" class="data row7 col5" >−0.011</td>
-      <td id="T_23f9f_row7_col6" class="data row7 col6" >−0.010</td>
-      <td id="T_23f9f_row7_col7" class="data row7 col7" >−0.004</td>
+      <td id="T_255cc_row7_col0" class="data row7 col0" >φₙ⁺</td>
+      <td id="T_255cc_row7_col1" class="data row7 col1" >−0.026</td>
+      <td id="T_255cc_row7_col2" class="data row7 col2" >−0.007</td>
+      <td id="T_255cc_row7_col3" class="data row7 col3" >−0.025</td>
+      <td id="T_255cc_row7_col4" class="data row7 col4" >−0.005</td>
+      <td id="T_255cc_row7_col5" class="data row7 col5" >−0.011</td>
+      <td id="T_255cc_row7_col6" class="data row7 col6" >−0.010</td>
+      <td id="T_255cc_row7_col7" class="data row7 col7" >−0.004</td>
     </tr>
     <tr>
-      <td id="T_23f9f_row8_col0" class="data row8 col0" >φₙ⁻</td>
-      <td id="T_23f9f_row8_col1" class="data row8 col1" >−0.055</td>
-      <td id="T_23f9f_row8_col2" class="data row8 col2" >−0.035</td>
-      <td id="T_23f9f_row8_col3" class="data row8 col3" >−0.012</td>
-      <td id="T_23f9f_row8_col4" class="data row8 col4" >0.003</td>
-      <td id="T_23f9f_row8_col5" class="data row8 col5" >−0.006</td>
-      <td id="T_23f9f_row8_col6" class="data row8 col6" >0.003</td>
-      <td id="T_23f9f_row8_col7" class="data row8 col7" >0.000</td>
+      <td id="T_255cc_row8_col0" class="data row8 col0" >φₙ⁻</td>
+      <td id="T_255cc_row8_col1" class="data row8 col1" >−0.055</td>
+      <td id="T_255cc_row8_col2" class="data row8 col2" >−0.035</td>
+      <td id="T_255cc_row8_col3" class="data row8 col3" >−0.012</td>
+      <td id="T_255cc_row8_col4" class="data row8 col4" >0.003</td>
+      <td id="T_255cc_row8_col5" class="data row8 col5" >−0.006</td>
+      <td id="T_255cc_row8_col6" class="data row8 col6" >0.003</td>
+      <td id="T_255cc_row8_col7" class="data row8 col7" >0.000</td>
     </tr>
     <tr>
-      <td id="T_23f9f_row9_col0" class="data row9 col0" >σₚ</td>
-      <td id="T_23f9f_row9_col1" class="data row9 col1" >−0.050</td>
-      <td id="T_23f9f_row9_col2" class="data row9 col2" >−0.006</td>
-      <td id="T_23f9f_row9_col3" class="data row9 col3" >0.001</td>
-      <td id="T_23f9f_row9_col4" class="data row9 col4" >−0.012</td>
-      <td id="T_23f9f_row9_col5" class="data row9 col5" >−0.014</td>
-      <td id="T_23f9f_row9_col6" class="data row9 col6" >−0.004</td>
-      <td id="T_23f9f_row9_col7" class="data row9 col7" >0.003</td>
+      <td id="T_255cc_row9_col0" class="data row9 col0" >σₚ</td>
+      <td id="T_255cc_row9_col1" class="data row9 col1" >−0.050</td>
+      <td id="T_255cc_row9_col2" class="data row9 col2" >−0.006</td>
+      <td id="T_255cc_row9_col3" class="data row9 col3" >0.001</td>
+      <td id="T_255cc_row9_col4" class="data row9 col4" >−0.012</td>
+      <td id="T_255cc_row9_col5" class="data row9 col5" >−0.014</td>
+      <td id="T_255cc_row9_col6" class="data row9 col6" >−0.004</td>
+      <td id="T_255cc_row9_col7" class="data row9 col7" >0.003</td>
     </tr>
     <tr>
-      <td id="T_23f9f_row10_col0" class="data row10 col0" >σₙ</td>
-      <td id="T_23f9f_row10_col1" class="data row10 col1" >0.014</td>
-      <td id="T_23f9f_row10_col2" class="data row10 col2" >0.018</td>
-      <td id="T_23f9f_row10_col3" class="data row10 col3" >0.016</td>
-      <td id="T_23f9f_row10_col4" class="data row10 col4" >0.003</td>
-      <td id="T_23f9f_row10_col5" class="data row10 col5" >−0.005</td>
-      <td id="T_23f9f_row10_col6" class="data row10 col6" >0.002</td>
-      <td id="T_23f9f_row10_col7" class="data row10 col7" >−0.002</td>
+      <td id="T_255cc_row10_col0" class="data row10 col0" >σₙ</td>
+      <td id="T_255cc_row10_col1" class="data row10 col1" >0.014</td>
+      <td id="T_255cc_row10_col2" class="data row10 col2" >0.018</td>
+      <td id="T_255cc_row10_col3" class="data row10 col3" >0.016</td>
+      <td id="T_255cc_row10_col4" class="data row10 col4" >0.003</td>
+      <td id="T_255cc_row10_col5" class="data row10 col5" >−0.005</td>
+      <td id="T_255cc_row10_col6" class="data row10 col6" >0.002</td>
+      <td id="T_255cc_row10_col7" class="data row10 col7" >−0.002</td>
     </tr>
   </tbody>
 </table>
@@ -1041,161 +1063,161 @@ table(rmse.rename(index=SYMBOL), digits=dict.fromkeys(sizes, 4), label="Paramete
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [13]:</div><div class="bege-nb-output"><style type="text/css">
-#T_321c9 td.col0 {
+#T_ead1a td.col0 {
   text-align: left;
 }
-#T_321c9  th.col0 {
+#T_ead1a  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_321c9">
+<table id="T_ead1a">
   <caption>RMSE by sample size T, and the slope of log RMSE on log T</caption>
   <thead>
     <tr>
-      <th id="T_321c9_level0_col0" class="col_heading level0 col0" >Parameter</th>
-      <th id="T_321c9_level0_col1" class="col_heading level0 col1" >500</th>
-      <th id="T_321c9_level0_col2" class="col_heading level0 col2" >1,000</th>
-      <th id="T_321c9_level0_col3" class="col_heading level0 col3" >2,000</th>
-      <th id="T_321c9_level0_col4" class="col_heading level0 col4" >4,000</th>
-      <th id="T_321c9_level0_col5" class="col_heading level0 col5" >8,000</th>
-      <th id="T_321c9_level0_col6" class="col_heading level0 col6" >16,000</th>
-      <th id="T_321c9_level0_col7" class="col_heading level0 col7" >32,000</th>
-      <th id="T_321c9_level0_col8" class="col_heading level0 col8" >Slope, all T</th>
-      <th id="T_321c9_level0_col9" class="col_heading level0 col9" >Slope, T ≥ 4,000</th>
+      <th id="T_ead1a_level0_col0" class="col_heading level0 col0" >Parameter</th>
+      <th id="T_ead1a_level0_col1" class="col_heading level0 col1" >500</th>
+      <th id="T_ead1a_level0_col2" class="col_heading level0 col2" >1,000</th>
+      <th id="T_ead1a_level0_col3" class="col_heading level0 col3" >2,000</th>
+      <th id="T_ead1a_level0_col4" class="col_heading level0 col4" >4,000</th>
+      <th id="T_ead1a_level0_col5" class="col_heading level0 col5" >8,000</th>
+      <th id="T_ead1a_level0_col6" class="col_heading level0 col6" >16,000</th>
+      <th id="T_ead1a_level0_col7" class="col_heading level0 col7" >32,000</th>
+      <th id="T_ead1a_level0_col8" class="col_heading level0 col8" >Slope, all T</th>
+      <th id="T_ead1a_level0_col9" class="col_heading level0 col9" >Slope, T ≥ 4,000</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_321c9_row0_col0" class="data row0 col0" >c</td>
-      <td id="T_321c9_row0_col1" class="data row0 col1" >0.0310</td>
-      <td id="T_321c9_row0_col2" class="data row0 col2" >0.0184</td>
-      <td id="T_321c9_row0_col3" class="data row0 col3" >0.0189</td>
-      <td id="T_321c9_row0_col4" class="data row0 col4" >0.0141</td>
-      <td id="T_321c9_row0_col5" class="data row0 col5" >0.0065</td>
-      <td id="T_321c9_row0_col6" class="data row0 col6" >0.0071</td>
-      <td id="T_321c9_row0_col7" class="data row0 col7" >0.0052</td>
-      <td id="T_321c9_row0_col8" class="data row0 col8" >−0.430</td>
-      <td id="T_321c9_row0_col9" class="data row0 col9" >−0.420</td>
+      <td id="T_ead1a_row0_col0" class="data row0 col0" >c</td>
+      <td id="T_ead1a_row0_col1" class="data row0 col1" >0.0310</td>
+      <td id="T_ead1a_row0_col2" class="data row0 col2" >0.0184</td>
+      <td id="T_ead1a_row0_col3" class="data row0 col3" >0.0189</td>
+      <td id="T_ead1a_row0_col4" class="data row0 col4" >0.0141</td>
+      <td id="T_ead1a_row0_col5" class="data row0 col5" >0.0065</td>
+      <td id="T_ead1a_row0_col6" class="data row0 col6" >0.0071</td>
+      <td id="T_ead1a_row0_col7" class="data row0 col7" >0.0052</td>
+      <td id="T_ead1a_row0_col8" class="data row0 col8" >−0.430</td>
+      <td id="T_ead1a_row0_col9" class="data row0 col9" >−0.420</td>
     </tr>
     <tr>
-      <td id="T_321c9_row1_col0" class="data row1 col0" >p₀</td>
-      <td id="T_321c9_row1_col1" class="data row1 col1" >0.6305</td>
-      <td id="T_321c9_row1_col2" class="data row1 col2" >0.7124</td>
-      <td id="T_321c9_row1_col3" class="data row1 col3" >0.2524</td>
-      <td id="T_321c9_row1_col4" class="data row1 col4" >0.2096</td>
-      <td id="T_321c9_row1_col5" class="data row1 col5" >0.1252</td>
-      <td id="T_321c9_row1_col6" class="data row1 col6" >0.0509</td>
-      <td id="T_321c9_row1_col7" class="data row1 col7" >0.0402</td>
-      <td id="T_321c9_row1_col8" class="data row1 col8" >−0.733</td>
-      <td id="T_321c9_row1_col9" class="data row1 col9" >−0.844</td>
+      <td id="T_ead1a_row1_col0" class="data row1 col0" >p₀</td>
+      <td id="T_ead1a_row1_col1" class="data row1 col1" >0.6305</td>
+      <td id="T_ead1a_row1_col2" class="data row1 col2" >0.7124</td>
+      <td id="T_ead1a_row1_col3" class="data row1 col3" >0.2524</td>
+      <td id="T_ead1a_row1_col4" class="data row1 col4" >0.2096</td>
+      <td id="T_ead1a_row1_col5" class="data row1 col5" >0.1252</td>
+      <td id="T_ead1a_row1_col6" class="data row1 col6" >0.0509</td>
+      <td id="T_ead1a_row1_col7" class="data row1 col7" >0.0402</td>
+      <td id="T_ead1a_row1_col8" class="data row1 col8" >−0.733</td>
+      <td id="T_ead1a_row1_col9" class="data row1 col9" >−0.844</td>
     </tr>
     <tr>
-      <td id="T_321c9_row2_col0" class="data row2 col0" >n₀</td>
-      <td id="T_321c9_row2_col1" class="data row2 col1" >0.6297</td>
-      <td id="T_321c9_row2_col2" class="data row2 col2" >0.3901</td>
-      <td id="T_321c9_row2_col3" class="data row2 col3" >0.6676</td>
-      <td id="T_321c9_row2_col4" class="data row2 col4" >0.2881</td>
-      <td id="T_321c9_row2_col5" class="data row2 col5" >0.1156</td>
-      <td id="T_321c9_row2_col6" class="data row2 col6" >0.0632</td>
-      <td id="T_321c9_row2_col7" class="data row2 col7" >0.0372</td>
-      <td id="T_321c9_row2_col8" class="data row2 col8" >−0.715</td>
-      <td id="T_321c9_row2_col9" class="data row2 col9" >−0.973</td>
+      <td id="T_ead1a_row2_col0" class="data row2 col0" >n₀</td>
+      <td id="T_ead1a_row2_col1" class="data row2 col1" >0.6297</td>
+      <td id="T_ead1a_row2_col2" class="data row2 col2" >0.3901</td>
+      <td id="T_ead1a_row2_col3" class="data row2 col3" >0.6676</td>
+      <td id="T_ead1a_row2_col4" class="data row2 col4" >0.2881</td>
+      <td id="T_ead1a_row2_col5" class="data row2 col5" >0.1156</td>
+      <td id="T_ead1a_row2_col6" class="data row2 col6" >0.0632</td>
+      <td id="T_ead1a_row2_col7" class="data row2 col7" >0.0372</td>
+      <td id="T_ead1a_row2_col8" class="data row2 col8" >−0.715</td>
+      <td id="T_ead1a_row2_col9" class="data row2 col9" >−0.973</td>
     </tr>
     <tr>
-      <td id="T_321c9_row3_col0" class="data row3 col0" >ρₚ</td>
-      <td id="T_321c9_row3_col1" class="data row3 col1" >0.2091</td>
-      <td id="T_321c9_row3_col2" class="data row3 col2" >0.2600</td>
-      <td id="T_321c9_row3_col3" class="data row3 col3" >0.0835</td>
-      <td id="T_321c9_row3_col4" class="data row3 col4" >0.0873</td>
-      <td id="T_321c9_row3_col5" class="data row3 col5" >0.0525</td>
-      <td id="T_321c9_row3_col6" class="data row3 col6" >0.0226</td>
-      <td id="T_321c9_row3_col7" class="data row3 col7" >0.0201</td>
-      <td id="T_321c9_row3_col8" class="data row3 col8" >−0.638</td>
-      <td id="T_321c9_row3_col9" class="data row3 col9" >−0.757</td>
+      <td id="T_ead1a_row3_col0" class="data row3 col0" >ρₚ</td>
+      <td id="T_ead1a_row3_col1" class="data row3 col1" >0.2091</td>
+      <td id="T_ead1a_row3_col2" class="data row3 col2" >0.2600</td>
+      <td id="T_ead1a_row3_col3" class="data row3 col3" >0.0835</td>
+      <td id="T_ead1a_row3_col4" class="data row3 col4" >0.0873</td>
+      <td id="T_ead1a_row3_col5" class="data row3 col5" >0.0525</td>
+      <td id="T_ead1a_row3_col6" class="data row3 col6" >0.0226</td>
+      <td id="T_ead1a_row3_col7" class="data row3 col7" >0.0201</td>
+      <td id="T_ead1a_row3_col8" class="data row3 col8" >−0.638</td>
+      <td id="T_ead1a_row3_col9" class="data row3 col9" >−0.757</td>
     </tr>
     <tr>
-      <td id="T_321c9_row4_col0" class="data row4 col0" >ρₙ</td>
-      <td id="T_321c9_row4_col1" class="data row4 col1" >0.1917</td>
-      <td id="T_321c9_row4_col2" class="data row4 col2" >0.1590</td>
-      <td id="T_321c9_row4_col3" class="data row4 col3" >0.0764</td>
-      <td id="T_321c9_row4_col4" class="data row4 col4" >0.0794</td>
-      <td id="T_321c9_row4_col5" class="data row4 col5" >0.0440</td>
-      <td id="T_321c9_row4_col6" class="data row4 col6" >0.0217</td>
-      <td id="T_321c9_row4_col7" class="data row4 col7" >0.0158</td>
-      <td id="T_321c9_row4_col8" class="data row4 col8" >−0.620</td>
-      <td id="T_321c9_row4_col9" class="data row4 col9" >−0.801</td>
+      <td id="T_ead1a_row4_col0" class="data row4 col0" >ρₙ</td>
+      <td id="T_ead1a_row4_col1" class="data row4 col1" >0.1917</td>
+      <td id="T_ead1a_row4_col2" class="data row4 col2" >0.1590</td>
+      <td id="T_ead1a_row4_col3" class="data row4 col3" >0.0764</td>
+      <td id="T_ead1a_row4_col4" class="data row4 col4" >0.0794</td>
+      <td id="T_ead1a_row4_col5" class="data row4 col5" >0.0440</td>
+      <td id="T_ead1a_row4_col6" class="data row4 col6" >0.0217</td>
+      <td id="T_ead1a_row4_col7" class="data row4 col7" >0.0158</td>
+      <td id="T_ead1a_row4_col8" class="data row4 col8" >−0.620</td>
+      <td id="T_ead1a_row4_col9" class="data row4 col9" >−0.801</td>
     </tr>
     <tr>
-      <td id="T_321c9_row5_col0" class="data row5 col0" >φₚ⁺</td>
-      <td id="T_321c9_row5_col1" class="data row5 col1" >0.1215</td>
-      <td id="T_321c9_row5_col2" class="data row5 col2" >0.0772</td>
-      <td id="T_321c9_row5_col3" class="data row5 col3" >0.0634</td>
-      <td id="T_321c9_row5_col4" class="data row5 col4" >0.0530</td>
-      <td id="T_321c9_row5_col5" class="data row5 col5" >0.0308</td>
-      <td id="T_321c9_row5_col6" class="data row5 col6" >0.0210</td>
-      <td id="T_321c9_row5_col7" class="data row5 col7" >0.0133</td>
-      <td id="T_321c9_row5_col8" class="data row5 col8" >−0.513</td>
-      <td id="T_321c9_row5_col9" class="data row5 col9" >−0.653</td>
+      <td id="T_ead1a_row5_col0" class="data row5 col0" >φₚ⁺</td>
+      <td id="T_ead1a_row5_col1" class="data row5 col1" >0.1215</td>
+      <td id="T_ead1a_row5_col2" class="data row5 col2" >0.0772</td>
+      <td id="T_ead1a_row5_col3" class="data row5 col3" >0.0634</td>
+      <td id="T_ead1a_row5_col4" class="data row5 col4" >0.0530</td>
+      <td id="T_ead1a_row5_col5" class="data row5 col5" >0.0308</td>
+      <td id="T_ead1a_row5_col6" class="data row5 col6" >0.0210</td>
+      <td id="T_ead1a_row5_col7" class="data row5 col7" >0.0133</td>
+      <td id="T_ead1a_row5_col8" class="data row5 col8" >−0.513</td>
+      <td id="T_ead1a_row5_col9" class="data row5 col9" >−0.653</td>
     </tr>
     <tr>
-      <td id="T_321c9_row6_col0" class="data row6 col0" >φₚ⁻</td>
-      <td id="T_321c9_row6_col1" class="data row6 col1" >0.1501</td>
-      <td id="T_321c9_row6_col2" class="data row6 col2" >0.0883</td>
-      <td id="T_321c9_row6_col3" class="data row6 col3" >0.0738</td>
-      <td id="T_321c9_row6_col4" class="data row6 col4" >0.0363</td>
-      <td id="T_321c9_row6_col5" class="data row6 col5" >0.0541</td>
-      <td id="T_321c9_row6_col6" class="data row6 col6" >0.0222</td>
-      <td id="T_321c9_row6_col7" class="data row6 col7" >0.0183</td>
-      <td id="T_321c9_row6_col8" class="data row6 col8" >−0.484</td>
-      <td id="T_321c9_row6_col9" class="data row6 col9" >−0.426</td>
+      <td id="T_ead1a_row6_col0" class="data row6 col0" >φₚ⁻</td>
+      <td id="T_ead1a_row6_col1" class="data row6 col1" >0.1501</td>
+      <td id="T_ead1a_row6_col2" class="data row6 col2" >0.0883</td>
+      <td id="T_ead1a_row6_col3" class="data row6 col3" >0.0738</td>
+      <td id="T_ead1a_row6_col4" class="data row6 col4" >0.0363</td>
+      <td id="T_ead1a_row6_col5" class="data row6 col5" >0.0541</td>
+      <td id="T_ead1a_row6_col6" class="data row6 col6" >0.0222</td>
+      <td id="T_ead1a_row6_col7" class="data row6 col7" >0.0183</td>
+      <td id="T_ead1a_row6_col8" class="data row6 col8" >−0.484</td>
+      <td id="T_ead1a_row6_col9" class="data row6 col9" >−0.426</td>
     </tr>
     <tr>
-      <td id="T_321c9_row7_col0" class="data row7 col0" >φₙ⁺</td>
-      <td id="T_321c9_row7_col1" class="data row7 col1" >0.1171</td>
-      <td id="T_321c9_row7_col2" class="data row7 col2" >0.0807</td>
-      <td id="T_321c9_row7_col3" class="data row7 col3" >0.0712</td>
-      <td id="T_321c9_row7_col4" class="data row7 col4" >0.0526</td>
-      <td id="T_321c9_row7_col5" class="data row7 col5" >0.0260</td>
-      <td id="T_321c9_row7_col6" class="data row7 col6" >0.0210</td>
-      <td id="T_321c9_row7_col7" class="data row7 col7" >0.0093</td>
-      <td id="T_321c9_row7_col8" class="data row7 col8" >−0.582</td>
-      <td id="T_321c9_row7_col9" class="data row7 col9" >−0.781</td>
+      <td id="T_ead1a_row7_col0" class="data row7 col0" >φₙ⁺</td>
+      <td id="T_ead1a_row7_col1" class="data row7 col1" >0.1171</td>
+      <td id="T_ead1a_row7_col2" class="data row7 col2" >0.0807</td>
+      <td id="T_ead1a_row7_col3" class="data row7 col3" >0.0712</td>
+      <td id="T_ead1a_row7_col4" class="data row7 col4" >0.0526</td>
+      <td id="T_ead1a_row7_col5" class="data row7 col5" >0.0260</td>
+      <td id="T_ead1a_row7_col6" class="data row7 col6" >0.0210</td>
+      <td id="T_ead1a_row7_col7" class="data row7 col7" >0.0093</td>
+      <td id="T_ead1a_row7_col8" class="data row7 col8" >−0.582</td>
+      <td id="T_ead1a_row7_col9" class="data row7 col9" >−0.781</td>
     </tr>
     <tr>
-      <td id="T_321c9_row8_col0" class="data row8 col0" >φₙ⁻</td>
-      <td id="T_321c9_row8_col1" class="data row8 col1" >0.0886</td>
-      <td id="T_321c9_row8_col2" class="data row8 col2" >0.0556</td>
-      <td id="T_321c9_row8_col3" class="data row8 col3" >0.0534</td>
-      <td id="T_321c9_row8_col4" class="data row8 col4" >0.0353</td>
-      <td id="T_321c9_row8_col5" class="data row8 col5" >0.0385</td>
-      <td id="T_321c9_row8_col6" class="data row8 col6" >0.0230</td>
-      <td id="T_321c9_row8_col7" class="data row8 col7" >0.0125</td>
-      <td id="T_321c9_row8_col8" class="data row8 col8" >−0.410</td>
-      <td id="T_321c9_row8_col9" class="data row8 col9" >−0.523</td>
+      <td id="T_ead1a_row8_col0" class="data row8 col0" >φₙ⁻</td>
+      <td id="T_ead1a_row8_col1" class="data row8 col1" >0.0886</td>
+      <td id="T_ead1a_row8_col2" class="data row8 col2" >0.0556</td>
+      <td id="T_ead1a_row8_col3" class="data row8 col3" >0.0534</td>
+      <td id="T_ead1a_row8_col4" class="data row8 col4" >0.0353</td>
+      <td id="T_ead1a_row8_col5" class="data row8 col5" >0.0385</td>
+      <td id="T_ead1a_row8_col6" class="data row8 col6" >0.0230</td>
+      <td id="T_ead1a_row8_col7" class="data row8 col7" >0.0125</td>
+      <td id="T_ead1a_row8_col8" class="data row8 col8" >−0.410</td>
+      <td id="T_ead1a_row8_col9" class="data row8 col9" >−0.523</td>
     </tr>
     <tr>
-      <td id="T_321c9_row9_col0" class="data row9 col0" >σₚ</td>
-      <td id="T_321c9_row9_col1" class="data row9 col1" >0.0871</td>
-      <td id="T_321c9_row9_col2" class="data row9 col2" >0.0678</td>
-      <td id="T_321c9_row9_col3" class="data row9 col3" >0.0798</td>
-      <td id="T_321c9_row9_col4" class="data row9 col4" >0.0520</td>
-      <td id="T_321c9_row9_col5" class="data row9 col5" >0.0280</td>
-      <td id="T_321c9_row9_col6" class="data row9 col6" >0.0164</td>
-      <td id="T_321c9_row9_col7" class="data row9 col7" >0.0114</td>
-      <td id="T_321c9_row9_col8" class="data row9 col8" >−0.515</td>
-      <td id="T_321c9_row9_col9" class="data row9 col9" >−0.734</td>
+      <td id="T_ead1a_row9_col0" class="data row9 col0" >σₚ</td>
+      <td id="T_ead1a_row9_col1" class="data row9 col1" >0.0871</td>
+      <td id="T_ead1a_row9_col2" class="data row9 col2" >0.0678</td>
+      <td id="T_ead1a_row9_col3" class="data row9 col3" >0.0798</td>
+      <td id="T_ead1a_row9_col4" class="data row9 col4" >0.0520</td>
+      <td id="T_ead1a_row9_col5" class="data row9 col5" >0.0280</td>
+      <td id="T_ead1a_row9_col6" class="data row9 col6" >0.0164</td>
+      <td id="T_ead1a_row9_col7" class="data row9 col7" >0.0114</td>
+      <td id="T_ead1a_row9_col8" class="data row9 col8" >−0.515</td>
+      <td id="T_ead1a_row9_col9" class="data row9 col9" >−0.734</td>
     </tr>
     <tr>
-      <td id="T_321c9_row10_col0" class="data row10 col0" >σₙ</td>
-      <td id="T_321c9_row10_col1" class="data row10 col1" >0.1239</td>
-      <td id="T_321c9_row10_col2" class="data row10 col2" >0.1230</td>
-      <td id="T_321c9_row10_col3" class="data row10 col3" >0.0833</td>
-      <td id="T_321c9_row10_col4" class="data row10 col4" >0.0441</td>
-      <td id="T_321c9_row10_col5" class="data row10 col5" >0.0280</td>
-      <td id="T_321c9_row10_col6" class="data row10 col6" >0.0216</td>
-      <td id="T_321c9_row10_col7" class="data row10 col7" >0.0144</td>
-      <td id="T_321c9_row10_col8" class="data row10 col8" >−0.568</td>
-      <td id="T_321c9_row10_col9" class="data row10 col9" >−0.522</td>
+      <td id="T_ead1a_row10_col0" class="data row10 col0" >σₙ</td>
+      <td id="T_ead1a_row10_col1" class="data row10 col1" >0.1239</td>
+      <td id="T_ead1a_row10_col2" class="data row10 col2" >0.1230</td>
+      <td id="T_ead1a_row10_col3" class="data row10 col3" >0.0833</td>
+      <td id="T_ead1a_row10_col4" class="data row10 col4" >0.0441</td>
+      <td id="T_ead1a_row10_col5" class="data row10 col5" >0.0280</td>
+      <td id="T_ead1a_row10_col6" class="data row10 col6" >0.0216</td>
+      <td id="T_ead1a_row10_col7" class="data row10 col7" >0.0144</td>
+      <td id="T_ead1a_row10_col8" class="data row10 col8" >−0.568</td>
+      <td id="T_ead1a_row10_col9" class="data row10 col9" >−0.522</td>
     </tr>
   </tbody>
 </table>
@@ -1230,147 +1252,147 @@ table(coverage, digits=2, label="Parameter",
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [14]:</div><div class="bege-nb-output"><style type="text/css">
-#T_feaa6 td.col0 {
+#T_afca7 td.col0 {
   text-align: left;
 }
-#T_feaa6  th.col0 {
+#T_afca7  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_feaa6">
+<table id="T_afca7">
   <caption>Share of 95% intervals that contain the true value, by sample size T</caption>
   <thead>
     <tr>
-      <th id="T_feaa6_level0_col0" class="col_heading level0 col0" >Parameter</th>
-      <th id="T_feaa6_level0_col1" class="col_heading level0 col1" >500</th>
-      <th id="T_feaa6_level0_col2" class="col_heading level0 col2" >1,000</th>
-      <th id="T_feaa6_level0_col3" class="col_heading level0 col3" >2,000</th>
-      <th id="T_feaa6_level0_col4" class="col_heading level0 col4" >4,000</th>
-      <th id="T_feaa6_level0_col5" class="col_heading level0 col5" >8,000</th>
-      <th id="T_feaa6_level0_col6" class="col_heading level0 col6" >16,000</th>
-      <th id="T_feaa6_level0_col7" class="col_heading level0 col7" >32,000</th>
+      <th id="T_afca7_level0_col0" class="col_heading level0 col0" >Parameter</th>
+      <th id="T_afca7_level0_col1" class="col_heading level0 col1" >500</th>
+      <th id="T_afca7_level0_col2" class="col_heading level0 col2" >1,000</th>
+      <th id="T_afca7_level0_col3" class="col_heading level0 col3" >2,000</th>
+      <th id="T_afca7_level0_col4" class="col_heading level0 col4" >4,000</th>
+      <th id="T_afca7_level0_col5" class="col_heading level0 col5" >8,000</th>
+      <th id="T_afca7_level0_col6" class="col_heading level0 col6" >16,000</th>
+      <th id="T_afca7_level0_col7" class="col_heading level0 col7" >32,000</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_feaa6_row0_col0" class="data row0 col0" >c</td>
-      <td id="T_feaa6_row0_col1" class="data row0 col1" >1.00</td>
-      <td id="T_feaa6_row0_col2" class="data row0 col2" >1.00</td>
-      <td id="T_feaa6_row0_col3" class="data row0 col3" >0.88</td>
-      <td id="T_feaa6_row0_col4" class="data row0 col4" >1.00</td>
-      <td id="T_feaa6_row0_col5" class="data row0 col5" >1.00</td>
-      <td id="T_feaa6_row0_col6" class="data row0 col6" >1.00</td>
-      <td id="T_feaa6_row0_col7" class="data row0 col7" >1.00</td>
+      <td id="T_afca7_row0_col0" class="data row0 col0" >c</td>
+      <td id="T_afca7_row0_col1" class="data row0 col1" >1.00</td>
+      <td id="T_afca7_row0_col2" class="data row0 col2" >1.00</td>
+      <td id="T_afca7_row0_col3" class="data row0 col3" >0.86</td>
+      <td id="T_afca7_row0_col4" class="data row0 col4" >1.00</td>
+      <td id="T_afca7_row0_col5" class="data row0 col5" >1.00</td>
+      <td id="T_afca7_row0_col6" class="data row0 col6" >1.00</td>
+      <td id="T_afca7_row0_col7" class="data row0 col7" >1.00</td>
     </tr>
     <tr>
-      <td id="T_feaa6_row1_col0" class="data row1 col0" >p₀</td>
-      <td id="T_feaa6_row1_col1" class="data row1 col1" >0.67</td>
-      <td id="T_feaa6_row1_col2" class="data row1 col2" >0.60</td>
-      <td id="T_feaa6_row1_col3" class="data row1 col3" >0.62</td>
-      <td id="T_feaa6_row1_col4" class="data row1 col4" >1.00</td>
-      <td id="T_feaa6_row1_col5" class="data row1 col5" >1.00</td>
-      <td id="T_feaa6_row1_col6" class="data row1 col6" >1.00</td>
-      <td id="T_feaa6_row1_col7" class="data row1 col7" >0.80</td>
+      <td id="T_afca7_row1_col0" class="data row1 col0" >p₀</td>
+      <td id="T_afca7_row1_col1" class="data row1 col1" >0.67</td>
+      <td id="T_afca7_row1_col2" class="data row1 col2" >0.60</td>
+      <td id="T_afca7_row1_col3" class="data row1 col3" >0.71</td>
+      <td id="T_afca7_row1_col4" class="data row1 col4" >1.00</td>
+      <td id="T_afca7_row1_col5" class="data row1 col5" >1.00</td>
+      <td id="T_afca7_row1_col6" class="data row1 col6" >1.00</td>
+      <td id="T_afca7_row1_col7" class="data row1 col7" >0.80</td>
     </tr>
     <tr>
-      <td id="T_feaa6_row2_col0" class="data row2 col0" >n₀</td>
-      <td id="T_feaa6_row2_col1" class="data row2 col1" >0.33</td>
-      <td id="T_feaa6_row2_col2" class="data row2 col2" >0.60</td>
-      <td id="T_feaa6_row2_col3" class="data row2 col3" >0.75</td>
-      <td id="T_feaa6_row2_col4" class="data row2 col4" >0.88</td>
-      <td id="T_feaa6_row2_col5" class="data row2 col5" >1.00</td>
-      <td id="T_feaa6_row2_col6" class="data row2 col6" >0.89</td>
-      <td id="T_feaa6_row2_col7" class="data row2 col7" >1.00</td>
+      <td id="T_afca7_row2_col0" class="data row2 col0" >n₀</td>
+      <td id="T_afca7_row2_col1" class="data row2 col1" >0.33</td>
+      <td id="T_afca7_row2_col2" class="data row2 col2" >0.60</td>
+      <td id="T_afca7_row2_col3" class="data row2 col3" >0.71</td>
+      <td id="T_afca7_row2_col4" class="data row2 col4" >0.88</td>
+      <td id="T_afca7_row2_col5" class="data row2 col5" >1.00</td>
+      <td id="T_afca7_row2_col6" class="data row2 col6" >0.89</td>
+      <td id="T_afca7_row2_col7" class="data row2 col7" >1.00</td>
     </tr>
     <tr>
-      <td id="T_feaa6_row3_col0" class="data row3 col0" >ρₚ</td>
-      <td id="T_feaa6_row3_col1" class="data row3 col1" >0.67</td>
-      <td id="T_feaa6_row3_col2" class="data row3 col2" >0.60</td>
-      <td id="T_feaa6_row3_col3" class="data row3 col3" >0.88</td>
-      <td id="T_feaa6_row3_col4" class="data row3 col4" >0.88</td>
-      <td id="T_feaa6_row3_col5" class="data row3 col5" >1.00</td>
-      <td id="T_feaa6_row3_col6" class="data row3 col6" >1.00</td>
-      <td id="T_feaa6_row3_col7" class="data row3 col7" >0.80</td>
+      <td id="T_afca7_row3_col0" class="data row3 col0" >ρₚ</td>
+      <td id="T_afca7_row3_col1" class="data row3 col1" >0.67</td>
+      <td id="T_afca7_row3_col2" class="data row3 col2" >0.60</td>
+      <td id="T_afca7_row3_col3" class="data row3 col3" >0.86</td>
+      <td id="T_afca7_row3_col4" class="data row3 col4" >0.88</td>
+      <td id="T_afca7_row3_col5" class="data row3 col5" >1.00</td>
+      <td id="T_afca7_row3_col6" class="data row3 col6" >1.00</td>
+      <td id="T_afca7_row3_col7" class="data row3 col7" >0.80</td>
     </tr>
     <tr>
-      <td id="T_feaa6_row4_col0" class="data row4 col0" >ρₙ</td>
-      <td id="T_feaa6_row4_col1" class="data row4 col1" >0.67</td>
-      <td id="T_feaa6_row4_col2" class="data row4 col2" >0.60</td>
-      <td id="T_feaa6_row4_col3" class="data row4 col3" >1.00</td>
-      <td id="T_feaa6_row4_col4" class="data row4 col4" >0.88</td>
-      <td id="T_feaa6_row4_col5" class="data row4 col5" >1.00</td>
-      <td id="T_feaa6_row4_col6" class="data row4 col6" >1.00</td>
-      <td id="T_feaa6_row4_col7" class="data row4 col7" >1.00</td>
+      <td id="T_afca7_row4_col0" class="data row4 col0" >ρₙ</td>
+      <td id="T_afca7_row4_col1" class="data row4 col1" >0.67</td>
+      <td id="T_afca7_row4_col2" class="data row4 col2" >0.60</td>
+      <td id="T_afca7_row4_col3" class="data row4 col3" >1.00</td>
+      <td id="T_afca7_row4_col4" class="data row4 col4" >0.88</td>
+      <td id="T_afca7_row4_col5" class="data row4 col5" >1.00</td>
+      <td id="T_afca7_row4_col6" class="data row4 col6" >1.00</td>
+      <td id="T_afca7_row4_col7" class="data row4 col7" >1.00</td>
     </tr>
     <tr>
-      <td id="T_feaa6_row5_col0" class="data row5 col0" >φₚ⁺</td>
-      <td id="T_feaa6_row5_col1" class="data row5 col1" >1.00</td>
-      <td id="T_feaa6_row5_col2" class="data row5 col2" >0.80</td>
-      <td id="T_feaa6_row5_col3" class="data row5 col3" >1.00</td>
-      <td id="T_feaa6_row5_col4" class="data row5 col4" >1.00</td>
-      <td id="T_feaa6_row5_col5" class="data row5 col5" >1.00</td>
-      <td id="T_feaa6_row5_col6" class="data row5 col6" >1.00</td>
-      <td id="T_feaa6_row5_col7" class="data row5 col7" >1.00</td>
+      <td id="T_afca7_row5_col0" class="data row5 col0" >φₚ⁺</td>
+      <td id="T_afca7_row5_col1" class="data row5 col1" >1.00</td>
+      <td id="T_afca7_row5_col2" class="data row5 col2" >0.80</td>
+      <td id="T_afca7_row5_col3" class="data row5 col3" >1.00</td>
+      <td id="T_afca7_row5_col4" class="data row5 col4" >1.00</td>
+      <td id="T_afca7_row5_col5" class="data row5 col5" >1.00</td>
+      <td id="T_afca7_row5_col6" class="data row5 col6" >1.00</td>
+      <td id="T_afca7_row5_col7" class="data row5 col7" >1.00</td>
     </tr>
     <tr>
-      <td id="T_feaa6_row6_col0" class="data row6 col0" >φₚ⁻</td>
-      <td id="T_feaa6_row6_col1" class="data row6 col1" >0.33</td>
-      <td id="T_feaa6_row6_col2" class="data row6 col2" >0.80</td>
-      <td id="T_feaa6_row6_col3" class="data row6 col3" >1.00</td>
-      <td id="T_feaa6_row6_col4" class="data row6 col4" >1.00</td>
-      <td id="T_feaa6_row6_col5" class="data row6 col5" >0.89</td>
-      <td id="T_feaa6_row6_col6" class="data row6 col6" >1.00</td>
-      <td id="T_feaa6_row6_col7" class="data row6 col7" >1.00</td>
+      <td id="T_afca7_row6_col0" class="data row6 col0" >φₚ⁻</td>
+      <td id="T_afca7_row6_col1" class="data row6 col1" >0.33</td>
+      <td id="T_afca7_row6_col2" class="data row6 col2" >0.80</td>
+      <td id="T_afca7_row6_col3" class="data row6 col3" >1.00</td>
+      <td id="T_afca7_row6_col4" class="data row6 col4" >1.00</td>
+      <td id="T_afca7_row6_col5" class="data row6 col5" >0.89</td>
+      <td id="T_afca7_row6_col6" class="data row6 col6" >1.00</td>
+      <td id="T_afca7_row6_col7" class="data row6 col7" >1.00</td>
     </tr>
     <tr>
-      <td id="T_feaa6_row7_col0" class="data row7 col0" >φₙ⁺</td>
-      <td id="T_feaa6_row7_col1" class="data row7 col1" >1.00</td>
-      <td id="T_feaa6_row7_col2" class="data row7 col2" >0.80</td>
-      <td id="T_feaa6_row7_col3" class="data row7 col3" >0.75</td>
-      <td id="T_feaa6_row7_col4" class="data row7 col4" >0.88</td>
-      <td id="T_feaa6_row7_col5" class="data row7 col5" >1.00</td>
-      <td id="T_feaa6_row7_col6" class="data row7 col6" >1.00</td>
-      <td id="T_feaa6_row7_col7" class="data row7 col7" >1.00</td>
+      <td id="T_afca7_row7_col0" class="data row7 col0" >φₙ⁺</td>
+      <td id="T_afca7_row7_col1" class="data row7 col1" >1.00</td>
+      <td id="T_afca7_row7_col2" class="data row7 col2" >0.80</td>
+      <td id="T_afca7_row7_col3" class="data row7 col3" >0.71</td>
+      <td id="T_afca7_row7_col4" class="data row7 col4" >0.88</td>
+      <td id="T_afca7_row7_col5" class="data row7 col5" >1.00</td>
+      <td id="T_afca7_row7_col6" class="data row7 col6" >1.00</td>
+      <td id="T_afca7_row7_col7" class="data row7 col7" >1.00</td>
     </tr>
     <tr>
-      <td id="T_feaa6_row8_col0" class="data row8 col0" >φₙ⁻</td>
-      <td id="T_feaa6_row8_col1" class="data row8 col1" >1.00</td>
-      <td id="T_feaa6_row8_col2" class="data row8 col2" >0.80</td>
-      <td id="T_feaa6_row8_col3" class="data row8 col3" >1.00</td>
-      <td id="T_feaa6_row8_col4" class="data row8 col4" >1.00</td>
-      <td id="T_feaa6_row8_col5" class="data row8 col5" >1.00</td>
-      <td id="T_feaa6_row8_col6" class="data row8 col6" >1.00</td>
-      <td id="T_feaa6_row8_col7" class="data row8 col7" >1.00</td>
+      <td id="T_afca7_row8_col0" class="data row8 col0" >φₙ⁻</td>
+      <td id="T_afca7_row8_col1" class="data row8 col1" >1.00</td>
+      <td id="T_afca7_row8_col2" class="data row8 col2" >0.80</td>
+      <td id="T_afca7_row8_col3" class="data row8 col3" >1.00</td>
+      <td id="T_afca7_row8_col4" class="data row8 col4" >1.00</td>
+      <td id="T_afca7_row8_col5" class="data row8 col5" >1.00</td>
+      <td id="T_afca7_row8_col6" class="data row8 col6" >1.00</td>
+      <td id="T_afca7_row8_col7" class="data row8 col7" >1.00</td>
     </tr>
     <tr>
-      <td id="T_feaa6_row9_col0" class="data row9 col0" >σₚ</td>
-      <td id="T_feaa6_row9_col1" class="data row9 col1" >1.00</td>
-      <td id="T_feaa6_row9_col2" class="data row9 col2" >1.00</td>
-      <td id="T_feaa6_row9_col3" class="data row9 col3" >0.75</td>
-      <td id="T_feaa6_row9_col4" class="data row9 col4" >0.75</td>
-      <td id="T_feaa6_row9_col5" class="data row9 col5" >0.89</td>
-      <td id="T_feaa6_row9_col6" class="data row9 col6" >0.89</td>
-      <td id="T_feaa6_row9_col7" class="data row9 col7" >1.00</td>
+      <td id="T_afca7_row9_col0" class="data row9 col0" >σₚ</td>
+      <td id="T_afca7_row9_col1" class="data row9 col1" >1.00</td>
+      <td id="T_afca7_row9_col2" class="data row9 col2" >1.00</td>
+      <td id="T_afca7_row9_col3" class="data row9 col3" >0.71</td>
+      <td id="T_afca7_row9_col4" class="data row9 col4" >0.75</td>
+      <td id="T_afca7_row9_col5" class="data row9 col5" >0.89</td>
+      <td id="T_afca7_row9_col6" class="data row9 col6" >0.89</td>
+      <td id="T_afca7_row9_col7" class="data row9 col7" >1.00</td>
     </tr>
     <tr>
-      <td id="T_feaa6_row10_col0" class="data row10 col0" >σₙ</td>
-      <td id="T_feaa6_row10_col1" class="data row10 col1" >0.67</td>
-      <td id="T_feaa6_row10_col2" class="data row10 col2" >1.00</td>
-      <td id="T_feaa6_row10_col3" class="data row10 col3" >0.62</td>
-      <td id="T_feaa6_row10_col4" class="data row10 col4" >1.00</td>
-      <td id="T_feaa6_row10_col5" class="data row10 col5" >1.00</td>
-      <td id="T_feaa6_row10_col6" class="data row10 col6" >0.78</td>
-      <td id="T_feaa6_row10_col7" class="data row10 col7" >1.00</td>
+      <td id="T_afca7_row10_col0" class="data row10 col0" >σₙ</td>
+      <td id="T_afca7_row10_col1" class="data row10 col1" >0.67</td>
+      <td id="T_afca7_row10_col2" class="data row10 col2" >1.00</td>
+      <td id="T_afca7_row10_col3" class="data row10 col3" >0.71</td>
+      <td id="T_afca7_row10_col4" class="data row10 col4" >1.00</td>
+      <td id="T_afca7_row10_col5" class="data row10 col5" >1.00</td>
+      <td id="T_afca7_row10_col6" class="data row10 col6" >0.78</td>
+      <td id="T_afca7_row10_col7" class="data row10 col7" >1.00</td>
     </tr>
     <tr>
-      <td id="T_feaa6_row11_col0" class="data row11 col0" >All parameters</td>
-      <td id="T_feaa6_row11_col1" class="data row11 col1" >0.76</td>
-      <td id="T_feaa6_row11_col2" class="data row11 col2" >0.78</td>
-      <td id="T_feaa6_row11_col3" class="data row11 col3" >0.84</td>
-      <td id="T_feaa6_row11_col4" class="data row11 col4" >0.93</td>
-      <td id="T_feaa6_row11_col5" class="data row11 col5" >0.98</td>
-      <td id="T_feaa6_row11_col6" class="data row11 col6" >0.96</td>
-      <td id="T_feaa6_row11_col7" class="data row11 col7" >0.96</td>
+      <td id="T_afca7_row11_col0" class="data row11 col0" >All parameters</td>
+      <td id="T_afca7_row11_col1" class="data row11 col1" >0.76</td>
+      <td id="T_afca7_row11_col2" class="data row11 col2" >0.78</td>
+      <td id="T_afca7_row11_col3" class="data row11 col3" >0.84</td>
+      <td id="T_afca7_row11_col4" class="data row11 col4" >0.93</td>
+      <td id="T_afca7_row11_col5" class="data row11 col5" >0.98</td>
+      <td id="T_afca7_row11_col6" class="data row11 col6" >0.96</td>
+      <td id="T_afca7_row11_col7" class="data row11 col7" >0.96</td>
     </tr>
   </tbody>
 </table>
@@ -1400,137 +1422,137 @@ table(ratio.rename(index=SYMBOL), digits=2, label="Parameter",
 
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [15]:</div><div class="bege-nb-output"><style type="text/css">
-#T_1e800 td.col0 {
+#T_db63b td.col0 {
   text-align: left;
 }
-#T_1e800  th.col0 {
+#T_db63b  th.col0 {
   text-align: left;
 }
 </style>
-<table id="T_1e800">
+<table id="T_db63b">
   <caption>Mean standard error divided by RMSE, by sample size T</caption>
   <thead>
     <tr>
-      <th id="T_1e800_level0_col0" class="col_heading level0 col0" >Parameter</th>
-      <th id="T_1e800_level0_col1" class="col_heading level0 col1" >500</th>
-      <th id="T_1e800_level0_col2" class="col_heading level0 col2" >1,000</th>
-      <th id="T_1e800_level0_col3" class="col_heading level0 col3" >2,000</th>
-      <th id="T_1e800_level0_col4" class="col_heading level0 col4" >4,000</th>
-      <th id="T_1e800_level0_col5" class="col_heading level0 col5" >8,000</th>
-      <th id="T_1e800_level0_col6" class="col_heading level0 col6" >16,000</th>
-      <th id="T_1e800_level0_col7" class="col_heading level0 col7" >32,000</th>
+      <th id="T_db63b_level0_col0" class="col_heading level0 col0" >Parameter</th>
+      <th id="T_db63b_level0_col1" class="col_heading level0 col1" >500</th>
+      <th id="T_db63b_level0_col2" class="col_heading level0 col2" >1,000</th>
+      <th id="T_db63b_level0_col3" class="col_heading level0 col3" >2,000</th>
+      <th id="T_db63b_level0_col4" class="col_heading level0 col4" >4,000</th>
+      <th id="T_db63b_level0_col5" class="col_heading level0 col5" >8,000</th>
+      <th id="T_db63b_level0_col6" class="col_heading level0 col6" >16,000</th>
+      <th id="T_db63b_level0_col7" class="col_heading level0 col7" >32,000</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_1e800_row0_col0" class="data row0 col0" >c</td>
-      <td id="T_1e800_row0_col1" class="data row0 col1" >1.01</td>
-      <td id="T_1e800_row0_col2" class="data row0 col2" >1.30</td>
-      <td id="T_1e800_row0_col3" class="data row0 col3" >0.90</td>
-      <td id="T_1e800_row0_col4" class="data row0 col4" >0.86</td>
-      <td id="T_1e800_row0_col5" class="data row0 col5" >1.31</td>
-      <td id="T_1e800_row0_col6" class="data row0 col6" >0.85</td>
-      <td id="T_1e800_row0_col7" class="data row0 col7" >0.82</td>
+      <td id="T_db63b_row0_col0" class="data row0 col0" >c</td>
+      <td id="T_db63b_row0_col1" class="data row0 col1" >1.01</td>
+      <td id="T_db63b_row0_col2" class="data row0 col2" >1.30</td>
+      <td id="T_db63b_row0_col3" class="data row0 col3" >0.90</td>
+      <td id="T_db63b_row0_col4" class="data row0 col4" >0.86</td>
+      <td id="T_db63b_row0_col5" class="data row0 col5" >1.31</td>
+      <td id="T_db63b_row0_col6" class="data row0 col6" >0.85</td>
+      <td id="T_db63b_row0_col7" class="data row0 col7" >0.82</td>
     </tr>
     <tr>
-      <td id="T_1e800_row1_col0" class="data row1 col0" >p₀</td>
-      <td id="T_1e800_row1_col1" class="data row1 col1" >0.25</td>
-      <td id="T_1e800_row1_col2" class="data row1 col2" >0.23</td>
-      <td id="T_1e800_row1_col3" class="data row1 col3" >0.57</td>
-      <td id="T_1e800_row1_col4" class="data row1 col4" >0.81</td>
-      <td id="T_1e800_row1_col5" class="data row1 col5" >1.22</td>
-      <td id="T_1e800_row1_col6" class="data row1 col6" >1.65</td>
-      <td id="T_1e800_row1_col7" class="data row1 col7" >1.14</td>
+      <td id="T_db63b_row1_col0" class="data row1 col0" >p₀</td>
+      <td id="T_db63b_row1_col1" class="data row1 col1" >0.25</td>
+      <td id="T_db63b_row1_col2" class="data row1 col2" >0.23</td>
+      <td id="T_db63b_row1_col3" class="data row1 col3" >0.62</td>
+      <td id="T_db63b_row1_col4" class="data row1 col4" >0.81</td>
+      <td id="T_db63b_row1_col5" class="data row1 col5" >1.22</td>
+      <td id="T_db63b_row1_col6" class="data row1 col6" >1.64</td>
+      <td id="T_db63b_row1_col7" class="data row1 col7" >1.14</td>
     </tr>
     <tr>
-      <td id="T_1e800_row2_col0" class="data row2 col0" >n₀</td>
-      <td id="T_1e800_row2_col1" class="data row2 col1" >0.52</td>
-      <td id="T_1e800_row2_col2" class="data row2 col2" >0.34</td>
-      <td id="T_1e800_row2_col3" class="data row2 col3" >0.51</td>
-      <td id="T_1e800_row2_col4" class="data row2 col4" >0.86</td>
-      <td id="T_1e800_row2_col5" class="data row2 col5" >0.85</td>
-      <td id="T_1e800_row2_col6" class="data row2 col6" >0.91</td>
-      <td id="T_1e800_row2_col7" class="data row2 col7" >1.67</td>
+      <td id="T_db63b_row2_col0" class="data row2 col0" >n₀</td>
+      <td id="T_db63b_row2_col1" class="data row2 col1" >0.52</td>
+      <td id="T_db63b_row2_col2" class="data row2 col2" >0.34</td>
+      <td id="T_db63b_row2_col3" class="data row2 col3" >0.30</td>
+      <td id="T_db63b_row2_col4" class="data row2 col4" >0.86</td>
+      <td id="T_db63b_row2_col5" class="data row2 col5" >0.85</td>
+      <td id="T_db63b_row2_col6" class="data row2 col6" >0.91</td>
+      <td id="T_db63b_row2_col7" class="data row2 col7" >1.64</td>
     </tr>
     <tr>
-      <td id="T_1e800_row3_col0" class="data row3 col0" >ρₚ</td>
-      <td id="T_1e800_row3_col1" class="data row3 col1" >0.34</td>
-      <td id="T_1e800_row3_col2" class="data row3 col2" >0.33</td>
-      <td id="T_1e800_row3_col3" class="data row3 col3" >0.88</td>
-      <td id="T_1e800_row3_col4" class="data row3 col4" >0.97</td>
-      <td id="T_1e800_row3_col5" class="data row3 col5" >1.37</td>
-      <td id="T_1e800_row3_col6" class="data row3 col6" >2.01</td>
-      <td id="T_1e800_row3_col7" class="data row3 col7" >1.13</td>
+      <td id="T_db63b_row3_col0" class="data row3 col0" >ρₚ</td>
+      <td id="T_db63b_row3_col1" class="data row3 col1" >0.34</td>
+      <td id="T_db63b_row3_col2" class="data row3 col2" >0.33</td>
+      <td id="T_db63b_row3_col3" class="data row3 col3" >0.90</td>
+      <td id="T_db63b_row3_col4" class="data row3 col4" >0.97</td>
+      <td id="T_db63b_row3_col5" class="data row3 col5" >1.37</td>
+      <td id="T_db63b_row3_col6" class="data row3 col6" >1.99</td>
+      <td id="T_db63b_row3_col7" class="data row3 col7" >1.13</td>
     </tr>
     <tr>
-      <td id="T_1e800_row4_col0" class="data row4 col0" >ρₙ</td>
-      <td id="T_1e800_row4_col1" class="data row4 col1" >0.57</td>
-      <td id="T_1e800_row4_col2" class="data row4 col2" >0.62</td>
-      <td id="T_1e800_row4_col3" class="data row4 col3" >1.69</td>
-      <td id="T_1e800_row4_col4" class="data row4 col4" >1.51</td>
-      <td id="T_1e800_row4_col5" class="data row4 col5" >1.36</td>
-      <td id="T_1e800_row4_col6" class="data row4 col6" >2.15</td>
-      <td id="T_1e800_row4_col7" class="data row4 col7" >2.40</td>
+      <td id="T_db63b_row4_col0" class="data row4 col0" >ρₙ</td>
+      <td id="T_db63b_row4_col1" class="data row4 col1" >0.57</td>
+      <td id="T_db63b_row4_col2" class="data row4 col2" >0.62</td>
+      <td id="T_db63b_row4_col3" class="data row4 col3" >1.68</td>
+      <td id="T_db63b_row4_col4" class="data row4 col4" >1.51</td>
+      <td id="T_db63b_row4_col5" class="data row4 col5" >1.36</td>
+      <td id="T_db63b_row4_col6" class="data row4 col6" >2.14</td>
+      <td id="T_db63b_row4_col7" class="data row4 col7" >2.36</td>
     </tr>
     <tr>
-      <td id="T_1e800_row5_col0" class="data row5 col0" >φₚ⁺</td>
-      <td id="T_1e800_row5_col1" class="data row5 col1" >0.73</td>
-      <td id="T_1e800_row5_col2" class="data row5 col2" >1.12</td>
-      <td id="T_1e800_row5_col3" class="data row5 col3" >0.92</td>
-      <td id="T_1e800_row5_col4" class="data row5 col4" >1.04</td>
-      <td id="T_1e800_row5_col5" class="data row5 col5" >1.35</td>
-      <td id="T_1e800_row5_col6" class="data row5 col6" >1.21</td>
-      <td id="T_1e800_row5_col7" class="data row5 col7" >1.24</td>
+      <td id="T_db63b_row5_col0" class="data row5 col0" >φₚ⁺</td>
+      <td id="T_db63b_row5_col1" class="data row5 col1" >0.73</td>
+      <td id="T_db63b_row5_col2" class="data row5 col2" >1.12</td>
+      <td id="T_db63b_row5_col3" class="data row5 col3" >0.92</td>
+      <td id="T_db63b_row5_col4" class="data row5 col4" >1.04</td>
+      <td id="T_db63b_row5_col5" class="data row5 col5" >1.34</td>
+      <td id="T_db63b_row5_col6" class="data row5 col6" >1.20</td>
+      <td id="T_db63b_row5_col7" class="data row5 col7" >1.24</td>
     </tr>
     <tr>
-      <td id="T_1e800_row6_col0" class="data row6 col0" >φₚ⁻</td>
-      <td id="T_1e800_row6_col1" class="data row6 col1" >0.58</td>
-      <td id="T_1e800_row6_col2" class="data row6 col2" >1.07</td>
-      <td id="T_1e800_row6_col3" class="data row6 col3" >1.14</td>
-      <td id="T_1e800_row6_col4" class="data row6 col4" >2.35</td>
-      <td id="T_1e800_row6_col5" class="data row6 col5" >1.01</td>
-      <td id="T_1e800_row6_col6" class="data row6 col6" >1.64</td>
-      <td id="T_1e800_row6_col7" class="data row6 col7" >1.21</td>
+      <td id="T_db63b_row6_col0" class="data row6 col0" >φₚ⁻</td>
+      <td id="T_db63b_row6_col1" class="data row6 col1" >0.58</td>
+      <td id="T_db63b_row6_col2" class="data row6 col2" >1.07</td>
+      <td id="T_db63b_row6_col3" class="data row6 col3" >1.09</td>
+      <td id="T_db63b_row6_col4" class="data row6 col4" >2.35</td>
+      <td id="T_db63b_row6_col5" class="data row6 col5" >1.01</td>
+      <td id="T_db63b_row6_col6" class="data row6 col6" >1.63</td>
+      <td id="T_db63b_row6_col7" class="data row6 col7" >1.21</td>
     </tr>
     <tr>
-      <td id="T_1e800_row7_col0" class="data row7 col0" >φₙ⁺</td>
-      <td id="T_1e800_row7_col1" class="data row7 col1" >0.95</td>
-      <td id="T_1e800_row7_col2" class="data row7 col2" >0.95</td>
-      <td id="T_1e800_row7_col3" class="data row7 col3" >0.84</td>
-      <td id="T_1e800_row7_col4" class="data row7 col4" >1.03</td>
-      <td id="T_1e800_row7_col5" class="data row7 col5" >1.56</td>
-      <td id="T_1e800_row7_col6" class="data row7 col6" >1.22</td>
-      <td id="T_1e800_row7_col7" class="data row7 col7" >2.16</td>
+      <td id="T_db63b_row7_col0" class="data row7 col0" >φₙ⁺</td>
+      <td id="T_db63b_row7_col1" class="data row7 col1" >0.95</td>
+      <td id="T_db63b_row7_col2" class="data row7 col2" >0.95</td>
+      <td id="T_db63b_row7_col3" class="data row7 col3" >0.81</td>
+      <td id="T_db63b_row7_col4" class="data row7 col4" >1.03</td>
+      <td id="T_db63b_row7_col5" class="data row7 col5" >1.56</td>
+      <td id="T_db63b_row7_col6" class="data row7 col6" >1.21</td>
+      <td id="T_db63b_row7_col7" class="data row7 col7" >2.14</td>
     </tr>
     <tr>
-      <td id="T_1e800_row8_col0" class="data row8 col0" >φₙ⁻</td>
-      <td id="T_1e800_row8_col1" class="data row8 col1" >0.79</td>
-      <td id="T_1e800_row8_col2" class="data row8 col2" >1.02</td>
-      <td id="T_1e800_row8_col3" class="data row8 col3" >1.31</td>
-      <td id="T_1e800_row8_col4" class="data row8 col4" >1.99</td>
-      <td id="T_1e800_row8_col5" class="data row8 col5" >1.00</td>
-      <td id="T_1e800_row8_col6" class="data row8 col6" >1.17</td>
-      <td id="T_1e800_row8_col7" class="data row8 col7" >1.46</td>
+      <td id="T_db63b_row8_col0" class="data row8 col0" >φₙ⁻</td>
+      <td id="T_db63b_row8_col1" class="data row8 col1" >0.79</td>
+      <td id="T_db63b_row8_col2" class="data row8 col2" >1.02</td>
+      <td id="T_db63b_row8_col3" class="data row8 col3" >1.11</td>
+      <td id="T_db63b_row8_col4" class="data row8 col4" >1.99</td>
+      <td id="T_db63b_row8_col5" class="data row8 col5" >1.00</td>
+      <td id="T_db63b_row8_col6" class="data row8 col6" >1.17</td>
+      <td id="T_db63b_row8_col7" class="data row8 col7" >1.45</td>
     </tr>
     <tr>
-      <td id="T_1e800_row9_col0" class="data row9 col0" >σₚ</td>
-      <td id="T_1e800_row9_col1" class="data row9 col1" >1.03</td>
-      <td id="T_1e800_row9_col2" class="data row9 col2" >0.82</td>
-      <td id="T_1e800_row9_col3" class="data row9 col3" >0.57</td>
-      <td id="T_1e800_row9_col4" class="data row9 col4" >0.75</td>
-      <td id="T_1e800_row9_col5" class="data row9 col5" >0.86</td>
-      <td id="T_1e800_row9_col6" class="data row9 col6" >0.87</td>
-      <td id="T_1e800_row9_col7" class="data row9 col7" >1.10</td>
+      <td id="T_db63b_row9_col0" class="data row9 col0" >σₚ</td>
+      <td id="T_db63b_row9_col1" class="data row9 col1" >1.03</td>
+      <td id="T_db63b_row9_col2" class="data row9 col2" >0.82</td>
+      <td id="T_db63b_row9_col3" class="data row9 col3" >0.51</td>
+      <td id="T_db63b_row9_col4" class="data row9 col4" >0.74</td>
+      <td id="T_db63b_row9_col5" class="data row9 col5" >0.86</td>
+      <td id="T_db63b_row9_col6" class="data row9 col6" >0.87</td>
+      <td id="T_db63b_row9_col7" class="data row9 col7" >1.10</td>
     </tr>
     <tr>
-      <td id="T_1e800_row10_col0" class="data row10 col0" >σₙ</td>
-      <td id="T_1e800_row10_col1" class="data row10 col1" >0.70</td>
-      <td id="T_1e800_row10_col2" class="data row10 col2" >0.55</td>
-      <td id="T_1e800_row10_col3" class="data row10 col3" >0.59</td>
-      <td id="T_1e800_row10_col4" class="data row10 col4" >1.04</td>
-      <td id="T_1e800_row10_col5" class="data row10 col5" >1.09</td>
-      <td id="T_1e800_row10_col6" class="data row10 col6" >0.82</td>
-      <td id="T_1e800_row10_col7" class="data row10 col7" >1.04</td>
+      <td id="T_db63b_row10_col0" class="data row10 col0" >σₙ</td>
+      <td id="T_db63b_row10_col1" class="data row10 col1" >0.70</td>
+      <td id="T_db63b_row10_col2" class="data row10 col2" >0.55</td>
+      <td id="T_db63b_row10_col3" class="data row10 col3" >0.61</td>
+      <td id="T_db63b_row10_col4" class="data row10 col4" >1.04</td>
+      <td id="T_db63b_row10_col5" class="data row10 col5" >1.09</td>
+      <td id="T_db63b_row10_col6" class="data row10 col6" >0.82</td>
+      <td id="T_db63b_row10_col7" class="data row10 col7" >1.04</td>
     </tr>
   </tbody>
 </table>
@@ -1547,8 +1569,9 @@ The bias of the shape intercepts $p_0$ and $n_0$, the largest at small T,
 falls from about 0.2 to below 0.02, and the RMSE of every parameter falls
 roughly like $T^{-1/2}$ or faster.
 
-Below T = 4,000 several fits put an intercept or a loading on a bound of the
-search region, usually zero, and report no standard errors, so small-sample
+Below T = 4,000 several fits put an intercept or a loading on the boundary
+of the parameter space, zero, and report no standard errors (one more, at
+T = 2,000, has an observation too close to the branch point), so small-sample
 coverage refers to the remaining fits and is low. From T = 4,000 on, pooled
 coverage is between 0.93 and 0.98. For several persistence and loading
 parameters the standard errors exceed the RMSE, so their intervals are, if

@@ -165,8 +165,8 @@ such a replication with ten local searches (`--n-starts 10`). Here every
 fit ended above the truth, so none was rerun.
 
 The column "With s.e." counts fits that report robust standard errors. The
-package declines to compute them when an estimate sits on a bound of the
-search region, which is common in small samples, or when an observation
+package declines to compute them when an estimate sits on the boundary of
+the parameter space, which is common in small samples, or when an observation
 lies within $10^{-5}$ conditional volatilities of the density's branch
 point $x=0$, where finite differences are unreliable. The chance of the
 latter grows with T.
@@ -190,7 +190,9 @@ table(check, digits=0, label="T",
 
 Thin gray lines follow each replication as its sample grows, the blue line
 is the median across replications, and the dashed line is the true value.
-The horizontal axis is logarithmic.
+The horizontal axis is logarithmic. Where a few small-sample estimates lie so
+far out that they would flatten the rest of a panel, the panel is cut and
+triangles at its edge mark those estimates.
 """)
     code(f"""
 from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter, NullLocator
@@ -203,6 +205,16 @@ def size_axis(ax):
     ax.xaxis.set_minor_locator(NullLocator())
 
 
+def vertical_range(values, true_value):
+    \"\"\"Cut a panel only when a few outliers would flatten the other estimates.\"\"\"
+    low, high = np.percentile(values, [5, 95])
+    low, high = min(low, true_value), max(high, true_value)
+    if values.max() - values.min() <= 3 * (high - low):
+        return None
+    pad = 0.3 * (high - low)
+    return low - pad, high + pad
+
+
 nrows = -(-len(names) // {ncols})
 fig, axes = plt.subplots(nrows, {ncols}, figsize=(9.5, 2.3 * nrows + 0.4),
                          layout="constrained", sharex=True)
@@ -213,14 +225,24 @@ for ax, name in zip(axes.ravel(), names):
     median = block.groupby("nobs").estimate.median()
     ax.plot(median.index, median, color=BLUE, lw=1.6, marker="o", ms=3.5, label="Median estimate")
     ax.axhline(settings["truth"][name], color=MUTED, lw=1.1, ls=DASHED, label="True value")
+    span = vertical_range(block.estimate.to_numpy(), settings["truth"][name])
+    if span is not None:
+        ax.set_ylim(*span)
+        for side, marker in ((0, "v"), (1, "^")):
+            out = block[block.estimate < span[0]] if side == 0 else block[block.estimate > span[1]]
+            ax.scatter(out.nobs, np.full(len(out), span[side]), marker=marker, s=22, color=GRAY,
+                       clip_on=False, zorder=3, label="Estimate off the scale")
     ax.set_title(TEX[name], loc="left")
     size_axis(ax)
 for ax in axes[-1]:
     ax.set_xlabel("Observations T")
 for ax in axes.ravel()[len(names):]:
     ax.axis("off")
-handles, labels = axes.ravel()[0].get_legend_handles_labels()
-fig.legend(handles, labels, loc="outside lower center", ncols=2)
+legend = {{}}
+for ax in axes.ravel():
+    for handle, label in zip(*ax.get_legend_handles_labels()):
+        legend.setdefault(label, handle)
+fig.legend(legend.values(), legend.keys(), loc="outside lower center", ncols=len(legend))
 plt.show()
 """)
     md("""
@@ -493,9 +515,11 @@ table(implied.rename(index=str.capitalize), digits=4, label="Moment",
 ## What the study shows
 
 Every fit converged and ended above the log likelihood at the truth. Bias
-and RMSE fall steadily as T grows. At T = 250 a few fits end far from the
-truth, some on a bound of the search region, which inflates the
-small-sample RMSE and steepens the slopes fitted over all T. From
+and RMSE fall steadily as T grows. At T = 250 two fits end far from the
+truth, with one shape in the dozens or above: a gamma component with a large
+shape is close to normal, and 250 observations cannot tell it from a moderate
+shape. These fits inflate the small-sample RMSE and steepen the slopes fitted
+over all T. From
 T = 5,000 on, the RMSE of every parameter falls at close to the
 $T^{-1/2}$ rate.
 
@@ -667,8 +691,9 @@ The bias of the shape intercepts $p_0$ and $n_0$, the largest at small T,
 falls from about 0.2 to below 0.02, and the RMSE of every parameter falls
 roughly like $T^{-1/2}$ or faster.
 
-Below T = 4,000 several fits put an intercept or a loading on a bound of the
-search region, usually zero, and report no standard errors, so small-sample
+Below T = 4,000 several fits put an intercept or a loading on the boundary
+of the parameter space, zero, and report no standard errors (one more, at
+T = 2,000, has an observation too close to the branch point), so small-sample
 coverage refers to the remaining fits and is low. From T = 4,000 on, pooled
 coverage is between 0.93 and 0.98. For several persistence and loading
 parameters the standard errors exceed the RMSE, so their intervals are, if
