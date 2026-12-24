@@ -1,7 +1,8 @@
 """Simulation recovery studies for the Examples · Synthetic data pages.
 
-Two designs, each simulating from known parameters and estimating with the
-package's default ``fit`` (screened random starting values):
+Two designs, each simulating from known parameters and estimating with
+``fit`` from screened random starting values, five local searches per sample
+(``--n-starts``):
 
 * ``iid``: an iid BEGE sample, estimated with a zero mean and constant shapes.
 * ``gjr``: a Full BEGE-GJR path with a constant mean.

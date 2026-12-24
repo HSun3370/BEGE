@@ -1,15 +1,13 @@
 {
   "specifications": [
-    "constant",
+    "full",
+    "egarch",
     "badgood",
     "inflationdeflation",
-    "full",
-    "egarch"
+    "constant"
   ],
   "mean": "ARX(1,1)",
   "method": "slsqp",
-  "n_starts": 5,
   "seed": 20261222,
-  "cov_type": "robust",
-  "output": "inflation-results"
+  "cov_type": "robust"
 }

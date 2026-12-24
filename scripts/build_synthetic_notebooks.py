@@ -122,9 +122,9 @@ One sample says little about how close the estimates get on average. The
 saved simulation study repeats the estimation on **{words} replications**. Each
 replication draws one long sample with its own seed and estimates the model
 on its first T observations for every T in {sizes_text}, so within a
-replication the samples are nested. Every fit is the default `fit` shown
-above, with five local searches from screened random starts and robust
-standard errors. The true values are never used as starting values.
+replication the samples are nested. Every fit is the `fit` call shown
+above, with five local searches (`n_starts=5`) from screened random starts
+and robust standard errors. The true values are never used as starting values.
 
 The study is `examples/recovery_study.py`; this command reruns it, one
 replication per core, and resumes if interrupted:
@@ -470,13 +470,13 @@ table(pd.DataFrame({
 
 `mean="zero"` fixes the known mean at zero and `volatility="constant"` keeps
 both shapes constant, so the model has exactly the four density parameters.
-`fit` screens random feasible starting values, runs five local searches from
-the best of them, keeps the best endpoint and computes robust standard
-errors.
+`fit` screens random feasible starting values and starts a local search
+from the best of them; `n_starts=5` runs five searches from the five best
+and keeps the best endpoint. Robust standard errors follow.
 """)
     code(f"""
 model = bg.BEGE(y, mean="zero", volatility="constant")
-result = model.fit(seed={SEED})
+result = model.fit(seed={SEED}, n_starts=5)
 result.summary()
 """)
     md("""
@@ -628,11 +628,11 @@ at_truth.plot(["mean", "shapes", "volatility_fit", "skewness"], ncols=1, end=999
 ## Estimate and compare with the truth
 
 The model is estimated exactly as on real data: screened random starts,
-five local searches and robust standard errors. The true values play no
+five local searches (`n_starts=5`) and robust standard errors. The true values play no
 role in the search.
 """)
     code(f"""
-result = model.fit(seed={SEED})
+result = model.fit(seed={SEED}, n_starts=5)
 result.summary()
 """)
     code("""

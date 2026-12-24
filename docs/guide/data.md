@@ -82,7 +82,6 @@ NumPy arrays work as well, with `dates` and `freq` passed to the model.
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from scipy import stats
 
 import bege_current.api as bg
 
@@ -180,16 +179,9 @@ forecast, previews the shocks the model will describe:
 ```
 
 ```python
-def first_look(series):
-    squared = (series - series.mean()) ** 2
-    return {"Mean": series.mean(), "Std. dev.": series.std(), "Skewness": series.skew(),
-            "Kurtosis": series.kurt() + 3, "AC(1)": series.autocorr(),
-            "AC(1) of squares": squared.autocorr()}
-
 sample = data.loc["1969Q2":]
-columns = {"Inflation": sample["Inflation"], "SPF forecast": sample["SPF"],
-           "Inflation − SPF": sample["Inflation"] - sample["SPF"]}
-pd.DataFrame({name: first_look(series) for name, series in columns.items()}).T.round(3)
+bg.describe({"Inflation": sample["Inflation"], "SPF forecast": sample["SPF"],
+             "Inflation − SPF": sample["Inflation"] - sample["SPF"]}).round(3)
 ```
 
 
@@ -212,6 +204,7 @@ pd.DataFrame({name: first_look(series) for name, series in columns.items()}).T.r
   <thead>
     <tr style="text-align: right;">
       <th></th>
+      <th>Obs.</th>
       <th>Mean</th>
       <th>Std. dev.</th>
       <th>Skewness</th>
@@ -223,6 +216,7 @@ pd.DataFrame({name: first_look(series) for name, series in columns.items()}).T.r
   <tbody>
     <tr>
       <th>Inflation</th>
+      <td>230</td>
       <td>0.978</td>
       <td>0.836</td>
       <td>0.407</td>
@@ -232,6 +226,7 @@ pd.DataFrame({name: first_look(series) for name, series in columns.items()}).T.r
     </tr>
     <tr>
       <th>SPF forecast</th>
+      <td>230</td>
       <td>0.821</td>
       <td>0.483</td>
       <td>1.449</td>
@@ -241,6 +236,7 @@ pd.DataFrame({name: first_look(series) for name, series in columns.items()}).T.r
     </tr>
     <tr>
       <th>Inflation − SPF</th>
+      <td>230</td>
       <td>0.157</td>
       <td>0.647</td>
       <td>-0.693</td>
@@ -275,14 +271,9 @@ the intercept of the mean model absorbs it.
 ```
 
 ```python
-dates = sample.index.to_timestamp()
-fig, ax = plt.subplots(figsize=(6.5, 2.5), layout="constrained")
-ax.plot(dates, sample["Inflation"], color="#257de0", label="CPI inflation")
-ax.plot(dates, sample["SPF"], color="#f47230", label="SPF forecast")
-ax.axhline(0, color="#8f8f8f", lw=0.6, ls="--")
-ax.set(ylabel="pp per quarter", title="Quarterly CPI inflation and the SPF forecast")
-ax.legend(loc="upper right", ncols=2)
-plt.show()
+fig = bg.plot_series(sample[["Inflation", "SPF"]], units="pp per quarter",
+                     labels={"Inflation": "CPI inflation", "SPF": "SPF forecast"},
+                     shade=bg.datasets.nber_recessions())
 ```
 
 

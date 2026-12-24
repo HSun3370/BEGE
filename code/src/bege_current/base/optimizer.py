@@ -122,5 +122,8 @@ class DifferentialEvolution:
             history.append(type(local)(dict(local)))
             if np.isfinite(local.fun) and local.fun <= result.fun:
                 result = local
+        # Count the work of the whole run, global search and refinement.
+        result.nfev = sum(int(getattr(h, "nfev", 0) or 0) for h in history)
+        result.nit = sum(int(getattr(h, "nit", 0) or 0) for h in history)
         result.search_history = history
         return result

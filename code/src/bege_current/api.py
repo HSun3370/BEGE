@@ -23,8 +23,8 @@ from .distributions.api import (
     log_hyperu_integral_derivatives,
 )
 from .graphics import api as graphics
-from .graphics.api import journal_rc, journal_style
-from .iolib.summary import ModelSpecification, ResultSummary
+from .graphics.api import journal_rc, journal_style, plot_comparison, plot_series
+from .iolib.summary import EstimatesTable, ModelSpecification, ResultSummary
 from .tsa import api as tsa
 from .tsa.api import (
     BEGE,
@@ -41,7 +41,11 @@ from .tsa.api import (
     ShapeProcess,
     SimulationResult,
     ZeroMean,
+    compare_estimates,
+    compare_moments,
     compare_results,
+    describe,
+    ljung_box,
     load_timeseries,
 )
 
@@ -52,7 +56,12 @@ __all__ = [
     "BEGEResult",
     "SimulationResult",
     "ResultSummary",
+    "EstimatesTable",
     "compare_results",
+    "compare_estimates",
+    "compare_moments",
+    "describe",
+    "ljung_box",
     "MeanModel",
     "ZeroMean",
     "ConstantMean",
@@ -82,5 +91,7 @@ __all__ = [
     "graphics",
     "journal_rc",
     "journal_style",
+    "plot_comparison",
+    "plot_series",
     "__version__",
 ]

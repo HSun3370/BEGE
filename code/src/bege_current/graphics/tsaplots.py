@@ -423,3 +423,217 @@ def plot_paths(
             first.set_xlim(positions[0] - 0.01 * span, positions[-1] + 0.01 * span)
             first.xaxis.set_major_locator(MaxNLocator(nbins=6, integer=True))
     return fig
+
+
+# Line styles that stay distinct in grayscale: the first series is emphasized.
+SERIES_STYLES = (
+    {"color": COLORS["blue"], "lw": 1.25, "linestyle": "-"},
+    {"color": COLORS["orange"], "lw": 0.95, "linestyle": "-"},
+    {"color": COLORS["ink"], "lw": 0.85, "linestyle": (0, (4, 1.6))},
+    {"color": COLORS["observed"], "lw": 0.85, "linestyle": "-"},
+    {"color": COLORS["ink"], "lw": 0.9, "linestyle": (0, (1, 1.4))},
+    {"color": COLORS["orange"], "lw": 0.85, "linestyle": (0, (4, 1.6))},
+)
+
+
+def _shade(ax, periods, dates):
+    for lo, hi in periods:
+        if hi >= dates[0] and lo <= dates[-1]:
+            ax.axvspan(
+                max(lo, dates[0]),
+                min(hi, dates[-1]),
+                color=COLORS["shade"],
+                lw=0,
+                zorder=0,
+            )
+
+
+def _legend(target, handles, labels, ncols):
+    return target.legend(
+        handles,
+        labels,
+        loc="outside upper left" if hasattr(target, "subfigs") else "upper left",
+        ncols=ncols,
+        frameon=False,
+        handlelength=2.2,
+        columnspacing=1.4,
+        borderaxespad=0.2,
+        handletextpad=0.5,
+        fontsize=8,
+    )
+
+
+def plot_comparison(
+    results,
+    columns=("variance", "skewness", "kurtosis"),
+    *,
+    figsize=None,
+    title=None,
+    units=None,
+    start=None,
+    end=None,
+    shade=None,
+    panel_labels=None,
+):
+    """Plot conditional paths of several results in one figure, one panel per path.
+
+    Parameters
+    ----------
+    results : dict
+        Model name -> result, in legend order. The first is drawn in a
+        thicker blue line; the others in styles that stay distinct in print.
+    columns : str or list of str
+        Columns of ``result.paths``; default the conditional variance,
+        skewness and kurtosis.
+    figsize, title, units, start, end, shade, panel_labels
+        As in ``plot_paths``.
+
+    Returns
+    -------
+    Figure
+        Panels stacked vertically with one legend above them. The data are
+        the columns of each ``result.paths``.
+    """
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
+
+    if not results:
+        raise ValueError("No results to plot")
+    columns = [columns] if isinstance(columns, str) else list(columns)
+    names = list(results)
+    if not columns or any(c not in results[n].paths for n in names for c in columns):
+        raise ValueError("columns must be columns of every result's paths")
+    paths = {n: results[n].paths.loc[start:end] for n in names}
+    index = paths[names[0]].index
+    if index.empty:
+        raise ValueError("The selected date range contains no observations")
+    dates = index.to_timestamp() if isinstance(index, pd.PeriodIndex) else index
+    is_date = isinstance(dates, pd.DatetimeIndex)
+    periods = _periods(shade, index) if is_date else []
+    if figsize is None:
+        figsize = (6.5, 1.75 * len(columns) + 0.5)
+    labels = len(columns) > 1 if panel_labels is None else bool(panel_labels)
+    with plt.rc_context(journal_rc()):
+        fig = plt.figure(figsize=figsize, layout="constrained")
+        fig.get_layout_engine().set(h_pad=0.05, hspace=0.06, w_pad=0.05)
+        if title:
+            fig.suptitle(title, x=0.01, ha="left", fontsize=10.5)
+        axes = fig.subplots(len(columns), 1, sharex=True, squeeze=False)[:, 0]
+        handles = []
+        for number, (ax, column) in enumerate(zip(axes, columns)):
+            _shade(ax, periods, dates)
+            for i, name in enumerate(names):
+                style = SERIES_STYLES[i % len(SERIES_STYLES)]
+                values = paths[name][column].reindex(index)
+                (line,) = ax.plot(
+                    dates, values, zorder=4 if i == 0 else 3, label=name, **style
+                )
+                if number == 0:
+                    handles.append(line)
+            if column in REFERENCES:
+                _reference(ax, *REFERENCES[column])
+            heading = TITLES.get(column, column.replace("_", " ").capitalize())
+            if labels:
+                heading = f"Panel {chr(65 + number)}: {heading}"
+            ax.set_title(heading)
+            ax.set_ylabel(_ylabel(column, units))
+            ax.yaxis.set_major_locator(MaxNLocator(nbins=4, min_n_ticks=3))
+            _style_axis(ax)
+            low, high = ax.get_ylim()
+            if column in POSITIVE:
+                ax.set_ylim(bottom=0, top=high)
+            else:
+                pad = 0.06 * (high - low)
+                ax.set_ylim(low - pad, high + pad)
+        _legend(fig, handles, names, ncols=min(len(names), 5))
+        if is_date:
+            _date_axis(axes[0], dates)
+    return fig
+
+
+def plot_series(
+    data,
+    columns=None,
+    *,
+    labels=None,
+    figsize=(6.5, 2.4),
+    title=None,
+    units=None,
+    start=None,
+    end=None,
+    shade=None,
+    zero_line=True,
+):
+    """Plot observed time series in one panel, in the style of the result plots.
+
+    Parameters
+    ----------
+    data : Series or DataFrame
+        Series with a date or period index, such as the data passed to
+        ``BEGE``.
+    columns : list of str, optional
+        Columns to plot; default all.
+    labels : dict or list, optional
+        Legend labels for the columns.
+    figsize, title, units, start, end, shade
+        As in ``plot_paths``; ``units`` labels the vertical axis.
+    zero_line : bool, default True
+        Draw a reference line at zero when the data cross it.
+
+    Returns
+    -------
+    Figure
+    """
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
+
+    frame = data.to_frame() if isinstance(data, pd.Series) else data
+    columns = list(frame.columns) if columns is None else list(columns)
+    frame = frame.loc[start:end, columns]
+    if frame.empty:
+        raise ValueError("The selected date range contains no observations")
+    if isinstance(labels, dict):
+        names = [labels.get(c, c) for c in columns]
+    elif labels is not None:
+        names = list(labels)
+    else:
+        names = [str(c) for c in columns]
+    index = frame.index
+    dates = index.to_timestamp() if isinstance(index, pd.PeriodIndex) else index
+    is_date = isinstance(dates, pd.DatetimeIndex)
+    styles = (
+        {"color": COLORS["blue"], "lw": 1.0},
+        {"color": COLORS["orange"], "lw": 1.0},
+        {"color": COLORS["ink"], "lw": 0.85, "linestyle": (0, (4, 1.6))},
+        {"color": COLORS["observed"], "lw": 1.0},
+    )
+    with plt.rc_context(journal_rc()):
+        fig, ax = plt.subplots(figsize=figsize, layout="constrained")
+        if title:
+            fig.suptitle(title, x=0.01, ha="left", fontsize=10.5)
+        if is_date:
+            _shade(ax, _periods(shade, index), dates)
+        for i, (column, name) in enumerate(zip(columns, names)):
+            ax.plot(
+                dates, frame[column], label=name, zorder=3, **styles[i % len(styles)]
+            )
+        values = frame.to_numpy(dtype=float)
+        if zero_line and np.nanmin(values) < 0 < np.nanmax(values):
+            ax.axhline(0, color=COLORS["ink"], lw=0.5, zorder=2)
+        ax.set_ylabel(str(units) if units else "")
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=5, min_n_ticks=3))
+        _style_axis(ax)
+        if len(columns) > 1:
+            ax.legend(
+                loc="upper right",
+                ncols=len(columns),
+                frameon=False,
+                handlelength=1.8,
+                columnspacing=1.2,
+                fontsize=8,
+            )
+            low, high = ax.get_ylim()
+            ax.set_ylim(low, high + 0.14 * (high - low))
+        if is_date:
+            _date_axis(ax, dates)
+    return fig

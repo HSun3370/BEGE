@@ -278,7 +278,7 @@ at_truth.plot(["mean", "shapes", "volatility_fit", "skewness"], ncols=1, end=999
 ## Estimate and compare with the truth
 
 The model is estimated exactly as on real data: screened random starts,
-five local searches and robust standard errors. The true values play no
+five local searches (`n_starts=5`) and robust standard errors. The true values play no
 role in the search.
 
 :::::{container} bege-nb-cell
@@ -289,7 +289,7 @@ role in the search.
 ```
 
 ```python
-result = model.fit(seed=20261222)
+result = model.fit(seed=20261222, n_starts=5)
 result.summary()
 ```
 
@@ -580,9 +580,9 @@ One sample says little about how close the estimates get on average. The
 saved simulation study repeats the estimation on **100 replications**. Each
 replication draws one long sample with its own seed and estimates the model
 on its first T observations for every T in 500, 1,000, 2,000, …, 32,000 (doubling), so within a
-replication the samples are nested. Every fit is the default `fit` shown
-above, with five local searches from screened random starts and robust
-standard errors. The true values are never used as starting values.
+replication the samples are nested. Every fit is the `fit` call shown
+above, with five local searches (`n_starts=5`) from screened random starts
+and robust standard errors. The true values are never used as starting values.
 
 The study is `examples/recovery_study.py`; this command reruns it, one
 replication per core, and resumes if interrupted:

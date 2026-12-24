@@ -167,49 +167,51 @@ Moments      Vₜ = pₜσₚ² + nₜσₙ²
 Mean model
 ---------------------------------------------------------------------------------------
                         coef   std err       z  P&gt;|z|    [0.025    0.975]
-c     Intercept       0.1542    0.0991   1.556  0.120   -0.0401    0.3485
-ρ₁    Inflationₜ₋₁    0.1641    0.0896   1.831  0.067   -0.0115    0.3397
-φ₁    SPFₜ            0.7478    0.1084   6.900  0.000    0.5354    0.9603
+c     Intercept       0.1654         —       —      —         —         —
+ρ₁    Inflationₜ₋₁    0.1581         —       —      —         —         —
+φ₁    SPFₜ            0.7312         —       —      —         —         —
 =======================================================================================
 Volatility model
 ---------------------------------------------------------------------------------------
                                       coef   std err       z  P&gt;|z|    [0.025    0.975]
-p₀    Good shape: intercept         1.1077    0.5431   2.039  0.041    0.0432    2.1722
-n₀    Bad shape: intercept          0.1202    0.0948   1.268  0.205   -0.0657    0.3060
-ρ     Persistence of both shapes    0.3077    0.1065   2.890  0.004    0.0990    0.5165
-φₚ    Good shape: loading on u²     0.1783    0.1132   1.574  0.115   -0.0437    0.4002
-φₙ    Bad shape: loading on u²      0.6573    0.0935   7.033  0.000    0.4741    0.8404
-σₚ    Good-environment scale        0.2885    0.0890   3.243  0.001    0.1141    0.4628
-σₙ    Bad-environment scale         0.4369    0.1547   2.825  0.005    0.1337    0.7401
+p₀    Good shape: intercept         0.7378         —       —      —         —         —
+n₀    Bad shape: intercept          0.2195         —       —      —         —         —
+ρ     Persistence of both shapes    0.2606         —       —      —         —         —
+φₚ    Good shape: loading on u²     0.1482         —       —      —         —         —
+φₙ    Bad shape: loading on u²      0.7027         —       —      —         —         —
+σₚ    Good-environment scale        0.3704         —       —      —         —         —
+σₙ    Bad-environment scale         0.3921         —       —      —         —         —
 =======================================================================================
 Estimation
 ---------------------------------------------------------------------------------------
-Dep. variable:                   Inflation   Log likelihood:                   -179.060
-Mean model:                         ARX(1)   AIC:                               378.121
-Volatility model:  Common-persistence BEGE   BIC:                               412.501
-Distribution:                         BEGE   HQIC:                              391.989
+Dep. variable:                   Inflation   Log likelihood:                   -179.933
+Mean model:                         ARX(1)   AIC:                               379.866
+Volatility model:  Common-persistence BEGE   BIC:                               414.247
+Distribution:                         BEGE   HQIC:                              393.734
 Method:                 Maximum likelihood   Df model:                               10
 Optimizer:                           SLSQP   Converged:                             Yes
-Sample:                    1969Q2 – 2026Q3   Local searches:               5 (best: #5)
+Sample:                    1969Q2 – 2026Q3   Local searches:               2 (best: #1)
 Frequency:                       Quarterly   Screened starts:                       200
 No. observations:                      230   Random seed:                      20261222
-Covariance:              Robust (sandwich)   Time:                             124.18 s
+Covariance:                   Not computed   Time:                              58.73 s
 =======================================================================================
 Conditional moments over the sample
 ---------------------------------------------------------------------------------------
-                    Mean      Min       5%      25%   Median     75%     95%     Max
-Variance Vₜ        0.411    0.168    0.174    0.198    0.256   0.395   1.095   7.330
-Volatility √Vₜ     0.591    0.410    0.417    0.445    0.506   0.629   1.046   2.707
-Skewness Sₜ       0.0196  -0.6153  -0.4327  -0.3232  -0.0231  0.3406  0.5971  0.6808
-Kurtosis Kₜ        5.703    3.136    3.868    5.148    5.969   6.479   6.704   6.761
-Good shape pₜ      2.220    1.604    1.620    1.681    1.831   2.160   3.980  19.966
-Bad shape nₜ       1.184    0.181    0.206    0.304    0.545   1.123   4.000  29.694
+                    Mean      Min       5%      25%  Median     75%     95%     Max
+Variance Vₜ        0.419    0.184    0.189    0.210   0.264   0.400   1.103   7.450
+Volatility √Vₜ     0.599    0.429    0.435    0.458   0.514   0.633   1.050   2.730
+Skewness Sₜ       0.1795  -0.5217  -0.3544  -0.1820  0.1719  0.5331  0.7563  0.8251
+Kurtosis Kₜ        6.036    3.121    3.812    5.196   6.278   7.072   7.494   7.617
+Good shape pₜ      1.292    0.999    1.006    1.033   1.101   1.265   2.166  10.221
+Bad shape nₜ       1.571    0.303    0.332    0.445   0.735   1.470   5.302  39.331
 =======================================================================================
 Notes:
 [1] Optimizer message: Optimization terminated successfully
-[2] Standard errors use the robust sandwich covariance from numerical scores and
-    Hessian.
-[3] Kurtosis includes 3, the normal value. Moment quantiles describe variation over the
+[2] A point evaluated during the search had a higher log likelihood (-179.887) but did
+    not end any local search, as at a density spike. It is in result.best_evaluated.
+[3] Standard errors were not computed: too close to a branch point for this finite-
+    difference inference.
+[4] Kurtosis includes 3, the normal value. Moment quantiles describe variation over the
     sample, not parameter uncertainty.
 </pre></div>
 ```
@@ -230,22 +232,26 @@ distribution:
 ```
 
 ```python
-lr = 2 * (fits["BadGood"].llf - common.llf)
-print(f"LR = {lr:.3f}, p-value = {stats.chi2.sf(lr, 1):.3f}")
+lr, p_value, df = fits["BadGood"].compare_lr_test(common)
+print(f"LR = {lr:.3f}, df = {df}, p-value = {p_value:.3f}")
 ```
 
 
 ```{raw} html
-<div class="bege-nb-output"><pre>LR = 3.176, p-value = 0.075
+<div class="bege-nb-output"><pre>LR = 2.278, df = 1, p-value = 0.131
 </pre></div>
 ```
 
 :::::
 
-The test does not reject a common persistence at the 5% level ($p=0.075$),
-although it would at 10%. BadGood estimates the two persistences at 0.56 and
-0.27, and the common estimate is 0.31. With 230 quarters the data cannot tell
-these apart sharply.
+With these two single fits the test does not reject a common persistence
+($p=0.131$). Both are local maxima, however. At the highest values that 20
+seeds found for each model, −176.565 for BadGood and −179.060 for the
+common persistence, the statistic is 4.99 and the test rejects at the 5%
+level ($p=0.025$): there BadGood makes the upside shape very persistent
+($\rho_p=0.965$) and the downside shape much less so ($\rho_n=0.255$), like
+the Full model. A likelihood-ratio test is only as reliable as the two
+maxima it compares.
 
 For any other recursion, define `step(state, u, params)`, one update of the
 two shapes after a shock, and `initial(params)`, the first state, instead of
@@ -309,7 +315,8 @@ class BEGEInMean(bg.BEGE):
 :::::
 
 With $\lambda=0$ the model is the Full model of step 3, so its estimates are
-a natural start; three random starts are added for safety.
+a natural start: the search begins at the Full maximum and can only climb
+from there.
 
 :::::{container} bege-nb-cell
 
@@ -320,17 +327,17 @@ a natural start; three random starts are added for safety.
 
 ```python
 in_mean = BEGEInMean(data, endog="Inflation", exog="SPF", lags=1, start="1969Q2", volatility="full")
-in_mean_fit = in_mean.fit(start_params=dict(result.params, lam=0.0), n_starts=3, seed=20261222)
+in_mean_fit = in_mean.fit(start_params=dict(result.params, lam=0.0))
 print(in_mean_fit.summary())
 ```
 
 
 ```{raw} html
-<div class="bege-nb-output"><pre>========================================================================================
+<div class="bege-nb-output"><pre>=======================================================================================
                              BEGE model results: Inflation
-========================================================================================
+=======================================================================================
 Model specification
-----------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------
 Mean         Inflationₜ = c + ρ₁ Inflationₜ₋₁ + φ₁ SPFₜ + λ Vₜ + uₜ
 Innovation   uₜ = σₚ(Gₚ,ₜ − pₜ) − σₙ(Gₙ,ₜ − nₜ),   Gₚ,ₜ ~ Γ(pₜ, 1),  Gₙ,ₜ ~ Γ(nₜ, 1)
 Shapes       pₜ = p₀ + ρₚ pₜ₋₁ + [φₚ⁺ (uₜ₋₁⁺)² + φₚ⁻ (uₜ₋₁⁻)²] / (2σₚ²)
@@ -339,60 +346,60 @@ Shapes       pₜ = p₀ + ρₚ pₜ₋₁ + [φₚ⁺ (uₜ₋₁⁺)² + φ�
 Moments      Vₜ = pₜσₚ² + nₜσₙ²
              Sₜ = 2(pₜσₚ³ − nₜσₙ³) / Vₜ^(3/2)
              Kₜ = 3 + 6(pₜσₚ⁴ + nₜσₙ⁴) / Vₜ²
-========================================================================================
+=======================================================================================
 Mean model
-----------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------
                         coef   std err       z  P&gt;|z|    [0.025    0.975]
-c     Intercept       0.1577         —       —      —         —         —
-ρ₁    Inflationₜ₋₁    0.0525         —       —      —         —         —
-φ₁    SPFₜ            0.7943         —       —      —         —         —
-========================================================================================
+c     Intercept       0.1474         —       —      —         —         —
+ρ₁    Inflationₜ₋₁    0.0768         —       —      —         —         —
+φ₁    SPFₜ            0.7885         —       —      —         —         —
+=======================================================================================
 Additional parameters
-----------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------
           coef   std err       z  P&gt;|z|    [0.025    0.975]
-λ       0.2582         —       —      —         —         —
-========================================================================================
+λ       0.2388         —       —      —         —         —
+=======================================================================================
 Volatility model
-----------------------------------------------------------------------------------------
-                                       coef   std err       z  P&gt;|z|    [0.025    0.975]
-p₀    Good shape: intercept          0.0521         —       —      —         —         —
-n₀    Bad shape: intercept           0.0467         —       —      —         —         —
-ρₚ    Good shape: persistence        0.9569         —       —      —         —         —
-ρₙ    Bad shape: persistence         0.4966         —       —      —         —         —
-φₚ⁺   Good shape: loading, u &gt; 0  5.146e-19         —       —      —         —         —
-φₚ⁻   Good shape: loading, u ≤ 0     0.0270         —       —      —         —         —
-φₙ⁺   Bad shape: loading, u &gt; 0      0.9719         —       —      —         —         —
-φₙ⁻   Bad shape: loading, u ≤ 0   3.510e-18         —       —      —         —         —
-σₚ    Good-environment scale         0.2841         —       —      —         —         —
-σₙ    Bad-environment scale          0.5334         —       —      —         —         —
-========================================================================================
+---------------------------------------------------------------------------------------
+                                      coef   std err       z  P&gt;|z|    [0.025    0.975]
+p₀    Good shape: intercept         0.0570         —       —      —         —         —
+n₀    Bad shape: intercept          0.0484         —       —      —         —         —
+ρₚ    Good shape: persistence       0.9547         —       —      —         —         —
+ρₙ    Bad shape: persistence        0.4936         —       —      —         —         —
+φₚ⁺   Good shape: loading, u &gt; 0    0.0000         —       —      —         —         —
+φₚ⁻   Good shape: loading, u ≤ 0    0.0248         —       —      —         —         —
+φₙ⁺   Bad shape: loading, u &gt; 0     0.9664         —       —      —         —         —
+φₙ⁻   Bad shape: loading, u ≤ 0     0.0112         —       —      —         —         —
+σₚ    Good-environment scale        0.2880         —       —      —         —         —
+σₙ    Bad-environment scale         0.5184         —       —      —         —         —
+=======================================================================================
 Estimation
-----------------------------------------------------------------------------------------
-Dep. variable:                   Inflation   Log likelihood:                   -170.827
-Mean model:                         ARX(1)   AIC:                               369.653
-Volatility model:                Full BEGE   BIC:                               417.787
-Distribution:                         BEGE   HQIC:                              389.069
+---------------------------------------------------------------------------------------
+Dep. variable:                   Inflation   Log likelihood:                   -170.865
+Mean model:                         ARX(1)   AIC:                               369.731
+Volatility model:                Full BEGE   BIC:                               417.864
+Distribution:                         BEGE   HQIC:                              389.147
 Method:                 Maximum likelihood   Df model:                               14
 Optimizer:                           SLSQP   Converged:                             Yes
-Sample:                    1969Q2 – 2026Q3   Local searches:               3 (best: #2)
-Frequency:                       Quarterly   Screened starts:                       280
-No. observations:                      230   Random seed:                      20261222
-Covariance:                   Not computed   Time:                              45.30 s
-========================================================================================
+Sample:                    1969Q2 – 2026Q3   Local searches:               1 (best: #1)
+Frequency:                       Quarterly   Screened starts:                         0
+No. observations:                      230   Random seed:                    2633954631
+Covariance:                   Not computed   Time:                               2.89 s
+=======================================================================================
 Conditional moments over the sample
-----------------------------------------------------------------------------------------
-                     Mean      Min       5%      25%  Median     75%     95%     Max
-Variance Vₜ         0.380    0.149    0.157    0.199   0.254   0.403   1.100   2.491
-Volatility √Vₜ      0.579    0.387    0.397    0.446   0.504   0.635   1.048   1.578
-Skewness Sₜ       -0.0076  -0.9613  -0.8987  -0.6803  0.0877  0.6042  0.7482  0.7879
-Kurtosis Kₜ         6.308    3.663    4.426    5.465   6.388   7.218   7.749   8.125
-Good shape pₜ       2.003    1.406    1.461    1.563   1.801   2.165   3.425   4.721
-Bad shape nₜ        0.769    0.093    0.096    0.125   0.284   0.730   3.365   8.354
-========================================================================================
+---------------------------------------------------------------------------------------
+                    Mean      Min       5%      25%  Median     75%     95%     Max
+Variance Vₜ        0.376    0.152    0.160    0.198   0.253   0.398   1.070   2.409
+Volatility √Vₜ     0.577    0.390    0.399    0.445   0.503   0.631   1.034   1.552
+Skewness Sₜ       0.0199  -0.9126  -0.8525  -0.6369  0.1020  0.6261  0.7636  0.8099
+Kurtosis Kₜ        6.231    3.647    4.393    5.523   6.359   7.024   7.548   7.834
+Good shape pₜ      1.937    1.426    1.469    1.560   1.760   2.066   3.170   4.370
+Bad shape nₜ       0.803    0.097    0.102    0.137   0.306   0.823   3.526   8.521
+=======================================================================================
 Notes:
 [1] Optimizer message: Optimization terminated successfully
-[2] Standard errors were not computed: a parameter is at or near a bound, so the finite-
-    difference stencil reaches it.
+[2] Standard errors were not computed: a parameter is at or near a bound, so the
+    finite-difference stencil reaches it.
 [3] Kurtosis includes 3, the normal value. Moment quantiles describe variation over the
     sample, not parameter uncertainty.
 </pre></div>
@@ -401,10 +408,10 @@ Notes:
 :::::
 
 The estimate of $\lambda$ is positive: a quarter with a conditional variance
-one (pp)² higher would have expected inflation 0.26 pp higher. The two
-loadings that the Full model estimates near zero, $\phi_p^+$ and $\phi_n^-$,
-are now on the boundary, so the summary withholds the standard errors and
-says why (note 2). A likelihood-ratio test does not need them, and
+one (pp)² higher would have expected inflation 0.24 pp higher. The loading
+$\phi_p^+$, which the Full model estimates near zero, is now on the
+boundary, so the summary withholds the standard errors and says why
+(note 2). A likelihood-ratio test does not need them, and
 $\lambda=0$ is an interior restriction, so $\chi^2(1)$ is a reasonable
 reference distribution:
 
@@ -416,13 +423,13 @@ reference distribution:
 ```
 
 ```python
-lr = 2 * (in_mean_fit.llf - result.llf)
-print(f"LR = {lr:.3f}, p-value = {stats.chi2.sf(lr, 1):.3f}")
+lr, p_value, df = in_mean_fit.compare_lr_test(result)
+print(f"LR = {lr:.3f}, df = {df}, p-value = {p_value:.3f}")
 ```
 
 
 ```{raw} html
-<div class="bege-nb-output"><pre>LR = 1.586, p-value = 0.208
+<div class="bege-nb-output"><pre>LR = 1.509, df = 1, p-value = 0.219
 </pre></div>
 ```
 

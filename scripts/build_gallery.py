@@ -21,7 +21,7 @@ ASSETS = ROOT / "docs/_static/examples"
 GALLERY = {
     "synthetic-iid": ("synthetic_iid.ipynb", "def size_axis("),
     "synthetic-gjr": ("synthetic_gjr.ipynb", '["p", "n", "volatility"]'),
-    "inflation": ("quarterly_inflation.ipynb", "full.plot_volatility("),
+    "inflation": ("quarterly_inflation.ipynb", "bg.plot_comparison("),
 }
 
 

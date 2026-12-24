@@ -49,7 +49,7 @@ result.plot()                                                            # 5. co
 |---|---|
 | [1. Data](guide/data.md) | What does the model assume about $y_t$, and does the series show the skewness, fat tails and volatility clustering that BEGE explains? |
 | [2. Specification](guide/specify.md) | What belongs in the conditional mean, and how should good and bad volatility respond to news? What can the data tell apart? |
-| [3. Estimation](guide/estimate.md) | How is the likelihood maximized from random starting values, and when can the maximum and the standard errors be trusted? |
+| [3. Estimation](guide/estimate.md) | What does one optimization do, how do you search over many seeds on one core or many, and when can the maximum and the standard errors be trusted? |
 | [4. Reading the results](guide/report.md) | What do the estimates say about the response of risk to news, and which specification do the data prefer? |
 | [5. Conditional distributions](guide/analyze.md) | How did the variance, skewness and kurtosis move over time, and are the standardized shocks free of remaining structure? |
 | [Beyond the precanned models](guide/advanced.md) | How to use the density inside another model, write a new shape recursion or change the model itself |

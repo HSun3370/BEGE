@@ -47,7 +47,7 @@ Volatility model
                                       coef   std err       z  P&gt;|z|    [0.025    0.975]
 p₀    Good shape: intercept         0.0566    0.0170   3.325  0.001    0.0233    0.0900
 n₀    Bad shape: intercept          0.0440    0.0416   1.058  0.290   -0.0376    0.1256
-ρₚ    Good shape: persistence       0.9546    0.0132  72.123  0.000    0.9286    0.9805
+ρₚ    Good shape: persistence       0.9546    0.0132  72.122  0.000    0.9286    0.9805
 ρₙ    Bad shape: persistence        0.4319    0.0429  10.076  0.000    0.3479    0.5159
 φₚ⁺   Good shape: loading, u &gt; 0    0.0006    0.0044   0.140  0.889   -0.0081    0.0093
 φₚ⁻   Good shape: loading, u ≤ 0    0.0258    0.0115   2.242  0.025    0.0032    0.0484
@@ -64,17 +64,17 @@ Volatility model:                Full BEGE   BIC:                               
 Distribution:                         BEGE   HQIC:                              387.268
 Method:                 Maximum likelihood   Df model:                               13
 Optimizer:                           SLSQP   Converged:                             Yes
-Sample:                    1969Q2 – 2026Q3   Local searches:              10 (best: #3)
+Sample:                    1969Q2 – 2026Q3   Local searches:               1 (best: #1)
 Frequency:                       Quarterly   Screened starts:                       260
-No. observations:                      230   Random seed:                      20261222
-Covariance:              Robust (sandwich)   Time:                              49.61 s
+No. observations:                      230   Random seed:                             9
+Covariance:              Robust (sandwich)   Time:                               3.62 s
 =======================================================================================
 Conditional moments over the sample
 ---------------------------------------------------------------------------------------
                     Mean      Min       5%      25%  Median     75%     95%     Max
 Variance Vₜ        0.395    0.150    0.158    0.191   0.247   0.405   1.164   2.842
 Volatility √Vₜ     0.583    0.387    0.397    0.437   0.497   0.636   1.079   1.686
-Skewness Sₜ       0.0983  -0.8735  -0.8075  -0.5526  0.1794  0.7068  0.8882  0.9460
+Skewness Sₜ       0.0983  -0.8735  -0.8075  -0.5526  0.1794  0.7069  0.8882  0.9460
 Kurtosis Kₜ        6.117    3.523    4.197    5.467   6.297   6.951   7.384   7.672
 Good shape pₜ      1.919    1.440    1.488    1.568   1.733   2.048   3.085   4.253
 Bad shape nₜ       0.914    0.080    0.089    0.126   0.284   0.876   4.016  10.654
@@ -263,11 +263,14 @@ with 0.11.
 
 ## Choosing among specifications
 
-`compare_results` lists the log likelihood and the information criteria of
-several fits after checking that they use the same observations. The three
+Each alternative is estimated by one call to `fit` with the seed of step 3.
+`compare_results` lists the log likelihood and the information criteria of several fits after checking that
+they use the same observations. The three
 GJR restrictions are nested in the Full model, so a likelihood-ratio
 statistic $\mathrm{LR}=2(\mathcal L_{\text{Full}}-\mathcal L_{\text{restricted}})$
-also compares them, with as many degrees of freedom as restrictions:
+also compares them, with as many degrees of freedom as restrictions;
+`result.compare_lr_test(restricted)` returns the statistic, its $\chi^2$
+$p$-value and the degrees of freedom:
 
 :::::{container} bege-nb-cell
 
@@ -284,10 +287,8 @@ for label, name in list(names.items())[1:]:
     fits[label] = bg.BEGE(data, endog="Inflation", exog="SPF", lags=1, start="1969Q2", volatility=name).fit(seed=20261222)
 
 table = bg.compare_results(fits)[["Parameters", "Log likelihood", "AIC", "BIC"]].rename_axis(None)
-nested = ["BadGood", "InflationDeflation", "Constant"]
-table.loc[nested, "LR"] = 2 * (result.llf - table.loc[nested, "Log likelihood"])
-table.loc[nested, "df"] = len(result.params) - table.loc[nested, "Parameters"]
-table["p-value"] = stats.chi2.sf(table["LR"], table["df"])
+for name in ["BadGood", "InflationDeflation", "Constant"]:  # nested in the Full model
+    table.loc[name, ["LR", "p-value", "df"]] = result.compare_lr_test(fits[name])
 table = table.rename(columns={"Parameters": "k"})  # k as in the AIC formula
 table.style.format(precision=3, na_rep="").format(precision=0, subset=["k", "df"], na_rep="")
 ```
@@ -296,69 +297,69 @@ table.style.format(precision=3, na_rep="").format(precision=0, subset=["k", "df"
 ```{raw} html
 <div class="bege-nb-prompt bege-nb-out">Out [12]:</div><div class="bege-nb-output"><style type="text/css">
 </style>
-<table id="T_b145d">
+<table id="T_f0d6c">
   <thead>
     <tr>
       <th class="blank level0" >&nbsp;</th>
-      <th id="T_b145d_level0_col0" class="col_heading level0 col0" >k</th>
-      <th id="T_b145d_level0_col1" class="col_heading level0 col1" >Log likelihood</th>
-      <th id="T_b145d_level0_col2" class="col_heading level0 col2" >AIC</th>
-      <th id="T_b145d_level0_col3" class="col_heading level0 col3" >BIC</th>
-      <th id="T_b145d_level0_col4" class="col_heading level0 col4" >LR</th>
-      <th id="T_b145d_level0_col5" class="col_heading level0 col5" >df</th>
-      <th id="T_b145d_level0_col6" class="col_heading level0 col6" >p-value</th>
+      <th id="T_f0d6c_level0_col0" class="col_heading level0 col0" >k</th>
+      <th id="T_f0d6c_level0_col1" class="col_heading level0 col1" >Log likelihood</th>
+      <th id="T_f0d6c_level0_col2" class="col_heading level0 col2" >AIC</th>
+      <th id="T_f0d6c_level0_col3" class="col_heading level0 col3" >BIC</th>
+      <th id="T_f0d6c_level0_col4" class="col_heading level0 col4" >LR</th>
+      <th id="T_f0d6c_level0_col5" class="col_heading level0 col5" >p-value</th>
+      <th id="T_f0d6c_level0_col6" class="col_heading level0 col6" >df</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th id="T_b145d_level0_row0" class="row_heading level0 row0" >Full BEGE-GJR</th>
-      <td id="T_b145d_row0_col0" class="data row0 col0" >13</td>
-      <td id="T_b145d_row0_col1" class="data row0 col1" >-171.620</td>
-      <td id="T_b145d_row0_col2" class="data row0 col2" >369.239</td>
-      <td id="T_b145d_row0_col3" class="data row0 col3" >413.934</td>
-      <td id="T_b145d_row0_col4" class="data row0 col4" ></td>
-      <td id="T_b145d_row0_col5" class="data row0 col5" ></td>
-      <td id="T_b145d_row0_col6" class="data row0 col6" ></td>
+      <th id="T_f0d6c_level0_row0" class="row_heading level0 row0" >Full BEGE-GJR</th>
+      <td id="T_f0d6c_row0_col0" class="data row0 col0" >13</td>
+      <td id="T_f0d6c_row0_col1" class="data row0 col1" >-171.620</td>
+      <td id="T_f0d6c_row0_col2" class="data row0 col2" >369.239</td>
+      <td id="T_f0d6c_row0_col3" class="data row0 col3" >413.934</td>
+      <td id="T_f0d6c_row0_col4" class="data row0 col4" ></td>
+      <td id="T_f0d6c_row0_col5" class="data row0 col5" ></td>
+      <td id="T_f0d6c_row0_col6" class="data row0 col6" ></td>
     </tr>
     <tr>
-      <th id="T_b145d_level0_row1" class="row_heading level0 row1" >BadGood</th>
-      <td id="T_b145d_row1_col0" class="data row1 col0" >11</td>
-      <td id="T_b145d_row1_col1" class="data row1 col1" >-177.472</td>
-      <td id="T_b145d_row1_col2" class="data row1 col2" >376.945</td>
-      <td id="T_b145d_row1_col3" class="data row1 col3" >414.763</td>
-      <td id="T_b145d_row1_col4" class="data row1 col4" >11.705</td>
-      <td id="T_b145d_row1_col5" class="data row1 col5" >2</td>
-      <td id="T_b145d_row1_col6" class="data row1 col6" >0.003</td>
+      <th id="T_f0d6c_level0_row1" class="row_heading level0 row1" >BadGood</th>
+      <td id="T_f0d6c_row1_col0" class="data row1 col0" >11</td>
+      <td id="T_f0d6c_row1_col1" class="data row1 col1" >-178.794</td>
+      <td id="T_f0d6c_row1_col2" class="data row1 col2" >379.588</td>
+      <td id="T_f0d6c_row1_col3" class="data row1 col3" >417.407</td>
+      <td id="T_f0d6c_row1_col4" class="data row1 col4" >14.348</td>
+      <td id="T_f0d6c_row1_col5" class="data row1 col5" >0.001</td>
+      <td id="T_f0d6c_row1_col6" class="data row1 col6" >2</td>
     </tr>
     <tr>
-      <th id="T_b145d_level0_row2" class="row_heading level0 row2" >InflationDeflation</th>
-      <td id="T_b145d_row2_col0" class="data row2 col0" >11</td>
-      <td id="T_b145d_row2_col1" class="data row2 col1" >-176.252</td>
-      <td id="T_b145d_row2_col2" class="data row2 col2" >374.503</td>
-      <td id="T_b145d_row2_col3" class="data row2 col3" >412.322</td>
-      <td id="T_b145d_row2_col4" class="data row2 col4" >9.264</td>
-      <td id="T_b145d_row2_col5" class="data row2 col5" >2</td>
-      <td id="T_b145d_row2_col6" class="data row2 col6" >0.010</td>
+      <th id="T_f0d6c_level0_row2" class="row_heading level0 row2" >InflationDeflation</th>
+      <td id="T_f0d6c_row2_col0" class="data row2 col0" >11</td>
+      <td id="T_f0d6c_row2_col1" class="data row2 col1" >-176.252</td>
+      <td id="T_f0d6c_row2_col2" class="data row2 col2" >374.503</td>
+      <td id="T_f0d6c_row2_col3" class="data row2 col3" >412.322</td>
+      <td id="T_f0d6c_row2_col4" class="data row2 col4" >9.264</td>
+      <td id="T_f0d6c_row2_col5" class="data row2 col5" >0.010</td>
+      <td id="T_f0d6c_row2_col6" class="data row2 col6" >2</td>
     </tr>
     <tr>
-      <th id="T_b145d_level0_row3" class="row_heading level0 row3" >Constant</th>
-      <td id="T_b145d_row3_col0" class="data row3 col0" >7</td>
-      <td id="T_b145d_row3_col1" class="data row3 col1" >-191.397</td>
-      <td id="T_b145d_row3_col2" class="data row3 col2" >396.793</td>
-      <td id="T_b145d_row3_col3" class="data row3 col3" >420.860</td>
-      <td id="T_b145d_row3_col4" class="data row3 col4" >39.554</td>
-      <td id="T_b145d_row3_col5" class="data row3 col5" >6</td>
-      <td id="T_b145d_row3_col6" class="data row3 col6" >0.000</td>
+      <th id="T_f0d6c_level0_row3" class="row_heading level0 row3" >Constant</th>
+      <td id="T_f0d6c_row3_col0" class="data row3 col0" >7</td>
+      <td id="T_f0d6c_row3_col1" class="data row3 col1" >-192.888</td>
+      <td id="T_f0d6c_row3_col2" class="data row3 col2" >399.776</td>
+      <td id="T_f0d6c_row3_col3" class="data row3 col3" >423.842</td>
+      <td id="T_f0d6c_row3_col4" class="data row3 col4" >42.537</td>
+      <td id="T_f0d6c_row3_col5" class="data row3 col5" >0.000</td>
+      <td id="T_f0d6c_row3_col6" class="data row3 col6" >6</td>
     </tr>
     <tr>
-      <th id="T_b145d_level0_row4" class="row_heading level0 row4" >BEGE-EGARCH</th>
-      <td id="T_b145d_row4_col0" class="data row4 col0" >13</td>
-      <td id="T_b145d_row4_col1" class="data row4 col1" >-171.412</td>
-      <td id="T_b145d_row4_col2" class="data row4 col2" >368.825</td>
-      <td id="T_b145d_row4_col3" class="data row4 col3" >413.520</td>
-      <td id="T_b145d_row4_col4" class="data row4 col4" ></td>
-      <td id="T_b145d_row4_col5" class="data row4 col5" ></td>
-      <td id="T_b145d_row4_col6" class="data row4 col6" ></td>
+      <th id="T_f0d6c_level0_row4" class="row_heading level0 row4" >BEGE-EGARCH</th>
+      <td id="T_f0d6c_row4_col0" class="data row4 col0" >13</td>
+      <td id="T_f0d6c_row4_col1" class="data row4 col1" >-171.412</td>
+      <td id="T_f0d6c_row4_col2" class="data row4 col2" >368.825</td>
+      <td id="T_f0d6c_row4_col3" class="data row4 col3" >413.520</td>
+      <td id="T_f0d6c_row4_col4" class="data row4 col4" ></td>
+      <td id="T_f0d6c_row4_col5" class="data row4 col5" ></td>
+      <td id="T_f0d6c_row4_col6" class="data row4 col6" ></td>
     </tr>
   </tbody>
 </table>
@@ -378,7 +379,7 @@ null, the problem studied by Davies (1987); the $\chi^2$ $p$-value is only
 indicative. BEGE-EGARCH is not nested in the GJR family and is compared by
 information criteria alone.
 
-The tests reject every restriction. BadGood is rejected ($p=0.003$): the
+The tests reject every restriction. BadGood is rejected ($p=0.001$): the
 shapes respond differently to inflationary and disinflationary surprises.
 InflationDeflation is rejected as well ($p=0.010$, a conservative value). It
 lets upside surprises raise only upside risk, while the Full estimates have
@@ -390,10 +391,18 @@ rejected decisively.
 The information criteria are less decisive. AIC narrowly prefers
 BEGE-EGARCH, whose log likelihood is 0.2 above the Full model's with the same
 number of parameters. BIC, which charges $\ln 230\approx5.4$ per parameter
-instead of 2, narrowly prefers InflationDeflation, and every specification but the
-Constant model lies within 2.5 points of it. With 230 quarters,
-tests and criteria can disagree like this. Report the main results under the
-Full model and check that they hold under the runner-up specifications.
+instead of 2, narrowly prefers InflationDeflation, with the Full and EGARCH
+models within 1.7 points of it. With 230 quarters, tests and criteria can
+disagree like this. Report the main results under the Full model and check
+that they hold under the runner-up specifications.
+
+Each alternative here is a single fit. For InflationDeflation and
+BEGE-EGARCH this seed does at least as well as any of seeds 1 to 20; for
+BadGood and the Constant model it stops at a local maximum, 2.2 and 1.5
+below the best values found (−176.565 and −191.397). The tests reject with
+either value, but the statistics are smaller at the higher maxima (9.9 for
+BadGood). For results you report, search every model over several seeds,
+as in step 3.
 
 
 ```{raw} html

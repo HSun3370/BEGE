@@ -1,5 +1,35 @@
 # Change log
 
+## One seed per call, and model comparisons in the package
+
+- `fit` now runs one optimization per call: one local search from the best
+  of its screened random draws, or one differential-evolution run
+  (`n_starts` defaults to 1, previously 5). A search over seeds is a loop,
+  and how to spread it over cores or cluster jobs is left to the user; the
+  Estimation step shows a loop, a process pool and a cluster array, and
+  illustrates differential evolution in one run.
+- New in the package, previously written out in the examples:
+  `result.compare_lr_test(restricted)` (likelihood-ratio test of a nested
+  model, as in statsmodels), `result.test_serial_correlation(lags)`
+  (Ljung–Box tests on the standardized residuals and their squares),
+  `bg.describe` and `bg.ljung_box` for any series, `bg.compare_estimates`
+  (estimates of several models side by side with standard errors in
+  parentheses, as text, HTML or a booktabs LaTeX table),
+  `bg.compare_moments` (conditional moments over the sample, by model),
+  `bg.plot_comparison` (the conditional variance, skewness and kurtosis of
+  several models in one journal-style figure) and `bg.plot_series` (data in
+  the same style). Package structure documents what the package does and
+  what user code does.
+- The user manual and the inflation example estimate each model with one
+  call to `fit`. The manual reports a 20-seed search of the Full model run
+  outside the page, in which only seed 9 reaches the highest maximum, and
+  refits that seed.
+- 2. Inflation dynamics is shorter: the Full model is the worked example,
+  and the five models are compared in one table of estimates, one figure
+  and one table of conditional moments. `examples/quarterly_inflation.py`
+  estimates the five models from the command line, with `--seeds` and
+  `--jobs`.
+
 ## General estimation defaults and a rewritten user manual
 
 - `model.bounds` is now the parameter space and nothing more: positive

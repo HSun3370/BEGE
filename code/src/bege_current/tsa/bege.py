@@ -846,7 +846,15 @@ class BEGE:
         starting_values=None,
         optimizer=None,
     ):
-        """Estimate by maximum likelihood from screened random starting values.
+        """Estimate by maximum likelihood: one seed, one optimization.
+
+        A call draws ``n_candidates`` random feasible parameter vectors from
+        ``seed``, ranks them by log likelihood and starts one local search
+        from the best (or one differential-evolution run). The likelihood
+        can have several local maxima, so run several seeds and keep the
+        fit with the highest log likelihood. The calls are independent and
+        single-threaded: spread them over cores or cluster jobs as you
+        choose.
 
         Parameters
         ----------
@@ -860,9 +868,10 @@ class BEGE:
             ``"powell"``, ``"tnc"``, ``"de"`` (differential evolution) or
             ``"de+slsqp"``, or a ``MaximumLikelihood`` or
             ``DifferentialEvolution`` object.
-        n_starts : int, optional
-            Local searches to run. Default 5, or 1 with ``start_params`` or
-            differential evolution.
+        n_starts : int, default 1
+            Local searches in this call, from the best ``n_starts`` screened
+            draws. Running more seeds is usually the better way to search
+            more, because each seed draws new candidates.
         n_candidates : int, optional
             Random feasible vectors drawn and ranked by log likelihood. The
             best ``n_starts`` (together with any ``start_params``) begin the
@@ -905,7 +914,7 @@ class BEGE:
         )
         is_global = isinstance(solver, DifferentialEvolution)
         if n_starts is None:
-            n_starts = 1 if (start_params is not None or is_global) else 5
+            n_starts = 1
         if (
             isinstance(n_starts, bool)
             or not isinstance(n_starts, Integral)

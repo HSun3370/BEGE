@@ -35,14 +35,24 @@ time-indexed DataFrame. Means are `"zero"`, `"constant"`, AR/ARX with
 Volatility processes are `"constant"`, `"badgood"`, `"inflationdeflation"`,
 `"full"` and `"egarch"`. `print(model)` shows the model in equations.
 
-`fit` draws random starting values that satisfy the model's restrictions,
-scaled by least-squares estimates so that any units work, ranks them by log
-likelihood, runs local searches from the best (`n_starts=5` by
-default) and records the seed. Pass `start_params` (complete or partial) to
-start from your own values, and `method=` to choose `"slsqp"`, `"l-bfgs-b"`,
-`"trust-constr"`, `"tnc"`, `"powell"`, `"nelder-mead"`, `"de"` or
-`"de+slsqp"`. A BEGE likelihood can have several local maxima, so compare
-seeds or raise `n_starts` for a final estimate.
+A call to `fit` runs one optimization. It draws random starting values
+that satisfy the model's restrictions, scaled by least-squares estimates so
+that any units work, ranks them by log likelihood, runs one local search
+from the best and records the seed; the same seed repeats the same search.
+A BEGE likelihood can have several local maxima, so run several seeds and
+keep the fit with the highest log likelihood. The calls are independent and
+single-threaded: loop over seeds, or spread them over cores or cluster jobs
+as you choose.
+
+```python
+llf = {seed: model.fit(seed=seed, cov_type=None).llf for seed in range(1, 21)}
+result = model.fit(seed=max(llf, key=llf.get))  # the best, with standard errors
+```
+
+Pass `start_params` (complete or partial) to start from your own values,
+and `method=` to choose `"slsqp"`, `"l-bfgs-b"`, `"trust-constr"`, `"tnc"`,
+`"powell"`, `"nelder-mead"`, `"de"` or `"de+slsqp"` (differential evolution,
+a global search in one run).
 
 ## Results
 
@@ -52,8 +62,22 @@ result.parameter_table           # estimates, robust standard errors, z, p-value
 result.moment_summary()          # quantiles of V_t, S_t, K_t, p_t, n_t over the sample
 result.paths                     # every conditional path, indexed by date
 result.plot_volatility()         # also plot_moments, plot_shapes, plot_fit, plot
+result.test_serial_correlation() # Ljung-Box tests on z_t and z_t^2
+full.compare_lr_test(restricted) # likelihood-ratio test of a nested model
 plt.rcParams.update(bg.journal_rc())  # the same journal style for your own figures
 ```
+
+To compare models fitted on the same observations:
+
+```python
+bg.compare_results(results)      # log likelihood, AIC, BIC, HQIC
+bg.compare_estimates(results)    # estimates side by side; .as_latex() for a paper
+bg.compare_moments(results)      # conditional moments over the sample, by model
+bg.plot_comparison(results)      # their variance, skewness and kurtosis in one figure
+```
+
+`bg.describe` and `bg.ljung_box` summarize and test any series, and
+`bg.plot_series` plots data in the same style.
 
 Robust standard errors are computed after a converged fit, and the summary
 states the reason when they cannot be. Inspect convergence and diagnostics
@@ -69,8 +93,9 @@ Advanced page.
 From the repository root:
 
 ```bash
-python examples/synthetic_recovery.py --sizes 200 600 --replications 2 --maxiter 60
-python examples/quarterly_inflation.py --maxiter 60
+python examples/quarterly_inflation.py                         # the five inflation models
+python examples/quarterly_inflation.py --seeds 20 --jobs 4     # best of 20 seeds, 4 cores
+python examples/recovery_study.py iid --sizes 300 600 --replications 2 --output recovery-test
 ```
 
 The package bundles the quarterly inflation snapshot with provenance notes,

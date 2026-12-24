@@ -1,6 +1,6 @@
 # Progress and next steps
 
-Status as of 2026-12-22 (evening). Repository: <https://github.com/HSun3370/BEGE>.
+Status as of 2026-12-23. Repository: <https://github.com/HSun3370/BEGE>.
 Website: <https://hsun3370.github.io/BEGE/> (rebuilt and deployed by
 `.github/workflows/pages.yml` on every push to `main`).
 
@@ -23,14 +23,19 @@ Haoyang Sun and Justin Hanzhao Yu.
    volatility=...)` with precanned means (zero, constant, AR/ARX, supplied
    forecast) and five volatility processes; `print(model)` shows the
    equations.
-3. Estimate: `fit()` screens random feasible starting values, runs several
-   local searches and records the seed; partial or full `start_params`;
-   SLSQP, L-BFGS-B, trust-constr, TNC, Powell, Nelder-Mead, DE.
+3. Estimate: one optimization per `fit()` call: screened random feasible
+   starting values from the seed and one local search from the best (or
+   one differential-evolution run); partial or full `start_params`;
+   SLSQP, L-BFGS-B, trust-constr, TNC, Powell, Nelder-Mead, DE. Users loop
+   over seeds and choose how to parallelize (the guide shows how).
 4. Report: `summary()` prints the equations, estimates with robust standard
    errors, log likelihood, AIC/BIC/HQIC, convergence and quantiles of the
    conditional variance, skewness, kurtosis, p and n.
 5. Analyze: `plot_volatility`, `plot_moments`, `plot_shapes`, `plot_fit`,
-   `plot`.
+   `plot`; tests `compare_lr_test`, `test_serial_correlation`,
+   `bg.ljung_box`, `bg.describe`; comparisons `bg.compare_results`,
+   `bg.compare_estimates` (text, HTML, LaTeX), `bg.compare_moments`,
+   `bg.plot_comparison`; `bg.plot_series` for data.
 6. Customization: subclass `ShapeProcess` or `BEGE`.
 
 **Website (`docs/`)**:
@@ -68,11 +73,14 @@ Ready to merge into `main` (merging deploys the website).
    - `gjr-garch.md` (Full BEGE-GJR): simulate one 10,000-observation path,
      fit it, compare estimates and filtered paths with the truth, then the
      recovery study.
-2. **Inflation dynamics** (`docs/examples/inflation.md`): retitled, data
-   download at the top of section 1, lag columns hidden, and the CSV download
-   now includes the two presample quarters so that `bg.load_timeseries`
-   reproduces the page's data. The estimates are those of the committed
-   (Mac) run; see the numerical point on platforms below.
+2. **Inflation dynamics** (`docs/examples/inflation.md`): shortened. The
+   Full model is the worked example (summary and paths); the five models are
+   compared in one table of estimates (`bg.compare_estimates`), one figure
+   (`bg.plot_comparison`) and one table of conditional moments
+   (`bg.compare_moments`). Each model is one `fit(seed=20261222)`,
+   re-estimated on Linux (the login node) on 2026-12-23. The CSV download includes the
+   two presample quarters so that `bg.load_timeseries` reproduces the
+   page's data.
 3. **Stock return dynamics** (`docs/examples/stocks.md`): placeholder.
 
 Removed: `docs/density.md`, `docs/examples/{density,synthetic,dynamic-recovery,index}.md`,
@@ -115,13 +123,14 @@ their results) remain as command-line examples but no page uses them.
   a `table()` helper (Styler) and the package's plot style. The inflation
   notebook formats its tables with `DataFrame.style` (no helper, to keep the
   tutorial short).
-- Inflation notebook outputs are still the Mac run. Re-executing it on the
-  Linux server (2026-12-23, same seed) reached different optima: Full BEGE
-  −172.91 instead of −171.62, EGARCH and some standard errors also differ.
-  So only the display cells (data tables, data figure, comparison, paths
-  tail, archived comparison) were refreshed, the fit-dependent ones from the
-  saved Mac results in `examples/results/inflation`. Rerun the notebook on
-  the Mac before changing estimation cells.
+- The inflation notebook was re-executed on the login node on 2026-12-23
+  with one `fit(seed=20261222)` per model, and its prose describes that run.
+  With this seed the Full model ends at −172.91, the local maximum most
+  seeds reach; the guide refits seed 9, which reaches −171.62.
+- Rerunning `render_examples.py` re-evaluates the reference models and
+  rewrites `examples/results/inflation_reference/*` and
+  `docs/_static/reference/*` with differences in the 16th digit; restore
+  those files unless the reference models changed.
 - `scripts/build_reference_models.py`: right-aligned numbers, true minus
   signs, $\mathrm{SPF}$, and the reference path figure in the package palette
   and style. Running it rewrites the archived reference CSVs with last-digit
@@ -162,24 +171,6 @@ their results) remain as command-line examples but no page uses them.
   seed 7 of ten draws); the data stay bundled with
   `load_simulated_monthly()`/`simulated_parameters()` and a test, but no page
   uses them.
-- **Inflation page restyled, not re-estimated.** The five summary cells were
-  rebuilt from the archived Mac results (estimates and standard errors from
-  `examples/results/inflation/*_parameters.csv`, statistics and notes copied
-  from the archived summaries, moments from `fix` at the archived estimates,
-  checked identical) and cell 7 (`print(model)`) was regenerated. The
-  inflation notebook still reflects the previous estimator (least-squares
-  start); rerun it on the Mac to bring the estimation cells up to date.
-  On 2026-12-23 its ten figures were redrawn in the journal style the same
-  way: each model evaluated with `fix` at `examples/results/inflation/<name>_parameters.csv`
-  (paths within 3e-14 of the archived `<name>_paths.csv`), then only the
-  figure cells executed (data figure and setup cell restyled in
-  `scripts/build_inflation_notebook.py` too). The reference-model figure
-  (`scripts/build_reference_models.py`) is also journal style. Rerunning
-  `render_examples.py` re-evaluates the reference models and rewrites
-  `examples/results/inflation_reference/*` and `docs/_static/reference/*`
-  with differences in the 16th digit; those files were restored to the
-  committed versions.
-
 - **Journal-style figures (2026-12-23).** `graphics/tsaplots.py` was
   rewritten: serif type (Times New Roman, Times, Liberation Serif, Nimbus
   Roman, STIX, DejaVu Serif, the first installed), STIX math, lettered panel
@@ -295,13 +286,10 @@ cells. On the login node the guide takes about 8.5 minutes (505 s on
   matched the login node). Rounding differences between machines probably
   change which basin a search ends in, so the guide's prose holds for the
   login node, where it was executed.
-- **Platforms can disagree.** Re-executing the inflation notebook on the
-  ResearchGrid server (Linux, Python 3.12, NumPy 2.5) gave the same Constant,
-  BadGood and InflationDeflation estimates, but the five-start Full BEGE
-  search ended at a lower maximum (−172.91 instead of −171.62) and EGARCH
-  slightly higher. The page's prose describes the committed Mac run, so
-  that run was kept; regenerate the inflation notebook only on a machine
-  that reproduces it, or with more starts and updated prose.
+- **Platforms can disagree.** Rounding differences between machines can
+  change which local maximum a search from a given seed reaches (Full BEGE:
+  −171.62 or −172.91). The guide and the inflation page were executed on the
+  login node and their prose describes those runs.
 - **Standard errors near the branch point.** `inference` refuses when an
   observation lies within 1e-5 conditional volatilities of x = 0. The chance
   grows with T (4 of 10 iid fits at T = 100,000, 5 of 10 GJR fits at

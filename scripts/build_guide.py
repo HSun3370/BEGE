@@ -125,7 +125,6 @@ NumPy arrays work as well, with `dates` and `freq` passed to the model.
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from scipy import stats
 
 import bege_current.api as bg
 
@@ -159,16 +158,9 @@ through the two shapes. The forecast error, inflation minus the SPF
 forecast, previews the shocks the model will describe:
 """)
     code("data", """
-def first_look(series):
-    squared = (series - series.mean()) ** 2
-    return {"Mean": series.mean(), "Std. dev.": series.std(), "Skewness": series.skew(),
-            "Kurtosis": series.kurt() + 3, "AC(1)": series.autocorr(),
-            "AC(1) of squares": squared.autocorr()}
-
 sample = data.loc["1969Q2":]
-columns = {"Inflation": sample["Inflation"], "SPF forecast": sample["SPF"],
-           "Inflation − SPF": sample["Inflation"] - sample["SPF"]}
-pd.DataFrame({name: first_look(series) for name, series in columns.items()}).T.round(3)
+bg.describe({"Inflation": sample["Inflation"], "SPF forecast": sample["SPF"],
+             "Inflation − SPF": sample["Inflation"] - sample["SPF"]}).round(3)
 """)
     md("data", r"""
 Inflation averaged 0.98 pp per quarter, about 4% a year. It is positively
@@ -184,14 +176,9 @@ on average risen more slowly than the CPI, so the error has a positive mean;
 the intercept of the mean model absorbs it.
 """)
     code("data", """
-dates = sample.index.to_timestamp()
-fig, ax = plt.subplots(figsize=(6.5, 2.5), layout="constrained")
-ax.plot(dates, sample["Inflation"], color="#257de0", label="CPI inflation")
-ax.plot(dates, sample["SPF"], color="#f47230", label="SPF forecast")
-ax.axhline(0, color="#8f8f8f", lw=0.6, ls="--")
-ax.set(ylabel="pp per quarter", title="Quarterly CPI inflation and the SPF forecast")
-ax.legend(loc="upper right", ncols=2)
-plt.show()
+fig = bg.plot_series(sample[["Inflation", "SPF"]], units="pp per quarter",
+                     labels={"Inflation": "CPI inflation", "SPF": "SPF forecast"},
+                     shade=bg.datasets.nber_recessions())
 """)
 
     # --------------------------------------------------------------- specify
@@ -368,12 +355,16 @@ features of the model are responsible:
   date where $p+n\le1$.
 
 A local optimizer started from one point can therefore stop at a local
-maximum. `fit` searches from several random points instead.
+maximum. The remedy is the one used for GARCH and mixture models: search from
+many starting points and keep the highest maximum.
 
-## Random starting values
+## One seed, one optimization
 
-`fit` draws its starting values at random rather than taking values chosen
-for a particular data set:
+A call to `fit` runs one optimization. From `seed` it draws `n_candidates`
+random parameter vectors, by default the larger of 100 and 20 times the
+number of parameters, ranks them by log likelihood and starts one local
+search from the best. The draws do not use values chosen for a particular
+data set:
 
 - the mean coefficients are drawn around their least-squares estimates,
   using the least-squares standard errors, and shrunk until the AR part is
@@ -386,47 +377,124 @@ for a particular data set:
 
 The only inputs from the data are least-squares estimates, so the same rule
 works for any series in any units, and every draw satisfies the model's
-restrictions. Of `n_candidates` draws, by default the larger of 100 and 20
-times the number of parameters, the `n_starts` with the highest likelihood
-(default 5) start local searches. `fit` returns the best endpoint, and
-`result.starts` lists every search:
+restrictions. `result.starts` records the search:
 """)
     code("estimate", f"""
 result = model.fit(seed={SEED})
 result.starts[["start", "initial loglik", "final loglik", "converged", "iterations"]].round(3)
 """)
     md("estimate", r"""
-Only one of the five searches reaches the highest value, −171.62; the other
-four stop at −172.91. The seed makes the draws reproducible; without one,
-`fit` draws a seed and records it in the summary, so every fit can be
-repeated.
+The best of the draws, number 212, starts at a log likelihood of −180.951,
+and the search climbs to −172.913 in 41 iterations. The same seed repeats the same draws and the same search; without
+one, `fit` draws a seed and records it in `result.seed` and in the summary,
+so every fit can be repeated.
+
+## A global optimizer in one run
+
+Differential evolution (Storn and Price, 1997) is a global alternative to the
+local search. It evolves a population of parameter vectors, here 10 per
+parameter: each generation proposes new vectors by adding the scaled
+difference of two members to a third, mixes them with the current members,
+and keeps a proposal when it raises the likelihood. Infeasible proposals are
+rejected. The first population includes the best random draw, and the search
+covers the range of the random draws, widened by half on each side, where
+the parameter space is unbounded. `method="de+slsqp"` runs 100 generations
+and refines the best member with a local search. It is still one
+optimization from one seed:
+""")
+    code("estimate", f"""
+de = model.fit(method="de+slsqp", seed={SEED}, cov_type=None)
+print(f"Log likelihood {{de.llf:.3f}} after {{de.elapsed:.0f}} s "
+      f"and {{de.starts.loc[1, 'evaluations']:,}} likelihood evaluations")
+""")
+    md("estimate", r"""
+Differential evolution ends at −172.734, higher than the local search from
+the same seed but short of the highest maximum, which the seeds below find.
+With a fixed number of generations a global optimizer offers no guarantee
+either: one run of differential evolution is one more optimization, and its
+result is compared across seeds like that of a local search. It took 31
+seconds, about three times as long as an average local search here.
+
+## Many seeds: you decide how to run them
+
+Every call to `fit` is independent and single-threaded, so a search over
+seeds parallelizes without any coordination, and how to run it is left to
+you. On one core, a loop is enough; `cov_type=None` skips the standard
+errors while searching:
+
+```python
+llf = pd.Series({seed: model.fit(seed=seed, cov_type=None).llf for seed in range(1, 21)})
+```
+
+On several cores, map the seeds over a pool of processes. Save this as a
+script and set the number of workers to the cores you have:
+
+```python
+from concurrent.futures import ProcessPoolExecutor
+
+import bege_current.api as bg
+
+data = bg.datasets.load_quarterly_inflation(presample=True)
+model = bg.BEGE(data, endog="Inflation", exog="SPF", lags=1, start="1969Q2",
+                volatility="full")
+
+
+def loglik(seed):
+    return model.fit(seed=seed, cov_type=None).llf
+
+
+if __name__ == "__main__":
+    seeds = range(1, 201)
+    with ProcessPoolExecutor(max_workers=8) as pool:
+        llf = dict(zip(seeds, pool.map(loglik, seeds)))
+    best = max(llf, key=llf.get)
+    print(best, llf[best])
+```
+
+Set `OMP_NUM_THREADS=1` before starting, so that the processes do not
+compete for threads. A script, rather than a notebook cell, is needed on
+macOS and Windows, where worker processes import the function they run;
+`joblib` is an alternative. On a cluster, submit one job per seed, or an
+array job, and collect the log likelihoods: each job is one `fit` call, and
+results can be pickled.
+
+On the machine that built this page, the loop over seeds 1 to 20 took 214
+seconds on one core. One seed, seed 9, reached the highest value, −171.62.
+Three stopped at −172.73, the value differential evolution found, and 13 at
+−172.91, the value of the single search above. A study that ran one seed
+would most likely have reported a local maximum.
+
+## Keep the best
+
+Refit the best seed, now with standard errors. The same seed repeats the
+same search, so this is the estimate the loop found:
+""")
+    code("estimate", f"""
+first = result  # seed {SEED}, kept for comparison
+result = model.fit(seed=9)
+print(f"Seed 9: log likelihood {{result.llf:.3f}}; seed {SEED}: {{first.llf:.3f}}")
+""")
+    md("estimate", r"""
+The rest of this manual uses this fit.
 
 ## Has the maximum been found?
 
-**Compare seeds.** Different seeds draw different candidates. When they reach
-the same log likelihood, the maximum is probably global; when they do not,
-keep the best fit and raise `n_starts` for the final estimate.
+**Count the seeds that reach it.** When most seeds reach the same highest
+value, the maximum is probably global. When few do, as here, run more seeds
+for the estimate you report; a few hundred seeds take minutes on a
+workstation.
+
+**Look at the competing maximum.** Comparing the highest maximum with the
+one most seeds reach, the first fit above, shows what the likelihood finds
+hard to decide:
 """)
     code("estimate", """
-seeds = {seed: model.fit(seed=seed, cov_type=None).loglikelihood for seed in (1, 2, 3)}
-pd.Series(seeds, name="Log likelihood").rename_axis("Seed").to_frame().round(3)
-""")
-    md("estimate", r"""
-Seeds 1 and 2 reach the same maximum as the first fit from independent
-draws; seed 3 stops at the lower one. One seed in three would have reported
-the wrong estimate.
-
-**Look at the competing maximum.** Comparing the two endpoints shows what the
-likelihood finds hard to decide:
-""")
-    code("estimate", f"""
-local = model.fit(seed=3)
-endpoints = pd.DataFrame({{"Highest maximum": result.params, "Seed 3": local.params}})
-endpoints.loc["Log likelihood"] = [result.llf, local.llf]
+endpoints = pd.DataFrame({"Highest maximum": result.params, "Most common maximum": first.params})
+endpoints.loc["Log likelihood"] = [result.llf, first.llf]
 endpoints.rename(index=result.parameter_symbols).round(3)
 """)
     code("estimate", """
-pd.Series({name: result.paths[name].corr(local.paths[name])
+pd.Series({name: result.paths[name].corr(first.paths[name])
            for name in ["variance", "skewness", "kurtosis", "p", "n"]},
           name="Correlation of the two fits' paths").round(3).to_frame().T
 """)
@@ -435,26 +503,13 @@ The two maxima agree on the mean, on the downside shape $n$ and on the
 scales, and their variance, skewness and downside-shape paths are almost
 perfectly correlated. They disagree about the upside shape $p$. At the
 highest maximum it is very persistent ($\rho_p=0.95$) and barely responds to
-news; at the other it has a larger intercept, less persistence and responds
-to upside surprises ($\phi_p^+=0.11$). The two $p$ paths are uncorrelated,
-yet the log likelihoods differ by only 1.3. The data identify the variance
-and the downside risk of inflation well and the dynamics of upside risk
-poorly, the flat direction described above. Conclusions about the variance
-and the skewness are therefore robust to which maximum is found; conclusions
-about the upside shape need care.
-
-**Search more for the final estimate.** The default of five searches is a
-quick first pass. For the estimate you report, use more searches and check
-which of them end at the highest value:
-""")
-    code("estimate", f"""
-result = model.fit(seed={SEED}, n_starts=10)
-reached = (result.starts["final loglik"] > result.llf - 1e-3).sum()
-print(f"Log likelihood {{result.llf:.3f}}, reached by {{reached}} of {{len(result.starts)}} searches")
-""")
-    md("estimate", r"""
-Ten searches find the same maximum, again from a single search, so the value
-rests on seeds 1 and 2 reaching it from independent draws. The rest of this manual uses this fit.
+news; at the most common one it has a larger intercept, less persistence and
+responds to upside surprises ($\phi_p^+=0.11$). The two $p$ paths are
+uncorrelated, yet the log likelihoods differ by only 1.3. The data identify
+the variance and the downside risk of inflation well and the dynamics of
+upside risk poorly, the flat direction described above. Conclusions about
+the variance and the skewness are therefore robust to which maximum is
+found; conclusions about the upside shape need care.
 
 **Warm-start from a nested model.** Every restricted specification is a point
 in the parameter space of the Full model, so the Full maximum is at least as
@@ -463,6 +518,11 @@ likelihood than a restricted fit has stopped at a local maximum: restart it
 from the restricted estimates with `start_params`, which also accepts a dict
 that names only some parameters. A warm start guarantees the restricted
 value, not the global maximum, so treat it as one more starting point.
+
+**Several searches in one call.** `n_starts=k` runs local searches from the
+`k` best draws of one seed, one after another, and returns the best
+endpoint. It is a convenience for serial work; separate seeds search in the
+same way and can run in parallel.
 
 **Read the notes.** `converged` reports the optimizer's own test at the
 endpoint; it does not show that the maximum is global. The summary notes a
@@ -498,9 +558,11 @@ without estimating anything.
 
 `method=` selects the local optimizer: SLSQP (default) and `"trust-constr"`
 impose the restrictions as constraints, and `"l-bfgs-b"`, `"tnc"`,
-`"powell"` and `"nelder-mead"` reject infeasible points. `"de+slsqp"` runs
-differential evolution, a global search over the region spanned by the
-random draws, and refines its result with SLSQP. Gradients are numerical.
+`"powell"` and `"nelder-mead"` reject infeasible points; `"de"` and
+`"de+slsqp"` run differential evolution without and with the final local
+search. Gradients are numerical. `maxiter=` and `options=` set the
+optimizer's settings, for example `options={"popsize": 20}` for a larger
+differential-evolution population.
 """)
 
     # ---------------------------------------------------------------- report
@@ -586,11 +648,14 @@ with 0.11.
     md("report", r"""
 ## Choosing among specifications
 
-`compare_results` lists the log likelihood and the information criteria of
-several fits after checking that they use the same observations. The three
+Each alternative is estimated by one call to `fit` with the seed of step 3.
+`compare_results` lists the log likelihood and the information criteria of several fits after checking that
+they use the same observations. The three
 GJR restrictions are nested in the Full model, so a likelihood-ratio
 statistic $\mathrm{LR}=2(\mathcal L_{\text{Full}}-\mathcal L_{\text{restricted}})$
-also compares them, with as many degrees of freedom as restrictions:
+also compares them, with as many degrees of freedom as restrictions;
+`result.compare_lr_test(restricted)` returns the statistic, its $\chi^2$
+$p$-value and the degrees of freedom:
 """)
     code("report", f"""
 names = {{"Full BEGE-GJR": "full", "BadGood": "badgood", "InflationDeflation": "inflationdeflation",
@@ -600,10 +665,8 @@ for label, name in list(names.items())[1:]:
     fits[label] = bg.BEGE(data, {SPEC}, volatility=name).fit(seed={SEED})
 
 table = bg.compare_results(fits)[["Parameters", "Log likelihood", "AIC", "BIC"]].rename_axis(None)
-nested = ["BadGood", "InflationDeflation", "Constant"]
-table.loc[nested, "LR"] = 2 * (result.llf - table.loc[nested, "Log likelihood"])
-table.loc[nested, "df"] = len(result.params) - table.loc[nested, "Parameters"]
-table["p-value"] = stats.chi2.sf(table["LR"], table["df"])
+for name in ["BadGood", "InflationDeflation", "Constant"]:  # nested in the Full model
+    table.loc[name, ["LR", "p-value", "df"]] = result.compare_lr_test(fits[name])
 table = table.rename(columns={{"Parameters": "k"}})  # k as in the AIC formula
 table.style.format(precision=3, na_rep="").format(precision=0, subset=["k", "df"], na_rep="")
 """)
@@ -619,7 +682,7 @@ null, the problem studied by Davies (1987); the $\chi^2$ $p$-value is only
 indicative. BEGE-EGARCH is not nested in the GJR family and is compared by
 information criteria alone.
 
-The tests reject every restriction. BadGood is rejected ($p=0.003$): the
+The tests reject every restriction. BadGood is rejected ($p=0.001$): the
 shapes respond differently to inflationary and disinflationary surprises.
 InflationDeflation is rejected as well ($p=0.010$, a conservative value). It
 lets upside surprises raise only upside risk, while the Full estimates have
@@ -631,10 +694,18 @@ rejected decisively.
 The information criteria are less decisive. AIC narrowly prefers
 BEGE-EGARCH, whose log likelihood is 0.2 above the Full model's with the same
 number of parameters. BIC, which charges $\ln 230\approx5.4$ per parameter
-instead of 2, narrowly prefers InflationDeflation, and every specification but the
-Constant model lies within 2.5 points of it. With 230 quarters,
-tests and criteria can disagree like this. Report the main results under the
-Full model and check that they hold under the runner-up specifications.
+instead of 2, narrowly prefers InflationDeflation, with the Full and EGARCH
+models within 1.7 points of it. With 230 quarters, tests and criteria can
+disagree like this. Report the main results under the Full model and check
+that they hold under the runner-up specifications.
+
+Each alternative here is a single fit. For InflationDeflation and
+BEGE-EGARCH this seed does at least as well as any of seeds 1 to 20; for
+BadGood and the Constant model it stops at a local maximum, 2.2 and 1.5
+below the best values found (−176.565 and −191.397). The tests reject with
+either value, but the statistics are smaller at the higher maxima (9.9 for
+BadGood). For results you report, search every model over several seeds,
+as in step 3.
 """)
 
     # --------------------------------------------------------------- analyze
@@ -713,29 +784,24 @@ nor $z_t^2$ is serially correlated. Ljung–Box statistics with 12 lags compare
 the raw data with the standardized shocks:
 """)
     code("analyze", """
-def ljung_box(series, lags=12):
-    T, k = len(series), np.arange(1, lags + 1)
-    rho = np.array([series.autocorr(j) for j in k])
-    q = T * (T + 2) * np.sum(rho**2 / (T - k))
-    return {"Mean": series.mean(), "Variance": series.var(), "Skewness": series.skew(),
-            "Kurtosis": series.kurt() + 3, "Q(12)": q, "p-value": stats.chi2.sf(q, lags)}
-
-inflation = sample["Inflation"]
-z = result.standardized_residuals
-pd.DataFrame({"πₜ": ljung_box(inflation), "(πₜ − π̄)²": ljung_box((inflation - inflation.mean()) ** 2),
-              "zₜ": ljung_box(z), "zₜ²": ljung_box(z**2)}).T.round(3)
+inflation, z = sample["Inflation"], result.standardized_residuals
+series = {"πₜ": inflation, "(πₜ − π̄)²": (inflation - inflation.mean()) ** 2,
+          "zₜ": z, "zₜ²": z**2}
+moments = bg.describe(series)[["Mean", "Std. dev.", "Skewness", "Kurtosis"]]
+pd.concat([moments, bg.ljung_box(series, lags=12)], axis=1).round(3)
 """)
     md("analyze", r"""
 Inflation and its squares are strongly autocorrelated. The standardized
 shocks pass both tests at conventional levels: lagged inflation and the SPF
 forecast remove the serial correlation of the level, and the shape recursions
 account for the volatility clustering. The standardized shocks have mean
-close to zero and variance close to one. Their skewness and kurtosis are not
+close to zero and standard deviation close to one. Their skewness and kurtosis are not
 evidence against the model, which assumes a BEGE distribution with
 conditional kurtosis between 3.5 and 7.7, not normality; most of the excess
 kurtosis comes from 2008Q4, a shock of about six conditional standard
 deviations (Panel F above). If the shocks had failed the first test, more
-lags in the mean would be the next step.
+lags in the mean would be the next step. `result.test_serial_correlation(lags=12)`
+returns the two tests on the standardized shocks directly.
 
 ## Using the paths
 
@@ -745,15 +811,15 @@ asset-pricing test, or volatility forecasts. `result.paths` is an ordinary
 DataFrame, one row per date, so any figure or regression starts from it. The
 precanned plots return Matplotlib figures that can be changed or saved, and
 `bg.journal_rc()`, used at the top of this notebook, gives your own figures
-the same style. One example compares the conditional volatility with the size
-of the shocks it is meant to anticipate:
+the same style. One example plots the skewness against the downside share of
+the variance, the relation behind the correlation of −0.95 above:
 """)
     code("analyze", """
-fig, ax = plt.subplots(figsize=(6.5, 2.4), layout="constrained")
-ax.plot(dates, paths["residual"].abs(), color="#8f8f8f", lw=0.8, label=r"Absolute shock $|u_t|$")
-ax.plot(dates, paths["volatility"], color="#257de0", label=r"Conditional volatility $\\sqrt{V_t}$")
-ax.set(ylabel="pp per quarter", title="Shocks and their predicted size")
-ax.legend(loc="upper left", ncols=2)
+share = paths["negative_variance"] / paths["variance"]
+fig, ax = plt.subplots(figsize=(3.6, 2.7), layout="constrained")
+ax.scatter(share, paths["skewness"], s=7, color="#257de0", linewidths=0)
+ax.axhline(0, color="#8f8f8f", lw=0.6, ls="--")
+ax.set(xlabel=r"Downside share $\\sigma_n^2 n_t / V_t$", ylabel=r"Skewness $S_t$")
 plt.show()
 """)
     md("analyze", r"""
@@ -761,7 +827,8 @@ The series are also available one at a time as `conditional_variance`,
 `conditional_volatility`, `conditional_skewness`, `conditional_kurtosis`,
 `conditional_p`, `conditional_n`, `fittedvalues`, `resid` and
 `standardized_residuals`. `plot_moments`, `plot_shapes`, `plot_volatility`
-and `plot_fit` draw single panels; `plot(columns=..., start=..., end=...)`
+(the volatility against the absolute shocks) and `plot_fit` draw single
+panels; `plot(columns=..., start=..., end=...)`
 selects series and dates, `panel_labels=False` drops the panel letters, and
 `fig.savefig("figure.pdf")` writes a vector file for a paper.
 """)
@@ -855,14 +922,18 @@ restriction, the likelihood-ratio test has the standard $\chi^2(1)$
 distribution:
 """)
     code("advanced", """
-lr = 2 * (fits["BadGood"].llf - common.llf)
-print(f"LR = {lr:.3f}, p-value = {stats.chi2.sf(lr, 1):.3f}")
+lr, p_value, df = fits["BadGood"].compare_lr_test(common)
+print(f"LR = {lr:.3f}, df = {df}, p-value = {p_value:.3f}")
 """)
     md("advanced", r"""
-The test does not reject a common persistence at the 5% level ($p=0.075$),
-although it would at 10%. BadGood estimates the two persistences at 0.56 and
-0.27, and the common estimate is 0.31. With 230 quarters the data cannot tell
-these apart sharply.
+With these two single fits the test does not reject a common persistence
+($p=0.131$). Both are local maxima, however. At the highest values that 20
+seeds found for each model, −176.565 for BadGood and −179.060 for the
+common persistence, the statistic is 4.99 and the test rejects at the 5%
+level ($p=0.025$): there BadGood makes the upside shape very persistent
+($\rho_p=0.965$) and the downside shape much less so ($\rho_n=0.255$), like
+the Full model. A likelihood-ratio test is only as reliable as the two
+maxima it compares.
 
 For any other recursion, define `step(state, u, params)`, one update of the
 two shapes after a shock, and `initial(params)`, the first state, instead of
@@ -917,25 +988,26 @@ class BEGEInMean(bg.BEGE):
 """)
     md("advanced", r"""
 With $\lambda=0$ the model is the Full model of step 3, so its estimates are
-a natural start; three random starts are added for safety.
+a natural start: the search begins at the Full maximum and can only climb
+from there.
 """)
     code("advanced", f"""
 in_mean = BEGEInMean(data, {SPEC}, volatility="full")
-in_mean_fit = in_mean.fit(start_params=dict(result.params, lam=0.0), n_starts=3, seed={SEED})
+in_mean_fit = in_mean.fit(start_params=dict(result.params, lam=0.0))
 print(in_mean_fit.summary())
 """)
     md("advanced", r"""
 The estimate of $\lambda$ is positive: a quarter with a conditional variance
-one (pp)² higher would have expected inflation 0.26 pp higher. The two
-loadings that the Full model estimates near zero, $\phi_p^+$ and $\phi_n^-$,
-are now on the boundary, so the summary withholds the standard errors and
-says why (note 2). A likelihood-ratio test does not need them, and
+one (pp)² higher would have expected inflation 0.24 pp higher. The loading
+$\phi_p^+$, which the Full model estimates near zero, is now on the
+boundary, so the summary withholds the standard errors and says why
+(note 2). A likelihood-ratio test does not need them, and
 $\lambda=0$ is an interior restriction, so $\chi^2(1)$ is a reasonable
 reference distribution:
 """)
     code("advanced", """
-lr = 2 * (in_mean_fit.llf - result.llf)
-print(f"LR = {lr:.3f}, p-value = {stats.chi2.sf(lr, 1):.3f}")
+lr, p_value, df = in_mean_fit.compare_lr_test(result)
+print(f"LR = {lr:.3f}, df = {df}, p-value = {p_value:.3f}")
 """)
     md("advanced", r"""
 The test does not reject $\lambda=0$: in these data, uncertainty does not
