@@ -7,8 +7,8 @@ reporting and plots.
 **Website:** <https://hsun3370.github.io/BEGE/>
 
 **Authors** (alphabetical): Geert Bekaert (Columbia Business School and NBER),
-Eric Engstrom (Federal Reserve Board), Andrey Ermolov (Columbia Business
-School), Haoyang Sun (Fisher College of Business, The Ohio State University)
+Eric Engstrom (Federal Reserve Board), Andrey Ermolov (Fordham
+University), Haoyang Sun (Fisher College of Business, The Ohio State University)
 and Justin Hanzhao Yu (Gies College of Business, University of Illinois
 Urbana-Champaign).
 
@@ -16,18 +16,18 @@ The BEGE model is due to Bekaert, Engstrom and Ermolov (2015),
 *Bad environments, good environments: A non-Gaussian asymmetric volatility model*,
 Journal of Econometrics 186, 258–275.
 
-**Status:** see [PROGRESS.md](PROGRESS.md) for work in progress and the
-simulation studies to run on a server.
+**Status:** see [PROGRESS.md](PROGRESS.md) for the current state, the
+simulation studies and how to regenerate the website.
 
 - [Documentation](docs/index.md)
-- [Getting started: load, specify, estimate, report, analyze](docs/getting-started.md)
+- [Getting started: data, specification, estimation, results, conditional distributions](docs/getting-started.md)
 - [Package structure and public API](docs/package-structure.md)
 - [Preview and release instructions](release/README.md)
 - [Package examples](code/README.md)
-- [Simulation and empirical examples](docs/examples/index.md)
-- [BEGE PDF, simulation and MLE](examples/notebooks/bege_density.ipynb)
-- [Large-sample parameter recovery](docs/examples/synthetic.md)
-- [Executed quarterly inflation notebook](examples/notebooks/quarterly_inflation.ipynb)
+- [Synthetic data: simulation, estimation and recovery](docs/examples/synthetic/index.md)
+- [iid BEGE notebook: density, simulation and estimation](examples/notebooks/synthetic_iid.ipynb)
+- [Full BEGE-GJR notebook: simulation and recovery](examples/notebooks/synthetic_gjr.ipynb)
+- [Inflation dynamics notebook](examples/notebooks/quarterly_inflation.ipynb)
 
 ## Preview
 

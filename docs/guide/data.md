@@ -1,21 +1,74 @@
-# 1. Load data
+```{raw} html
+<div class="bege-eyebrow">User manual · Step 1</div>
+```
 
-A BEGE model needs one time series in date order and, optionally, some
-regressors. The package follows the statsmodels conventions: the data are a
-pandas object with a time index, the modeled series is `endog`, the
-regressors are `exog`, and `freq` names the observation frequency.
+# 1. Data
 
-This guide uses quarterly US CPI inflation and the Survey of Professional
-Forecasters (SPF) forecast, which ship with the package. Each step continues
-from the previous one; the [complete notebook](../_static/examples/getting-started.ipynb)
-runs all of them.
+A BEGE model describes one series $y_t$ observed at a regular frequency: an
+excess return, a growth rate, an inflation rate, the change in a yield or a
+spread. Predictors $x_t$ may enter its conditional mean. This page states
+what the model assumes about the data, reads the example series and takes a
+first look at the features the model is built to explain.
 
-## Read a file
+## What the model assumes
 
-`bg.load_timeseries` reads a CSV, Excel or Parquet file, or takes a
-DataFrame you already have. It builds a time index from the date column,
-sorts the rows and rejects duplicate dates. The bundled file is a CSV with a
-`Date` column.
+**A stationary series.** The shapes $p_{t-1}$ and $n_{t-1}$ revert to
+long-run levels and the conditional mean is a stationary autoregression.
+Model returns, growth rates and changes, not prices or log levels.
+
+**Consecutive periods.** As the conditional variance in a GARCH model, the
+shapes are updated every period from the previous shock. A gap would join
+two periods that are not adjacent, so a missing value inside the estimation
+sample is an error rather than something the package drops: fill it or
+shorten the sample. Missing values at the start or the end can be trimmed
+with `missing="drop"`.
+
+**Enough observations in the tails.** What separates good from bad
+volatility is skewness, kurtosis and their movements over time, which the
+relatively few large shocks determine. These parameters are estimated less
+precisely than the variance parameters of a GARCH model on the same sample.
+The [recovery experiments](../examples/synthetic/index.md) show how the
+precision grows with the sample size.
+
+**Frequency.** Temporal aggregation pushes shocks toward normality. At low
+frequencies the estimated shapes are larger and the model comes closer to a
+Gaussian GARCH model. If both shapes are estimated in the hundreds, the data
+show little skewness or excess kurtosis and the BEGE structure is weakly
+identified ([numerical behavior](../numerics.md#very-large-shapes)).
+
+**Units.** The scales $\sigma_p$ and $\sigma_n$ and the mean coefficients are
+in the units of $y_t$; the shapes, the skewness and the kurtosis are
+unit-free. Measuring $y_t$ in percent rather than in decimals multiplies the
+scales and the mean coefficients by 100 and changes nothing else. The
+parameter space does not depend on the units, so no rescaling is needed.
+
+## The example data
+
+These pages use quarterly US CPI inflation from 1969Q2 to 2026Q3, 230
+quarters, with the inflation forecast of the Survey of Professional
+Forecasters (SPF); both ship with the package. Inflation is the percentage
+change of the seasonally adjusted CPI between the last months of two
+quarters, in percentage points (pp) per quarter, not annualized. The SPF
+column is the median forecast of the GDP price index made in the survey of
+the previous quarter for the current one, so it is known before the quarter
+begins. The data are the 2026-10-20 vintage.
+
+Inflation is a good example because its risks are asymmetric and change
+over time. The large surprises of the 1970s and of 2021–22 were upward, the
+largest of all, in 2008Q4, was downward, and calm decades separate them. A
+GARCH model sees only that volatility rose; a BEGE model asks whether the
+upside or the downside tail thickened. The [inflation example](../examples/inflation.md)
+goes further, with other mean specifications and the archived estimates.
+
+## Read the data
+
+`bg.datasets.load_quarterly_inflation()` returns the bundled data. For your
+own data, `bg.load_timeseries` reads a CSV, Excel or Parquet file, or takes a
+DataFrame you already have: it builds a time index from the date column,
+sorts the rows and rejects duplicate dates. Monthly, quarterly and annual
+data receive a `PeriodIndex`, so `1969Q2` names a quarter rather than a day;
+`freq` takes the pandas aliases `"M"`, `"Q"`, `"Y"`, `"W"`, `"D"` and `"B"`.
+NumPy arrays work as well, with `dates` and `freq` passed to the model.
 
 :::::{container} bege-nb-cell
 
@@ -32,10 +85,10 @@ import matplotlib.pyplot as plt
 
 import bege_current.api as bg
 
+plt.rcParams.update(bg.journal_rc())  # the style of the package's figures, for ours too
 plt.rcParams["figure.dpi"] = 110
-path = bg.datasets.file_path("quarterly_inflation.csv")
-data = bg.load_timeseries(path, date="Date", freq="Q")
-data[["Inflation", "SPF"]].head()
+data = bg.datasets.load_quarterly_inflation(presample=True)
+data[["Inflation", "SPF"]].head(4).round(3)
 ```
 
 
@@ -69,29 +122,24 @@ data[["Inflation", "SPF"]].head()
   </thead>
   <tbody>
     <tr>
+      <th>1968Q4</th>
+      <td>1.425</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>1969Q1</th>
+      <td>1.404</td>
+      <td>0.813</td>
+    </tr>
+    <tr>
       <th>1969Q2</th>
-      <td>1.385042</td>
-      <td>0.800000</td>
+      <td>1.385</td>
+      <td>0.800</td>
     </tr>
     <tr>
       <th>1969Q3</th>
-      <td>1.366120</td>
-      <td>0.793651</td>
-    </tr>
-    <tr>
-      <th>1969Q4</th>
-      <td>1.617251</td>
-      <td>0.775194</td>
-    </tr>
-    <tr>
-      <th>1970Q1</th>
-      <td>1.591512</td>
-      <td>0.763359</td>
-    </tr>
-    <tr>
-      <th>1970Q2</th>
-      <td>1.305483</td>
-      <td>0.757576</td>
+      <td>1.366</td>
+      <td>0.794</td>
     </tr>
   </tbody>
 </table>
@@ -100,21 +148,28 @@ data[["Inflation", "SPF"]].head()
 
 :::::
 
-Quarterly, monthly and annual data receive a `PeriodIndex`, so `1969Q2`
-names a quarter rather than a day. Other frequencies keep their dates in a
-`DatetimeIndex`. The frequency aliases are those of pandas and statsmodels:
+## Presample observations and the estimation sample
 
-| `freq` | Frequency | Index labels |
-|---|---|---|
-| `"Y"` (or `"A"`) | Annual | `1969` |
-| `"Q"` | Quarterly | `1969Q2` |
-| `"M"` | Monthly | `1969-04` |
-| `"W"` | Weekly | Dates |
-| `"D"`, `"B"` | Daily, business daily | Dates |
+Lagged terms need earlier observations. The model builds the lagged columns
+itself and starts the estimation sample once every lag exists. With
+`presample=True` the loader adds the two quarters before 1969Q2, rebuilt
+from the lag columns of the bundled file, so that a model with up to two lags
+of inflation can still be estimated from 1969Q2. The SPF forecast for 1968Q4
+is not in the data, which is why that cell is missing: the presample rows
+only supply lags, and `start="1969Q2"` in [step 2](specify.md) fixes the
+first date of the estimation sample. `end` sets an earlier last date. Fit
+every model you intend to compare on the same sample, because log likelihoods
+computed on different observations are not comparable; [step 4](report.md)
+checks this for you.
 
-If `freq` is omitted, it is inferred from regularly spaced dates. If a file
-has no date column, give the first period instead:
-`bg.load_timeseries(path, first_date="1969Q2", freq="Q")`.
+## A first look
+
+Three features of the raw data motivate a BEGE model: skewness, kurtosis
+above the normal value of 3, and serial correlation in squared deviations
+from the mean, which signals volatility clustering. A GARCH model with
+normal shocks captures the third; a BEGE model lets all three vary together,
+through the two shapes. The forecast error, inflation minus the SPF
+forecast, previews the shocks the model will describe:
 
 :::::{container} bege-nb-cell
 
@@ -124,67 +179,14 @@ has no date column, give the first period instead:
 ```
 
 ```python
-print(data.index[:3])
-print(f"{len(data)} quarters: {data.index[0]} to {data.index[-1]}")
+sample = data.loc["1969Q2":]
+bg.describe({"Inflation": sample["Inflation"], "SPF forecast": sample["SPF"],
+             "Inflation − SPF": sample["Inflation"] - sample["SPF"]}).round(3)
 ```
 
 
 ```{raw} html
-<div class="bege-nb-output"><pre>PeriodIndex([&#x27;1969Q2&#x27;, &#x27;1969Q3&#x27;, &#x27;1969Q4&#x27;], dtype=&#x27;period[Q-DEC]&#x27;, name=&#x27;Date&#x27;)
-230 quarters: 1969Q2 to 2026Q3
-</pre></div>
-```
-
-:::::
-
-## Arrays and Series
-
-Arrays work too. As in statsmodels, pass `dates` and `freq` when you build
-the model, or attach an index first with `set_time_index`. Without dates,
-the model numbers the observations.
-
-:::::{container} bege-nb-cell
-
-
-```{raw} html
-<div class="bege-nb-prompt">In [3]:</div>
-```
-
-```python
-values = data["Inflation"].to_numpy()
-series = bg.tsa.set_time_index(values, first_date="1969Q2", freq="Q")
-series.index[:3]
-```
-
-
-```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [3]:</div><div class="bege-nb-output"><pre>PeriodIndex([&#x27;1969Q2&#x27;, &#x27;1969Q3&#x27;, &#x27;1969Q4&#x27;], dtype=&#x27;period[Q-DEC]&#x27;)</pre></div>
-```
-
-:::::
-
-## Presample observations
-
-Lagged terms need earlier observations. The model builds lags itself and,
-by default, starts estimation after the first `max(lags)` rows. To estimate
-from 1969Q2 with lagged inflation, the bundled loader can also return the two
-preceding quarters, rebuilt from the lag columns of the snapshot:
-
-:::::{container} bege-nb-cell
-
-
-```{raw} html
-<div class="bege-nb-prompt">In [4]:</div>
-```
-
-```python
-data = bg.datasets.load_quarterly_inflation(presample=True)
-data[["Inflation", "SPF"]].head(4)
-```
-
-
-```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [4]:</div><div class="bege-nb-output"><div>
+<div class="bege-nb-prompt bege-nb-out">Out [2]:</div><div class="bege-nb-output"><div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
         vertical-align: middle;
@@ -202,35 +204,45 @@ data[["Inflation", "SPF"]].head(4)
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>Inflation</th>
-      <th>SPF</th>
-    </tr>
-    <tr>
-      <th>Date</th>
-      <th></th>
-      <th></th>
+      <th>Obs.</th>
+      <th>Mean</th>
+      <th>Std. dev.</th>
+      <th>Skewness</th>
+      <th>Kurtosis</th>
+      <th>AC(1)</th>
+      <th>AC(1) of squares</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>1968Q4</th>
-      <td>1.424501</td>
-      <td>NaN</td>
+      <th>Inflation</th>
+      <td>230</td>
+      <td>0.978</td>
+      <td>0.836</td>
+      <td>0.407</td>
+      <td>7.206</td>
+      <td>0.589</td>
+      <td>0.279</td>
     </tr>
     <tr>
-      <th>1969Q1</th>
-      <td>1.404494</td>
-      <td>0.813008</td>
+      <th>SPF forecast</th>
+      <td>230</td>
+      <td>0.821</td>
+      <td>0.483</td>
+      <td>1.449</td>
+      <td>4.532</td>
+      <td>0.970</td>
+      <td>0.938</td>
     </tr>
     <tr>
-      <th>1969Q2</th>
-      <td>1.385042</td>
-      <td>0.800000</td>
-    </tr>
-    <tr>
-      <th>1969Q3</th>
-      <td>1.366120</td>
-      <td>0.793651</td>
+      <th>Inflation − SPF</th>
+      <td>230</td>
+      <td>0.157</td>
+      <td>0.647</td>
+      <td>-0.693</td>
+      <td>10.702</td>
+      <td>0.267</td>
+      <td>0.047</td>
     </tr>
   </tbody>
 </table>
@@ -239,53 +251,41 @@ data[["Inflation", "SPF"]].head(4)
 
 :::::
 
-The SPF forecast for 1968Q4 is not in the snapshot, so it is missing. That
-row only supplies lagged inflation; [step 2](specify.md) starts the estimation
-sample at 1969Q2 with `start="1969Q2"`.
-
-## Missing values
-
-Missing values inside the estimation sample raise an error that names the
-first affected date. Pass `missing="drop"` to trim rows with missing values
-from the start and end of the sample. Gaps in the middle are never dropped,
-because lags and shape recursions would then join periods that are not
-adjacent: fill them or shorten the sample. A `PeriodIndex` must have
-consecutive periods for the same reason.
-
-## Look at the data
-
-Inflation is the quarterly percentage change of the CPI, so the units are
-percentage points (pp) per quarter. SPF is the survey forecast already
-aligned with the quarter it forecasts.
+Inflation averaged 0.98 pp per quarter, about 4% a year. It is positively
+skewed, with a kurtosis of 7.2, and its squares are autocorrelated. The SPF
+forecast is much smoother and very persistent. The forecast error is the more
+telling series: negatively skewed, because of one quarter, 2008Q4, when
+inflation fell to −3.4 pp, and with a kurtosis of 10.7. Its squares show
+little first-order autocorrelation, also because of that quarter, but the
+figure below shows long volatile and calm periods, and
+[step 5](analyze.md#is-the-model-adequate) finds strong clustering in squared
+inflation over twelve lags. The SPF forecasts the GDP price index, which has
+on average risen more slowly than the CPI, so the error has a positive mean;
+the intercept of the mean model absorbs it.
 
 :::::{container} bege-nb-cell
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [5]:</div>
+<div class="bege-nb-prompt">In [3]:</div>
 ```
 
 ```python
-fig, ax = plt.subplots(figsize=(9.5, 3.2), layout="constrained")
-ax.plot(data.index.to_timestamp(), data["Inflation"], color="#257de0", lw=1.4, label="Inflation")
-ax.plot(data.index.to_timestamp(), data["SPF"], color="#f47230", lw=1.4, label="SPF forecast")
-ax.set(ylabel="pp per quarter", title="Quarterly CPI inflation and the SPF forecast")
-ax.spines[["top", "right"]].set_visible(False)
-ax.grid(axis="y", color="#e7e7e7")
-ax.legend(frameon=False, ncols=2, loc="upper right")
-plt.show()
+fig = bg.plot_series(sample[["Inflation", "SPF"]], units="pp per quarter",
+                     labels={"Inflation": "CPI inflation", "SPF": "SPF forecast"},
+                     shade=bg.datasets.nber_recessions())
 ```
 
 
 ```{raw} html
-<div class="bege-nb-output bege-nb-figure"><img src="../_static/examples/getting-started-notebook-5-0.png" alt="Plot from executed notebook cell 5: the example data, density, parameter recovery or conditional moments."></div>
+<div class="bege-nb-output bege-nb-figure"><img src="../_static/examples/getting-started-notebook-3-0.png" alt="Plot from executed notebook cell 3: the example data, density, parameter recovery or conditional moments."></div>
 ```
 
 :::::
 
 
 ```{raw} html
-<div class="bege-actions"><a class="md-button" href="../getting-started.html">← Overview</a><a class="md-button md-button--primary" href="specify.html">Next · 2. Specify the model →</a></div>
+<div class="bege-actions"><a class="md-button" href="../getting-started.html">← Overview</a><a class="md-button md-button--primary" href="specify.html">Next · 2. Specification →</a></div>
 ```
 
 The outputs on this page come from the executed [guide notebook](../_static/examples/getting-started.ipynb).

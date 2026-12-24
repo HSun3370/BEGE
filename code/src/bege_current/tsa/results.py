@@ -1,21 +1,25 @@
 """Result summaries, conditional paths, plots and inference."""
 
+import re
 from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-from scipy.stats import norm
+from scipy.stats import chi2, norm
 
-from ..iolib.summary import ResultSummary
+from ..iolib.summary import EstimatesTable, ResultSummary
+from ._symbols import symbol, variable
+from .stattools import ljung_box
 
 MOMENT_ROWS = {
-    "variance": "Variance",
-    "volatility": "Volatility",
-    "skewness": "Skewness",
-    "kurtosis": "Kurtosis",
-    "p": "p (positive shape)",
-    "n": "n (negative shape)",
+    "variance": "Variance Vₜ",
+    "volatility": "Volatility √Vₜ",
+    "skewness": "Skewness Sₜ",
+    "kurtosis": "Kurtosis Kₜ",
+    "p": "Good shape pₜ",
+    "n": "Bad shape nₜ",
 }
+_SHAPES = {"p": "good shape", "n": "bad shape"}
 _ROLES = {
     "rho": "persistence",
     "beta": "persistence",
@@ -30,24 +34,34 @@ def parameter_role(name):
     """Short description of a shape-process parameter, from its name."""
     parts = str(name).split("_")
     if name in ("p0", "n0"):
-        return f"{name[0]} intercept"
+        return f"{_SHAPES[name[0]].capitalize()}: intercept"
     if name in ("p_bar", "n_bar"):
-        return f"{name[0]} level"
+        return f"{_SHAPES[name[0]].capitalize()}: level"
     if parts[0] == "sigma" and len(parts) == 2:
-        return {"p": "positive scale", "n": "negative scale"}.get(parts[1], "scale")
-    if parts[0] in _ROLES and len(parts) >= 2 and parts[1] in ("p", "n"):
-        shape = (
-            parts[1]
-            if parts[0] not in ("omega", "beta", "alpha", "gamma")
-            else f"ln {parts[1]}"
+        return {"p": "Good-environment scale", "n": "Bad-environment scale"}.get(
+            parts[1], "Scale"
         )
-        role = f"{shape} {_ROLES[parts[0]]}"
+    if parts[0] in _ROLES and len(parts) >= 2 and parts[1] in _SHAPES:
+        shape = _SHAPES[parts[1]]
+        if parts[0] in ("omega", "beta", "alpha", "gamma"):
+            shape = f"ln {shape}"
+        role = f"{shape[0].upper()}{shape[1:]}: {_ROLES[parts[0]]}"
         if parts[-1] == "plus":
             role += ", u > 0"
         elif parts[-1] == "minus":
             role += ", u ≤ 0"
+        elif parts[0] == "phi":
+            role += " on u²"
         return role
     return ""
+
+
+def _dated(label):
+    """Write a regressor label such as ``x[t-1]`` as the dated variable xₜ₋₁."""
+    match = re.fullmatch(r"(.+)\[t-(\d+)\]", str(label))
+    if match:
+        return variable(match.group(1), int(match.group(2)))
+    return variable(label)
 
 
 @dataclass
@@ -196,6 +210,11 @@ class BEGEResult:
     def bse(self):
         """Standard errors, under their statsmodels name."""
         return self.std_errors
+
+    @property
+    def parameter_symbols(self):
+        """The parameters' symbols, as in the printed specification."""
+        return self.model.parameter_symbols
 
     @property
     def parameter_table(self):
@@ -368,14 +387,19 @@ class BEGEResult:
         summary displays as HTML with typeset equations.
         """
         model = self.model
-        terms = dict(model.mean_terms.items())
-        terms.update(
-            {
-                name: parameter_role(name)
-                for name in model.volatility.parameter_names
-                if parameter_role(name)
-            }
-        )
+        terms = {
+            name: label if label == "Intercept" else _dated(label)
+            for name, label in model.mean_terms.items()
+        }
+        described = getattr(model.volatility, "descriptions", {}) or {}
+        for name in model.volatility.parameter_names:
+            role = described.get(name, parameter_role(name))
+            if role:
+                terms[name] = role
+        if hasattr(model, "_parameter_symbol_pairs"):
+            symbols = model._parameter_symbol_pairs()
+        else:
+            symbols = {name: symbol(name) for name in self.params.index}
         return ResultSummary(
             f"BEGE model results: {model.endog_name}",
             self._statistics(),
@@ -385,6 +409,7 @@ class BEGEResult:
             groups=self.parameter_groups(),
             moments=self.moment_summary(),
             terms=terms,
+            symbols=symbols,
         )
 
     def _repr_html_(self):
@@ -401,6 +426,60 @@ class BEGEResult:
             f"loglik={self.loglikelihood:.3f}, {status}>"
         )
 
+    # -- Tests ------------------------------------------------------------------
+
+    def compare_lr_test(self, restricted, df=None):
+        """Likelihood-ratio test of a restricted model nested in this one.
+
+        The statistic is ``2 (llf - restricted.llf)``, compared with a
+        chi-squared distribution with as many degrees of freedom as
+        restrictions. The reference distribution is exact only
+        asymptotically and only for interior restrictions: a restriction on
+        the boundary of the parameter space, such as a loading set to zero,
+        gives a mixture of chi-squared distributions, and the chi-squared
+        p-value is then conservative.
+
+        Parameters
+        ----------
+        restricted : BEGEResult
+            A fit of a model nested in this one, on the same observations.
+        df : int, optional
+            Number of restrictions. Default: the difference in the number
+            of parameters.
+
+        Returns
+        -------
+        (lr_stat, p_value, df_diff)
+            As ``compare_lr_test`` in statsmodels.
+        """
+        _check_same_sample({"self": self, "restricted": restricted})
+        if df is None:
+            df = len(self.params) - len(restricted.params)
+        if isinstance(df, bool) or not isinstance(df, (int, np.integer)) or df < 1:
+            raise ValueError(
+                "The restricted model must have fewer parameters, or pass df"
+            )
+        lr = 2.0 * (self.loglikelihood - restricted.loglikelihood)
+        if lr < -1e-6:
+            raise ValueError(
+                "The restricted fit has the higher log likelihood, so this fit "
+                "stopped at a local maximum: refit it, for example from the "
+                "restricted estimates with start_params"
+            )
+        lr = max(lr, 0.0)
+        return lr, float(chi2.sf(lr, df)), int(df)
+
+    def test_serial_correlation(self, lags=12):
+        """Ljung–Box tests on the standardized residuals and their squares.
+
+        Under a correctly specified model neither ``z_t = u_t / sqrt(V_{t-1})``
+        nor ``z_t**2`` is serially correlated: the first test checks the
+        mean, the second the shape dynamics. Returns a DataFrame with rows
+        ``zₜ`` and ``zₜ²`` and columns ``Q(lags)``, ``df`` and ``p-value``.
+        """
+        z = self.standardized_residuals
+        return ljung_box({"zₜ": z, "zₜ²": z**2}, lags)
+
     # -- Plots ------------------------------------------------------------------
 
     def plot(
@@ -413,16 +492,24 @@ class BEGEResult:
         units=None,
         start=None,
         end=None,
+        shade=None,
+        panel_labels=None,
     ):
-        """Plot fitted paths and return an editable Matplotlib Figure.
+        """Plot fitted paths as a journal-style figure and return the Figure.
 
         By default, show the observed series and mean, variance, both shapes,
         skewness, kurtosis and standardized innovations. ``columns`` selects
         path names, with ``'mean'``, ``'shapes'`` and ``'volatility_fit'``
         as comparison panels. ``start`` and ``end`` select an inclusive range
         using the original index. ``units`` labels the observation units
-        without rescaling the data. Normal benchmarks are reference lines,
-        not confidence bands.
+        without rescaling the data. ``shade`` takes (start, end) pairs, such
+        as ``bg.datasets.nber_recessions()``, and shades them in every panel.
+        Panels are titled "Panel A: ..." when there are several; the figure
+        has no title unless ``title`` is given. Normal benchmarks are
+        reference lines, not confidence bands.
+
+        The data of every panel are columns of ``paths``; ``bg.journal_rc()``
+        gives the style for figures of your own.
         """
         from ..graphics.tsaplots import plot_paths
 
@@ -435,12 +522,15 @@ class BEGEResult:
             units=units,
             start=start,
             end=end,
+            shade=shade,
+            panel_labels=panel_labels,
         )
 
     def plot_moments(self, *, ncols=1, **kwargs):
         """Plot conditional variance, skewness and kurtosis on a shared time axis.
 
-        Accepts the figure size, title, units, start and end options of ``plot``.
+        Accepts the figure size, title, units, start, end and shade options of
+        ``plot``.
         """
         return self.plot(["variance", "skewness", "kurtosis"], ncols=ncols, **kwargs)
 
@@ -559,20 +649,26 @@ class BEGEResult:
         return self.parameter_table
 
 
-def compare_results(results):
-    """Compare models evaluated on exactly the same observations and dates."""
-    values = list(results.items())
+def _check_same_sample(results):
+    """Raise unless every result uses the same observations and dates."""
+    values = list(results.values())
     if not values:
         raise ValueError("No results to compare")
-    first = values[0][1]
-    rows = []
-    for name, r in values:
+    first = values[0]
+    for r in values[1:]:
         if not r.paths.index.equals(first.paths.index) or not np.array_equal(
             r.paths.observed, first.paths.observed
         ):
             raise ValueError(
                 "Model comparisons require identical observations and dates"
             )
+
+
+def compare_results(results):
+    """Compare models evaluated on exactly the same observations and dates."""
+    _check_same_sample(results)
+    rows = []
+    for name, r in results.items():
         rows.append(
             {
                 "Model": name,
@@ -587,3 +683,208 @@ def compare_results(results):
             }
         )
     return pd.DataFrame(rows).set_index("Model")
+
+
+_SHAPE_ROLES = ("rho", "phi", "omega", "beta", "alpha", "gamma")
+_SHAPE_GROUPS = {"p": "Good shape pₜ", "n": "Bad shape nₜ"}
+_COVARIANCE_NOTES = {
+    "robust": "Robust (sandwich) standard errors in parentheses.",
+    "observed": "Standard errors from the inverse information in parentheses.",
+}
+
+
+def _shape_of(name):
+    """'p' or 'n' for a parameter of one shape's recursion, else None."""
+    if name in ("p0", "p_bar"):
+        return "p"
+    if name in ("n0", "n_bar"):
+        return "n"
+    parts = str(name).split("_")
+    if len(parts) >= 2 and parts[0] in _SHAPE_ROLES and parts[1] in ("p", "n"):
+        return parts[1]
+    return None
+
+
+def _role_rank(name):
+    """Order within a shape: level, intercept, persistence, loadings, EGARCH terms."""
+    if str(name).endswith("_bar"):
+        rank = 0
+    elif name in ("p0", "n0"):
+        rank = 1
+    else:
+        rank = 2 + _SHAPE_ROLES.index(str(name).split("_")[0])
+    sign = (
+        1 if str(name).endswith("_plus") else 2 if str(name).endswith("_minus") else 0
+    )
+    return rank, sign
+
+
+def _comparison_description(name, model):
+    """A short description of a parameter under its group heading."""
+    if name in getattr(model, "mean_terms", {}):
+        label = model.mean_terms[name]
+        return label if label == "Intercept" else _dated(label)
+    described = getattr(model.volatility, "descriptions", {}) or {}
+    text = described.get(name, parameter_role(name))
+    match = re.match(r"^(Ln )?(Good|Bad) shape: ", text, flags=re.IGNORECASE)
+    if match:
+        text = text[match.end() :]
+        text = text[0].upper() + text[1:]
+        if match.group(1):
+            text += " (log shape)"
+    return text
+
+
+def compare_estimates(results, *, digits=3, title=None, descriptions=True):
+    """Estimates of several models side by side, as in a journal's regression table.
+
+    Parameters
+    ----------
+    results : dict
+        Model name -> ``BEGEResult``, in the order of the columns. All
+        results must use the same observations.
+    digits : int, default 3
+        Decimals of estimates, standard errors and statistics.
+    title : str, optional
+        Caption above the table.
+    descriptions : bool, default True
+        Add a column describing each parameter.
+
+    Returns
+    -------
+    EstimatesTable
+        Prints as text, displays as HTML in a notebook and gives a booktabs
+        table with ``as_latex()``. ``estimates``, ``std_errors`` and
+        ``statistics`` hold the numbers, one column per model. Parameters
+        are grouped into the mean, any additional parameters, the good and
+        the bad shape, other shape parameters and the scales; a blank cell
+        is a parameter the model does not have, a dash a standard error
+        that was withheld (the model's summary says why). The highest log
+        likelihood and the lowest information criteria are in bold.
+    """
+    _check_same_sample(results)
+    if (
+        isinstance(digits, bool)
+        or not isinstance(digits, (int, np.integer))
+        or digits < 0
+    ):
+        raise ValueError("digits must be a nonnegative integer")
+    order, symbols, terms = [], {}, {}
+    mean, extra, scales, other = [], [], [], []
+    shapes = {"p": [], "n": []}
+    for r in results.values():
+        model = r.model
+        k = len(getattr(model, "mean_names", []))
+        added = list(getattr(model, "extra_parameters", {}))
+        pairs = (
+            model._parameter_symbol_pairs()
+            if hasattr(model, "_parameter_symbol_pairs")
+            else {name: symbol(name) for name in r.params.index}
+        )
+        for i, name in enumerate(r.params.index):
+            if name in order:
+                continue
+            order.append(name)
+            symbols[name] = pairs.get(name, symbol(name))
+            terms[name] = _comparison_description(name, model)
+            if i < k:
+                mean.append(name)
+            elif name in added:
+                extra.append(name)
+            elif str(name).startswith("sigma_"):
+                scales.append(name)
+            elif _shape_of(name):
+                shapes[_shape_of(name)].append(name)
+            else:
+                other.append(name)
+    groups = [("Mean", mean), ("Additional parameters", extra)]
+    for shape, title_ in _SHAPE_GROUPS.items():
+        names = sorted(shapes[shape], key=lambda n: (_role_rank(n), order.index(n)))
+        groups.append((title_, names))
+    groups += [("Shape process", other), ("Scales", scales)]
+    groups = [(t, names) for t, names in groups if names]
+    names = [n for _, group in groups for n in group]
+    estimates = pd.DataFrame(
+        {m: r.params.reindex(names) for m, r in results.items()}, index=names
+    )
+    errors = pd.DataFrame(
+        {m: r.std_errors.reindex(names) for m, r in results.items()}, index=names
+    )
+    statistics = pd.DataFrame(
+        {
+            m: {
+                "Log likelihood": r.loglikelihood,
+                "Parameters": len(r.params),
+                "AIC": r.aic,
+                "BIC": r.bic,
+                "Observations": r.nobs,
+            }
+            for m, r in results.items()
+        }
+    )
+    kinds = {r.covariance_type for r in results.values() if r.covariance is not None}
+    notes = []
+    if len(kinds) == 1:
+        notes.append(
+            _COVARIANCE_NOTES.get(kinds.pop(), "Standard errors in parentheses.")
+        )
+    elif kinds:
+        notes.append(
+            "Standard errors in parentheses; their type differs across models."
+        )
+    if errors.isna().values[estimates.notna().values].any():
+        notes.append(
+            "A dash marks a standard error that was withheld; the model's summary gives the reason."
+        )
+    if len(results) > 1:
+        notes.append(
+            "Bold: the highest log likelihood and the lowest information criteria."
+        )
+    return EstimatesTable(
+        estimates.astype(float),
+        errors.astype(float),
+        statistics.astype(float),
+        groups,
+        symbols=symbols,
+        descriptions=terms,
+        notes=notes,
+        title=title,
+        digits=int(digits),
+        show_descriptions=bool(descriptions),
+    )
+
+
+def compare_moments(
+    results,
+    columns=("variance", "skewness", "kurtosis"),
+    quantiles=(0.05, 0.5, 0.95),
+):
+    """Mean and quantiles over the sample of conditional moments, by model.
+
+    Returns a DataFrame with one column per model, as in
+    ``compare_estimates``, and for each column of ``result.paths`` named in
+    ``columns`` one row for the sample mean and one for each requested
+    quantile (a row MultiIndex of moment and statistic). Like
+    ``moment_summary``, it describes variation over time, not parameter
+    uncertainty.
+    """
+    _check_same_sample(results)
+    columns = [columns] if isinstance(columns, str) else list(columns)
+    first = next(iter(results.values()))
+    missing = [c for c in columns if c not in first.paths]
+    if missing:
+        raise ValueError(f"Not columns of result.paths: {missing}")
+    labels = {q: ("Median" if q == 0.5 else f"{100 * q:g}%") for q in quantiles}
+    table = {}
+    for model, r in results.items():
+        values = {}
+        for column in columns:
+            path = r.paths[column]
+            name = MOMENT_ROWS.get(column, column)
+            values[(name, "Mean")] = path.mean()
+            for q in quantiles:
+                values[(name, labels[q])] = path.quantile(q)
+        table[model] = values
+    frame = pd.DataFrame(table)
+    frame.index = pd.MultiIndex.from_tuples(frame.index)
+    return frame

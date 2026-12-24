@@ -1,16 +1,23 @@
 ```{raw} html
-<div class="bege-eyebrow">Getting started · Overview</div>
+<div class="bege-eyebrow">User manual · Overview</div>
 ```
 
 # Getting started
 
-The package estimates BEGE time-series models in five steps, in the style of
-statsmodels: load the data, specify the model, estimate it, report the
-results and analyze the conditional paths. Mean and volatility processes are
-precanned, so a model takes one line. Every step has its own page with
-executed code; this page installs the package and shows the whole workflow.
+The package estimates time-series models in which a series $y_t$ has a
+predictable conditional mean and a BEGE-distributed shock whose two shapes
+respond to past shocks. You make the modeling choices: which series, which
+information enters the mean, how good and bad volatility respond to news.
+The package does the rest: it builds the lags and the sample, evaluates the
+exact likelihood, draws random starting values, optimizes, computes
+standard errors and reports the results in the notation of the model.
 
-## Install the local package
+The five steps of this manual explain each choice, the econometrics behind
+it and how to read what comes back. They contain little code on purpose:
+each step needs one or two calls, and the [API reference](api.md) gives every
+option. An AI coding assistant can write the rest from these pages.
+
+## Install the package
 
 Use Python 3.10 or newer. From the root of this repository,
 
@@ -22,86 +29,53 @@ python -m pip install -e "./code[plots,performance]"
 
 On Windows, activate with `.venv-dev\Scripts\Activate.ps1`. The
 `performance` extra installs Numba, which compiles the shape recursions.
-
 The distribution name is `bege-current` and the Python import is
-`bege_current`. These are the existing names, pending the release decision.
+`bege_current`, pending the release decision.
 
-## The workflow in five steps
+## The workflow
 
 ```python
 import bege_current.api as bg
 
-# 1. Load data: a time-indexed DataFrame (bg.load_timeseries reads your own files)
-data = bg.datasets.load_quarterly_inflation(presample=True)
-
-# 2. Specify: ARX(1) mean with the SPF forecast, Full BEGE volatility
-model = bg.BEGE(data, endog="Inflation", exog="SPF", lags=1,
-                volatility="full", start="1969Q2")
-print(model)                     # the model in equations
-
-# 3. Estimate by maximum likelihood from screened random starts
-result = model.fit(seed=1)
-
-# 4. Report: specification, estimates, statistics and moment quantiles
-print(result.summary())
-
-# 5. Analyze: conditional variance, skewness, kurtosis and shapes over time
-result.plot_moments()
+data = bg.load_timeseries("my_data.csv", date="date", freq="M")         # 1. data
+model = bg.BEGE(data, endog="y", exog="x", exog_lags=[1], lags=1,       # 2. specification
+                volatility="full")
+result = model.fit(seed=1)                                               # 3. estimation
+print(result.summary())                                                  # 4. results
+result.plot()                                                            # 5. conditional distributions
 ```
 
-| Step | What it covers |
+| Step | The question it answers |
 |---|---|
-| [1. Load data](guide/data.md) | Reading files, dates and frequencies, missing values |
-| [2. Specify the model](guide/specify.md) | Zero, constant and ARX means with any lags; the five volatility processes |
-| [3. Estimate](guide/estimate.md) | Random starting values, your own starting values, optimization methods |
-| [4. Report results](guide/report.md) | The summary, information criteria, conditional-moment quantiles, comparisons |
-| [5. Analyze conditional paths](guide/analyze.md) | Plots of volatility, skewness, kurtosis and the shapes $p_t$, $n_t$ |
-| [Advanced](guide/advanced.md) | The density alone, custom volatility processes, subclassing `BEGE` |
+| [1. Data](guide/data.md) | What does the model assume about $y_t$, and does the series show the skewness, fat tails and volatility clustering that BEGE explains? |
+| [2. Specification](guide/specify.md) | What belongs in the conditional mean, and how should good and bad volatility respond to news? What can the data tell apart? |
+| [3. Estimation](guide/estimate.md) | What does one optimization do, how do you search over many seeds on one core or many, and when can the maximum and the standard errors be trusted? |
+| [4. Reading the results](guide/report.md) | What do the estimates say about the response of risk to news, and which specification do the data prefer? |
+| [5. Conditional distributions](guide/analyze.md) | How did the variance, skewness and kurtosis move over time, and are the standardized shocks free of remaining structure? |
+| [Beyond the precanned models](guide/advanced.md) | How to use the density inside another model, write a new shape recursion or change the model itself |
 
-The [inflation example](examples/inflation.md) applies the same calls to
-all five volatility processes and reproduces the archived estimates.
+## The example in these pages
 
-## Use only the density
+The steps use one data set throughout: quarterly US CPI inflation from
+1969Q2 to 2026Q3 with the forecast of the Survey of Professional
+Forecasters, both bundled with the package. Inflation risk is asymmetric and
+changes over time, so the example asks a question a BEGE model is built for:
+does an inflation surprise thicken the upside or the downside tail of next
+quarter's distribution? Nothing in the methods is specific to inflation;
+they apply unchanged to returns, growth rates or spreads.
+[Numerical examples](examples/index.md) has more applications and
+simulation studies with known parameters.
 
-The density functions work on their own, for example inside another
-estimation system. For an innovation of −0.25, shapes 2 and 1, and scales
-0.50 and 0.25, the density is exactly $16/(9e)$:
+## Working with an AI assistant
 
-```{doctest}
->>> import numpy as np
->>> from bege_current.api import bege_logpdf
->>> value = bege_logpdf(-0.25, 2., 1., .50, .25)
->>> bool(np.allclose(value, np.log(16 / (9 * np.e)), atol=1e-12))
-True
-```
-
-The innovation and shapes broadcast; both scales are scalars:
-
-```python
-u = np.array([-1.0, 0.2, 1.5])
-p = np.array([2.0, 2.1, 2.2])
-n = np.array([1.5, 1.6, 1.7])
-log_density = bege_logpdf(u, p, n, sigma_p=0.8, sigma_n=1.1)
-```
-
-The function returns a NumPy array, including a length-one array for scalar
-inputs. See [density evaluation](density.md) for the numerical methods and
-[the advanced guide](guide/advanced.md) for a density-only likelihood.
-
-## Evaluate known coefficients
-
-`fix` evaluates a model at given coefficients without estimating:
-
-```{doctest}
->>> from bege_current.api import BEGE, ConstantBEGE
->>> model = BEGE([0.1, -0.2, 0.3], volatility=ConstantBEGE())
->>> fixed = model.fix({"c": 0., "p_bar": 2., "n_bar": 1., "sigma_p": .5, "sigma_n": .25})
->>> bool(np.allclose(fixed.conditional_variance, .5625))
-True
->>> bool(np.allclose(model.evaluate(fixed.params).p, 2.))
-True
-```
+When you ask an assistant to write the code for your own data, state the
+choices that each step asks for: the series and its frequency, the
+information available for the mean at $t-1$, the volatility specification
+and the estimation sample. Point it to the relevant page of this manual and
+to the [API reference](api.md). Ask it to print `result.summary()`, to
+compare several seeds before interpreting the estimates, and to read the
+notes at the end of the summary on convergence and standard errors.
 
 ```{raw} html
-<div class="bege-actions"><a class="md-button md-button--primary" href="guide/data.html">Next · 1. Load data →</a></div>
+<div class="bege-actions"><a class="md-button" href="models.html">← Volatility dynamics</a><a class="md-button md-button--primary" href="guide/data.html">Next · 1. Data →</a></div>
 ```

@@ -223,8 +223,9 @@ def test_path_plots_preserve_data_reference_lines_and_global_style(tmp_path):
         )
     np.testing.assert_allclose(fig.axes[1].lines[1].get_ydata(), [0, 0])
     np.testing.assert_allclose(fig.axes[2].lines[1].get_ydata(), [3, 3])
-    header = " ".join(t.get_text() for sub in fig.subfigs for t in sub.texts)
-    assert "Fixed coefficients" in header
+    assert not fig.subfigs  # A plain figure: no status header.
+    assert fig.axes[0].get_title(loc="left").startswith("Panel A: Conditional variance")
+    assert fig.axes[0].title.get_fontname() != "DejaVu Sans"
     fig.savefig(tmp_path / "moments.svg")
     plt.close(fig)
     dashboard = result.plot()
@@ -245,4 +246,35 @@ def test_path_plots_preserve_data_reference_lines_and_global_style(tmp_path):
     fig = simple.plot("variance")
     assert len(fig.axes) == 1
     fig.savefig(tmp_path / "numeric.png")
+    plt.close(fig)
+
+
+def test_journal_style_recession_shading_and_nber_dates():
+    matplotlib = pytest.importorskip("matplotlib")
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    import bege_current.api as bg
+
+    recessions = bg.datasets.nber_recessions()
+    assert list(recessions.columns) == ["peak", "trough"]
+    assert (recessions.trough > recessions.peak).all()
+    assert str(recessions.peak.iloc[-1]) == "2020-02"
+    quarterly = bg.datasets.nber_recessions("Q")
+    assert str(quarterly.peak.iloc[-1]) == "2020Q1"
+
+    rc = bg.journal_rc()
+    assert rc["axes.spines.top"] is False and rc["axes.grid"] is False
+    original = plt.rcParams["font.size"]
+    with bg.journal_style():
+        assert plt.rcParams["font.size"] == rc["font.size"]
+    assert plt.rcParams["font.size"] == original
+
+    result = inflation_model("full").fix(archived_parameters("full"))
+    fig = result.plot_moments(shade=recessions, start="2000Q1")
+    spans = [p for p in fig.axes[0].patches if p.get_zorder() == 0]
+    assert len(spans) == 3  # 2001, 2007-09 and 2020 recessions after 2000.
+    plt.close(fig)
+    fig = result.plot(["variance"], shade=[("2008Q1", "2009Q2")], panel_labels=False)
+    assert fig.axes[0].get_title(loc="left") == "Conditional variance $V_t$"
     plt.close(fig)

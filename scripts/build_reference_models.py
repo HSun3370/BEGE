@@ -51,45 +51,38 @@ SYMBOLS = {
 
 
 def table(frame):
+    """Markdown table with numeric columns right-aligned and true minus signs."""
+    def cell(v):
+        if isinstance(v, (float, np.floating)):
+            return f"{v:.4f}".replace("-", "−")
+        return str(v)
+
+    align = ["---:" if pd.api.types.is_numeric_dtype(frame[c]) else "---" for c in frame.columns]
     lines = [
         "| " + " | ".join(map(str, frame.columns)) + " |",
-        "| " + " | ".join(["---"] * len(frame.columns)) + " |",
+        "| " + " | ".join(align) + " |",
     ]
     for row in frame.itertuples(index=False, name=None):
-        lines.append(
-            "| "
-            + " | ".join(
-                f"{v:.4f}" if isinstance(v, (float, np.floating)) else str(v)
-                for v in row
-            )
-            + " |"
-        )
+        lines.append("| " + " | ".join(cell(v) for v in row) + " |")
     return "\n".join(lines)
 
 
 def plot_references(results):
     import matplotlib.pyplot as plt
-    from matplotlib.dates import AutoDateLocator, ConciseDateFormatter
-    from matplotlib.ticker import MaxNLocator
 
-    with plt.rc_context(
-        {
-            "font.size": 10,
-            "axes.spines.top": False,
-            "axes.spines.right": False,
-            "axes.spines.left": False,
-            "figure.facecolor": "white",
-            "axes.facecolor": "white",
-            "text.color": "#253c45",
-            "axes.labelcolor": "#526b72",
-        }
-    ):
-        fig, axes = plt.subplots(
-            3, 1, figsize=(10, 8), sharex=True, layout="constrained"
-        )
+    from bege_current.graphics.tsaplots import COLORS, journal_style
+
+    titles = [
+        r"Panel A: Conditional variance $V_t$",
+        r"Panel B: Conditional skewness $S_t$",
+        r"Panel C: Conditional kurtosis $K_t$",
+    ]
+    references = [None, (0.0, "symmetric"), (3.0, "normal")]
+    with journal_style():  # save inside the block: fonts are resolved when drawing
+        fig, axes = plt.subplots(3, 1, figsize=(6.5, 6.0), sharex=True, layout="constrained")
         for key, color, style in [
-            ("full", "#17656b", "-"),
-            ("egarch", "#c47732", "--"),
+            ("full", COLORS["blue"], "-"),
+            ("egarch", COLORS["orange"], (0, (5, 2.5))),
         ]:
             paths = results[key].paths
             for ax, column in zip(axes, ["variance", "skewness", "kurtosis"]):
@@ -98,38 +91,31 @@ def plot_references(results):
                     paths[column],
                     color=color,
                     linestyle=style,
-                    lw=1.35,
+                    lw=1.0,
                     label=MODELS[key][0],
                 )
-        for ax, label in zip(
-            axes,
-            [
-                "Conditional variance (pp²)",
-                "Conditional skewness",
-                "Conditional kurtosis",
-            ],
-        ):
-            ax.set_title(label, loc="left", fontsize=11, pad=10)
-            ax.grid(axis="y", color="#e5ebec", lw=0.7)
-            ax.set_axisbelow(True)
-            ax.tick_params(length=0, colors="#526b72")
-            ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
-            ax.margins(x=0.01, y=0.12)
+        for ax, title, reference in zip(axes, titles, references):
+            ax.set_title(title)
+            if reference:
+                level, label = reference
+                ax.axhline(level, color=COLORS["observed"], lw=0.7, linestyle=(0, (4, 3)))
+                ax.annotate(
+                    label,
+                    xy=(1, level),
+                    xycoords=("axes fraction", "data"),
+                    xytext=(4, 0),
+                    textcoords="offset points",
+                    va="center",
+                    fontsize=7.5,
+                    fontstyle="italic",
+                    color=COLORS["muted"],
+                    annotation_clip=False,
+                )
+        axes[0].set_ylabel("(pp)²")
         axes[0].set_ylim(bottom=0)
-        axes[0].legend(frameon=False, ncols=2, loc="upper right")
-        axes[1].axhline(0, color="#839197", lw=0.9, linestyle=":")
-        axes[2].axhline(3, color="#839197", lw=0.9, linestyle=":", label="Normal = 3")
-        axes[2].legend(frameon=False, loc="upper right", fontsize=9)
-        locator = AutoDateLocator(minticks=4, maxticks=7)
-        axes[2].xaxis.set_major_locator(locator)
-        axes[2].xaxis.set_major_formatter(ConciseDateFormatter(locator))
-        fig.suptitle(
-            "Quarterly inflation · selected research estimates\n1969Q2–2026Q3 · 230 observations",
-            x=0.02,
-            ha="left",
-            fontsize=13,
-        )
-        fig.supxlabel("Quarter", fontsize=10)
+        low, high = axes[2].get_ylim()
+        axes[2].set_ylim(min(low, 3 - 0.06 * (high - 3)), high)  # room below the normal line
+        axes[0].legend(loc="upper right", ncols=2)
         fig.savefig(ASSETS / "inflation-reference-paths.svg")
         fig.savefig(ASSETS / "inflation-reference-paths.png", dpi=170)
         plt.close(fig)
@@ -246,125 +232,30 @@ def build_reference_models():
     }
     (OUTPUT / "manifest.json").write_text(json.dumps(manifest, indent=2))
     plot_references(results)
-    a, e = metadata["full"]["parameters"], metadata["egarch"]["parameters"]
     content = (
-        """## Selected quarterly inflation estimates
+        """## Research reference estimates
 
-These are the **saved likelihood-best admissible estimates within each of
-the Full BEGE-GJR and BEGE-EGARCH families** in `Inflation_Dynamics`.
-Both use **230 quarters, 1969Q2–2026Q3**, from the **2026-10-20 vintage**.
-Inflation is the quarter-end CPI percentage change, without annualization.
-SPF is a GDP-deflator forecast used as a predictor of CPI inflation.
-The source search's selection checks include convergence, parameter bounds,
-mean stationarity, and finite positive shape and variance paths.
-
-Here “best” refers to that recorded within-family likelihood selection.
-It does not assert a global maximum or select the winner under every
-information criterion. These are reference estimates from the research
-search, rather than the short estimation run in the later tutorial.
+The research project's own reference fits are the highest saved admissible
+log likelihoods within the Full BEGE-GJR family, whose best mean is ARX(2,2),
+and within the BEGE-EGARCH family, with the ARX(1,1) mean used above (230
+quarters, 2026-10-20 vintage). The package evaluates the saved coefficients
+without re-estimating them and reproduces the source log likelihoods to
+within $10^{-8}$. The EGARCH reference is the archived estimate of section
+6, at the 1986Q4 density spike.
 
 """
         + table(comparison)
-        + rf"""
-
-Among these two selected fits, BEGE-EGARCH improves log likelihood by
-**{metadata["egarch"]["source_loglik"] - metadata["full"]["source_loglik"]:.4f}** while using two fewer parameters;
-its AIC and BIC are both lower. The means differ, so this comparison concerns
-complete mean-and-shape models, not an isolated test of the volatility update.
-The source project's [broader selection table](https://github.com/HSun3370/Inflation_Dynamics/blob/main/BEGE_GARCH/model_selection/README.md)
-includes additional restrictions and shows that AIC and BIC can select
-different models.
-
-### Full BEGE-GJR: estimates and interpretation
-
-The selected mean is ARX(2,2):
-
-$$\hat\pi_t={a["c"]:.4f}+{a["rho_1"]:.4f}\pi_{{t-1}}+{a["rho_2"]:.4f}\pi_{{t-2}}
-+{a["phi_1"]:.4f}SPF_{{t-1}}+{a["phi_2"]:.4f}SPF_{{t-2}}.$$
-
-"""
-        + table(parameters["full"])
-        + rf"""
-
-The positive shape has substantial direct persistence, $\rho_p={a["rho_p"]:.4f}$.
-The negative shape's direct persistence is lower, $\rho_n={a["rho_n"]:.4f}$,
-but its response to a positive squared surprise is large:
-$\phi_n^+={a["phi_n_plus"]:.4f}$ compared with $\phi_n^-={a["phi_n_minus"]:.4f}$.
-A positive inflation surprise can therefore increase the next period's
-negative-component variance. The positive shape responds more strongly to
-negative surprises than to equally sized positive surprises. Both components
-must be followed together to determine the resulting skewness.
-
-The table reproduces the source's **sandwich standard errors** (reported
-Hessian regularization $10^{{-8}}$). These are archived uncertainty estimates,
-not standard errors newly computed by the package.
-
-### BEGE-EGARCH: estimates and interpretation
-
-The selected mean is ARX(1,1):
-
-$$\hat\pi_t={e["c"]:.4f}+{e["rho_1"]:.4f}\pi_{{t-1}}+{e["phi_1"]:.4f}SPF_{{t-1}}.$$
-
-"""
-        + table(parameters["egarch"])
-        + rf"""
-
-Holding lagged inflation fixed, a one-percentage-point increase in the SPF
-predictor is associated with a {e["phi_1"]:.4f}-percentage-point increase in the
-fitted conditional mean. This is a fitted association, not a causal effect.
-
-The positive log shape is more persistent than the negative log shape
-($\beta_p={e["beta_p"]:.4f}$ versus $\beta_n={e["beta_n"]:.4f}$).
-Its sign response, $\gamma_p={e["gamma_p"]:.4f}$, is much larger than its
-magnitude response, $\alpha_p={e["alpha_p"]:.4f}$.
-For the negative shape, $\alpha_n={e["alpha_n"]:.4f}>|\gamma_n|={abs(e["gamma_n"]):.4f}$:
-larger standardized surprises in either direction raise its log shape
-relative to a zero surprise at the same lagged state.
-
-The source reports **OPG-inverse fallback standard errors** for this model
-(OPG means outer product of gradients)
-(with reported OPG regularization $10^{{-8}}$). The differing covariance
-methods should be kept in mind when reading the two parameter tables.
-
-### What the conditional paths show
-
-```{{image}} _static/reference/inflation-reference-paths.svg
-:alt: Conditional variance, skewness and kurtosis for the selected quarterly Full BEGE-GJR and BEGE-EGARCH research estimates.
-:width: 100%
-```
-
-The two models allow uncertainty and tail asymmetry to change together.
-The table below summarizes the plotted paths across dates; the 5% and 95%
-columns are **time-series quantiles, not confidence intervals**.
-
-"""
-        + table(quantiles)
         + """
 
-The GJR reference has median skewness **0.5824**, while the EGARCH reference
-is closer to symmetry at its median (**0.0332**) and reaches more negative
-skewness in its lower tail of dates. Both switch skewness sign within the
-sample. Median kurtosis exceeds 6 in both fits, well above the normal
-benchmark of 3. These are standardized skewness and kurtosis, computed from
-the filtered shapes; the source's third- and fourth-cumulant tables are
-unstandardized and should not be read as these moments.
-
-### Reproducibility and sources
-
-The package evaluates the saved coefficients without re-estimating them.
-Both log likelihoods reproduce the source values to within $10^{-8}$.
-Figures use full-precision coefficients; table entries are rounded to four
-decimal places. The source rows identify GJR seed **10**, draw **27**, and
-EGARCH seed **9**, draw **35**.
+The download holds both parameter tables with the source standard errors
+(sandwich for Full BEGE-GJR, outer-product-of-gradients for BEGE-EGARCH),
+the quarterly paths, a figure of their conditional moments and the
+provenance of every number.
 
 - [Source Full BEGE estimate](https://github.com/HSun3370/Inflation_Dynamics/blob/main/BEGE_GARCH/Full_BEGE/results/best_model.md)
-- [Source BEGE-EGARCH estimate](https://github.com/HSun3370/Inflation_Dynamics/blob/main/BEGE_GARCH/BEGE_EGARCH/results/best_model.md)
-- [Download source rows, parameter tables, quarterly paths and provenance](_static/reference/inflation-reference-results.zip)
-- [Download the path figure as SVG](_static/reference/inflation-reference-paths.svg)
-
-Continue to the [inflation estimation tutorial](examples/inflation.md), which
-starts with the data, demonstrates the fitting workflow, and returns to
-these research benchmarks after the initial estimation exercise.
+  · [source BEGE-EGARCH estimate](https://github.com/HSun3370/Inflation_Dynamics/blob/main/BEGE_GARCH/BEGE_EGARCH/results/best_model.md)
+- [Parameter tables, quarterly paths and provenance (zip)](../_static/reference/inflation-reference-results.zip)
+  · [figure of the paths (SVG)](../_static/reference/inflation-reference-paths.svg)
 """
     )
     include = ROOT / "docs/_includes/inflation-reference.md"

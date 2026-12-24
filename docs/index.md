@@ -1,151 +1,91 @@
 ```{raw} html
-<div class="bege-eyebrow">BEGE volatility model · Start with the distribution</div>
+<div class="bege-eyebrow">Python package · Documentation</div>
 ```
 
-# The BEGE density
+# BEGE volatility model
+
+The **bad environment–good environment (BEGE)** model of
+[Bekaert, Engstrom and Ermolov (2015)](research.md#the-bege-model) writes
+each shock as the difference of two independent gamma-distributed
+components: a right-skewed good-environment shock and a left-skewed
+bad-environment shock. When the shapes of the two components respond to
+past news, as the conditional variance does in a GARCH model, conditional
+volatility, skewness and kurtosis all vary over time, and every conditional
+moment has a closed form.
+
+This site documents a Python package that evaluates the BEGE density,
+estimates BEGE-GARCH and BEGE-EGARCH models by maximum likelihood, and
+reports and plots the results.
 
 ```{raw} html
-<p class="bege-byline">Geert Bekaert · Eric Engstrom · Andrey Ermolov · Haoyang Sun · Justin Hanzhao Yu · <a href="research.html">authors and citation</a></p>
+<div class="bege-grid bege-grid-2">
+  <a class="bege-card" href="density.html">
+    <svg class="bege-card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27h26M5 26c4 0 5-3 7-9s3-11 5-11 3 5 5 11 3 9 6 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <strong>Learn BEGE</strong>
+    <span>The BEGE distribution, its moments and an interactive density explorer; then the volatility dynamics and the likelihood.</span>
+    <small>Start with the density →</small>
+  </a>
+  <a class="bege-card" href="getting-started.html">
+    <svg class="bege-card-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="24" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 13l4 3-4 3M15 20h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <strong>User manual</strong>
+    <span>Install the package and estimate a model in five steps: load the data, specify, estimate, report and analyze.</span>
+    <small>Getting started →</small>
+  </a>
+  <a class="bege-card" href="examples/index.html">
+    <svg class="bege-card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4v24h24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 22l6-8 5 5 8-11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <strong>Examples</strong>
+    <span>Executed notebooks: simulation studies with known parameters, inflation dynamics and stock returns.</span>
+    <small>Browse the examples →</small>
+  </a>
+  <a class="bege-card" href="api.html">
+    <svg class="bege-card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 5h15l5 5v17H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 14h12M10 18h12M10 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <strong>Reference</strong>
+    <span>Every public function and class, the package layout, numerical limits and how to cite the work.</span>
+    <small>API reference →</small>
+  </a>
+</div>
 ```
 
-This project implements the **Bad Environment–Good Environment (BEGE)
-volatility model** in Python: the BEGE density, time-varying volatility
-processes for it, maximum-likelihood estimation, reporting and plots. The
-density is the building block, so the site starts there.
-
-The BEGE distribution represents a
-surprise as the difference between two independent gamma shocks. Its four
-parameters control dispersion, asymmetry and tail thickness. This page
-defines the distribution and lets you explore it before adding time-series
-dynamics on the [next page](models.md).
-
-## Definition: two centered gamma shocks
-
-Let the two gamma variables be independent:
-
-$$G_p\sim\Gamma(p,1),\qquad G_n\sim\Gamma(n,1),\qquad p,n>0.$$
-
-Here $\Gamma(a,1)$ uses **shape $a$ and unit scale**: its mean and variance
-are both $a$. Subtracting the mean centers each shock. A BEGE innovation is
-
-$$\boxed{u=\sigma_p(G_p-p)-\sigma_n(G_n-n)},
-\qquad \sigma_p,\sigma_n>0.$$
-
-The first centered gamma shock enters with a positive coefficient; the
-second enters with a negative coefficient.
-Although each gamma draw is nonnegative, their centered difference can take
-any real value. In particular, **$E[u]=0$**, whatever the parameter values.
-An observed series is written $y=\mu+u$, so $\mu$ controls its conditional
-mean separately from the BEGE shape parameters.
-
-For inflation, we use $y_t=\pi_t$, $\mu_t=\hat\pi_t$ and
-$u_t=\pi_t-\hat\pi_t$: a positive innovation means inflation exceeds its
-conditional forecast. “Good” and “bad” are the model's historical names;
-positive and negative describe the direction of the surprise.
-
-## Notation and interpretation
-
-| Symbol | Meaning | Role |
-|---|---|---|
-| $u$ | Centered innovation | Observation minus its conditional mean |
-| $p$ | Positive gamma shape | Controls the positive shock's shape and variance contribution |
-| $n$ | Negative gamma shape | Controls the negative shock's shape and variance contribution |
-| $\sigma_p$ | Positive gamma scale | Sets the positive component's size in observation units |
-| $\sigma_n$ | Negative gamma scale | Sets the negative component's size in observation units |
-| $V$ | Innovation variance | $p\sigma_p^2+n\sigma_n^2$ |
-| $N$ | Number of observations | Distinct from the shape parameter $n$ |
-
-Neither scale is the standard deviation of the entire innovation. If
-inflation is measured in percentage points, both scales are in percentage
-points and $V$ is in squared percentage points. The distribution is not
-standardized to unit variance unless the parameters are chosen to make it so.
-
-## Variance, skewness and kurtosis
-
-Independence makes the two variance contributions add:
-
-$$V=\operatorname{Var}(u)=p\sigma_p^2+n\sigma_n^2.$$
-
-The third and fourth cumulants are
-$\kappa_3=2(p\sigma_p^3-n\sigma_n^3)$ and
-$\kappa_4=6(p\sigma_p^4+n\sigma_n^4)$. Standardizing gives
-
-$$\operatorname{Skew}(u)=\frac{2(p\sigma_p^3-n\sigma_n^3)}{V^{3/2}},$$
-
-$$\operatorname{Kurt}(u)=3+\frac{6(p\sigma_p^4+n\sigma_n^4)}{V^2}.$$
-
-Skewness summarizes the balance of positive and negative cubed surprises.
-It is positive when $p\sigma_p^3>n\sigma_n^3$, and negative when that
-inequality reverses. Kurtosis here **includes 3**, the normal benchmark.
-Matching both shapes and both scales gives a symmetric density. Changing any
-parameter can affect more than one moment, which the explorer makes visible.
-
-```{include} _includes/density-explorer.md
-```
-
-## The probability density, explicitly
-
-For completeness, define the gamma density with shape $a$ and scale $s$:
-
-$$g(v;a,s)=\frac{v^{a-1}e^{-v/s}}{\Gamma(a)s^a},\qquad v>0,$$
-
-and set it to zero for $v\leq0$. Here
-$\Gamma(a)=\int_0^\infty v^{a-1}e^{-v}\,dv$ is the gamma function.
-The centering shift is $d=p\sigma_p-n\sigma_n$. Thus
-$x=u+d$ is the difference between two **uncentered** gamma amounts,
-$\sigma_pG_p$ and $\sigma_nG_n$. Their convolution gives the BEGE PDF:
-
-$$\boxed{
-f_u(u;p,n,\sigma_p,\sigma_n)
-=\int_{\max(0,-x)}^\infty
- g(v+x;p,\sigma_p)\,g(v;n,\sigma_n)\,dv,
-\qquad x=u+p\sigma_p-n\sigma_n.
-}$$
-
-The integration pairs every possible negative amount $v$ with the positive
-amount $v+x$ that produces the observed difference. The lower limit ensures
-both amounts are nonnegative. This formula defines the density on the entire
-real line; it is unbounded at $u=n\sigma_n-p\sigma_p$ when $p+n\leq1$.
-The package evaluates the density through equivalent numerical expressions,
-as explained in [density evaluation](density.md).
-
-## Use the same distribution in Python
-
-```python
-import numpy as np
-import bege_current.api as bg
-
-parameters = dict(p=2.0, n=1.5, sigma_p=0.5, sigma_n=0.75)
-u = np.linspace(-6, 6, 1000)
-pdf = bg.bege_pdf(u, **parameters)
-draws = bg.bege_rvs(**parameters, size=1000, random_state=42)
-moments = bg.bege_moments(**parameters)
-```
-
-The [sampling and MLE example](examples/density.md) extends this calculation:
-draw observations, estimate all four parameters, and compare the estimates
-with the generating values. [Installation instructions](getting-started.md)
-and [numerical limits](numerics.md) are available when you are ready to run it.
-
-## Next: let the distribution change through time
-
-Replace fixed $p,n$ with shapes $p_t,n_t$ that respond to past surprises.
-The [BEGE-GARCH and BEGE-EGARCH page](models.md) introduces those recursions
-and illustrates them with selected quarterly inflation estimates, before
-moving to the other volatility specifications and step-by-step estimation.
-See [authors and citation](research.md) for the original BEGE paper.
+## Authors
 
 ```{raw} html
-<div class="bege-actions"><a class="md-button md-button--primary" href="models.html">Next · BEGE-GARCH and BEGE-EGARCH →</a></div>
+<div class="bege-authors">
+  <div class="bege-author"><strong><a href="https://business.columbia.edu/faculty/people/geert-bekaert">Geert Bekaert</a></strong><span>Columbia Business School and NBER</span></div>
+  <div class="bege-author"><strong><a href="https://www.federalreserve.gov/econres/eric-c-engstrom.htm">Eric Engstrom</a></strong><span>Federal Reserve Board</span></div>
+  <div class="bege-author"><strong><a href="https://faculty.fordham.edu/aermolov1/">Andrey Ermolov</a></strong><span>Fordham University</span></div>
+  <div class="bege-author"><strong><a href="https://fisher.osu.edu/people/sun.4323">Haoyang Sun</a></strong><span>Fisher College of Business, The Ohio State University</span></div>
+  <div class="bege-author"><strong><a href="https://giesbusiness.illinois.edu/profile/hanzhao-yu">Justin Hanzhao Yu</a></strong><span>Gies College of Business, University of Illinois Urbana-Champaign</span></div>
+</div>
+```
+
+## Citation
+
+The BEGE model was introduced in
+
+> Bekaert, G., E. Engstrom and A. Ermolov (2015).
+> [Bad environments, good environments: A non-Gaussian asymmetric volatility model](https://doi.org/10.1016/j.jeconom.2014.06.021).
+> *Journal of Econometrics* 186, 258–275.
+
+Please cite this paper when you use the BEGE model;
+[authors and citation](research.md) explains how to cite the package. The
+density implementation draws on
+[Gil et al. (2023)](https://doi.org/10.1007/s11075-023-01515-y) and
+[Temme (1983)](https://ir.cwi.nl/pub/10717/10717D.pdf).
+
+## Disclaimer
+
+```{raw} html
+<figure class="bege-disclaimer">
+  <img src="_static/bee-gees.jpg" alt="The Bee Gees in matching gold satin jackets." width="471" height="358">
+  <figcaption>We love the BEGE distribution, but we have no affiliation with the Bee Gees.</figcaption>
+</figure>
 ```
 
 ```{toctree}
 :hidden:
 :caption: Learn BEGE
-The BEGE density <self>
-models
-estimation/specifications
 density
+models
 ```
 
 ```{toctree}
@@ -163,7 +103,10 @@ guide/advanced
 ```{toctree}
 :hidden:
 :caption: Numerical examples
-examples/index
+All examples <examples/index>
+examples/synthetic/index
+examples/inflation
+examples/stocks
 ```
 
 ```{toctree}

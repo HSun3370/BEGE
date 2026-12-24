@@ -54,7 +54,8 @@ code/
     │   ├── mean.py                # Zero, constant, ARX and forecast means
     │   ├── volatility.py          # Five shape processes and the ShapeProcess base
     │   ├── _symbols.py            # Parameter symbols for printed equations
-    │   └── results.py             # Results, inference and comparisons
+    │   ├── stattools.py           # describe, ljung_box
+    │   └── results.py             # Results, inference, tests and comparisons
     ├── distributions/
     │   ├── api.py
     │   ├── bege.py                # PDF, log-PDF exports, draws and moments
@@ -63,9 +64,9 @@ code/
     │   └── optimizer.py           # Local MLE and differential evolution
     ├── graphics/
     │   ├── api.py
-    │   └── tsaplots.py            # Date-aware conditional-path figures
+    │   └── tsaplots.py            # Journal-style path, comparison and data figures
     ├── iolib/
-    │   └── summary.py             # Terminal and notebook tables
+    │   └── summary.py             # Summaries and comparison tables (text, HTML, LaTeX)
     ├── datasets/                  # Bundled inflation data and loaders
     ├── legacy/                    # Original research model and estimator
     └── …                          # Compatibility modules listed below
@@ -76,7 +77,7 @@ code/
 | Data | `tsa/data.py` and the bundled `datasets/` |
 | Estimation | `tsa/bege.py`, mean/shape components and `base/optimizer.py` |
 | Density | Standalone functions in `distributions/bege.py` |
-| Evaluation | `tsa/results.py`, `graphics/tsaplots.py` and `iolib/summary.py` |
+| Evaluation | `tsa/results.py`, `tsa/stattools.py`, `graphics/tsaplots.py` and `iolib/summary.py` |
 | Examples | Repository-level `examples/` scripts and executed notebooks |
 | Tests | Repository-level `tests/`, including import and compatibility tests |
 | Documentation | Repository-level `docs/` and generated website |
@@ -85,6 +86,26 @@ Only the Python package and its bundled datasets go into the wheel. Example
 runs, the paper, local environments and website build outputs are outside the
 installed package. This preserves the existing separation between estimation,
 evaluation and examples while making each source module's purpose explicit.
+
+## What the package does and what your code does
+
+The package holds everything that is the same in every application; the
+examples hold only choices that belong to one study.
+
+| The package | Your code (as in the examples) |
+|---|---|
+| The model, its likelihood and its restrictions: `bg.BEGE` with a mean and a shape process | The data, the sample and the specification |
+| One optimization per call: `fit(seed=...)`, local or differential evolution | How many seeds to run, on how many cores or cluster jobs, and which fit to keep |
+| Robust or observed standard errors, the summary and its notes | Which models to compare and which tests to report |
+| Tests: `result.compare_lr_test`, `result.test_serial_correlation`, `bg.ljung_box`, `bg.describe` | Interpreting the reference distribution, for example at the boundary |
+| Tables: `bg.compare_results`, `bg.compare_estimates` (text, HTML and LaTeX), `bg.compare_moments`, `result.moment_summary` | Captions, and tables built from `result.paths` |
+| Figures: `result.plot`, `bg.plot_comparison`, `bg.plot_series`, `bg.journal_rc`, `bg.datasets.nber_recessions` | Figures of your own, from `result.paths` in the same style |
+| Extension points: `bg.ShapeProcess` and subclasses of `bg.BEGE` | New shape processes and new models |
+
+A loop over seeds is a few lines, and how to spread it over cores depends on
+the machine, so the package leaves it to you; the
+[Estimation](guide/estimate.md) step shows a loop, a process pool and a
+cluster array.
 
 ## Direct imports
 

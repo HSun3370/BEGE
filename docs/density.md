@@ -1,93 +1,214 @@
-# Evaluating the density
-
-For the definition, notation and interactive PDF explorer, begin with the
-[BEGE density introduction](index.md). This page explains numerical evaluation.
-
-Let $G_p$ and $G_n$ be independent unit-scale gamma variables with shapes
-$p$ and $n$. The centered innovation is
-
-$$u=\sigma_p(G_p-p)-\sigma_n(G_n-n).$$
-
-Both shapes and scales must be positive. The conditional variance is
-$p\sigma_p^2+n\sigma_n^2$.
-
-## See how the parameters change the PDF
-
-The [density notebook](examples/density.md) varies $p$, $n$, $\sigma_p$
-and $\sigma_n$ one at a time, draws random observations and estimates all
-four parameters jointly by maximum likelihood.
-
-```{image} _static/examples/bege-density-notebook-3-0.png
-:alt: Four panels showing BEGE PDFs as each shape or scale changes while the other three parameters stay fixed.
-:width: 100%
+```{raw} html
+<div class="bege-eyebrow">Learn BEGE · Start with the distribution</div>
 ```
 
-All curves are centered at a mean of zero and use their original units.
-Their variances are allowed to differ. For example,
+# The BEGE density
+
+Asymmetric GARCH models let the conditional variance respond to news, but
+with Gaussian or Student-$t$ shocks the conditional skewness and tail shape
+stay fixed. In the BEGE model, the shock is the difference between two
+independent gamma-distributed components with time-varying shape parameters.
+One component is right-skewed and the other left-skewed, so the model can
+attribute upside and downside uncertainty to separate sources and generate
+time variation in conditional variance, skewness and kurtosis with
+closed-form expressions for every conditional moment. The name comes from
+the stock-market application of the original paper, in which one component
+describes a "good environment", with positive skewness and good volatility,
+and the other a "bad environment", with negative skewness and bad
+volatility.
+
+This page describes the distribution of a single shock. The
+[volatility dynamics](models.md) page lets its shape parameters move with
+past news.
+
+## Notation
+
+Let $\Gamma(k,1)$ denote the gamma distribution with shape parameter $k>0$
+and unit scale. Its density is $v^{k-1}e^{-v}/\Gamma(k)$ for $v>0$, where
+$\Gamma(k)=\int_0^\infty v^{k-1}e^{-v}\,dv$ is the gamma function, and both
+its mean and its variance equal the shape parameter $k$.
+
+Let $G_p\sim\Gamma(p,1)$ and $G_n\sim\Gamma(n,1)$ be independent. Because
+the mean of a unit-scale gamma variable is its shape parameter, $G_p-p$ and
+$G_n-n$ are centered gamma shocks with mean zero. The BEGE shock is
+
+$$u=\sigma_p\,(G_p-p)-\sigma_n\,(G_n-n),\qquad p,\ n,\ \sigma_p,\ \sigma_n>0 .$$
+
+The first term is the **good-environment shock**, which is right-skewed and
+contributes to the upper tail of $u$. The second term is the
+**bad-environment shock**, which enters with a negative sign and contributes
+a long lower tail. The shape parameters $p$ and $n$ are unit-free and govern
+the form of each component: a small shape gives a strongly skewed,
+fat-tailed component, a large shape a nearly Gaussian one. The scale
+parameters $\sigma_p$ and $\sigma_n$ are measured in the units of $u$ (for
+returns in percent, in percent); neither is the standard deviation of $u$.
+The distribution therefore has four parameters,
+$\theta=(p,\ n,\ \sigma_p,\ \sigma_n)'$, and $E[u]=0$ for every value of
+$\theta$.
+
+In applications, $u$ is the shock to an observed series $y_t$, written
+$y_t=\mu_{t-1}+u_t$, where $\mu_{t-1}$ is the mean of $y_t$ conditional on
+the information available at the end of period $t-1$. The conditional mean
+can be a constant or a richer function of the past, such as an
+autoregression with predetermined regressors. It does not enter the BEGE
+density, which is evaluated at the shock $u_t=y_t-\mu_{t-1}$. On this page
+the shape parameters are constant, so the shocks are independent and
+identically distributed; the [volatility dynamics](models.md) page lets them
+vary over time. $T$ denotes the number of observations, not to be confused
+with the bad-environment shape $n$.
+
+## Variance, skewness and kurtosis
+
+The moment-generating function of a centered unit-scale gamma shock with
+shape $k$ is $E\bigl[e^{s(G-k)}\bigr]=\exp\{-k[\ln(1-s)+s]\}$ for $s<1$, so
+its $j$-th cumulant is $(j-1)!\,k$ for every $j\geq2$. The two components
+are independent, so their cumulants add:
+
+$$\kappa_j(u)=(j-1)!\,\bigl[p\,\sigma_p^{\,j}+(-1)^j\,n\,\sigma_n^{\,j}\bigr],\qquad j\geq2 .$$
+
+In particular, the variance and the third and fourth cumulants are
+
+$$V=\operatorname{Var}(u)=p\sigma_p^2+n\sigma_n^2,\qquad
+\kappa_3=2\,(p\sigma_p^3-n\sigma_n^3),\qquad
+\kappa_4=6\,(p\sigma_p^4+n\sigma_n^4),$$
+
+and standardizing gives
+
+$$\operatorname{Skew}(u)=\frac{2\,(p\sigma_p^3-n\sigma_n^3)}{V^{3/2}},\qquad
+\operatorname{Kurt}(u)=3+\frac{6\,(p\sigma_p^4+n\sigma_n^4)}{V^{2}} .$$
+
+Every cumulant is linear in the two shape parameters. A larger good-environment
+shape $p$ raises the variance and pushes skewness up; a larger bad-environment
+shape $n$ raises the variance and pushes skewness down, so the sign of
+skewness depends on whether $p\sigma_p^3$ exceeds $n\sigma_n^3$. Excess
+kurtosis is always positive. Kurtosis here includes the normal benchmark of 3.
+Once the shapes vary over time, all conditional moments vary with them, but
+only through two factors, the two shape parameters.
+
+The normal distribution is a limiting case. If a shape grows while its scale
+shrinks so that the component's variance stays fixed, that component's
+skewness and excess kurtosis vanish. When both components behave this way,
+$u$ approaches a normal variable, so Gaussian GARCH models are limits of
+their BEGE counterparts.
+
+## Probability density
+
+A sum of independent gamma variables with a common scale is again gamma
+distributed, but a difference of gamma variables is not, and the BEGE density
+has no elementary closed form. It follows from the convolution of the two
+gamma densities. Let
+
+$$g(v;k,s)=\frac{v^{k-1}e^{-v/s}}{\Gamma(k)\,s^k},\qquad v>0,$$
+
+be the gamma density with shape $k$ and scale $s$, and define the
+uncentered difference
+
+$$x=u+p\sigma_p-n\sigma_n=\sigma_pG_p-\sigma_nG_n .$$
+
+The density of $u$ pairs each possible bad-environment amount $v$ with the
+good-environment amount $v+x$ that produces the observed difference:
+
+$$f(u;\theta)=\int_{\max(0,-x)}^{\infty} g(v+x;\,p,\sigma_p)\,g(v;\,n,\sigma_n)\,dv .$$
+
+### Positive and negative branches
+
+The lower limit of integration depends on the sign of $x$, and the density
+has a different analytical form on each side of $x=0$. On the positive
+branch, $x>0$, every nonnegative bad-environment amount is feasible. On the
+negative branch, $x<0$, the bad-environment amount must exceed $-x$.
+Substituting $v=|x|\,t$ and writing $\lambda=1/\sigma_p+1/\sigma_n$, each
+branch reduces to Tricomi's confluent hypergeometric function of the second
+kind,
+$U(a,b,z)=\Gamma(a)^{-1}\int_0^\infty e^{-zt}\,t^{a-1}(1+t)^{b-a-1}\,dt$:
+
+$$
+f(u;\theta)=\frac{|x|^{p+n-1}}{\sigma_p^{\,p}\,\sigma_n^{\,n}}\times
+\begin{cases}
+\dfrac{e^{-x/\sigma_p}}{\Gamma(p)}\;U\bigl(n,\;p+n,\;\lambda x\bigr), & x>0,\\[2ex]
+\dfrac{e^{-|x|/\sigma_n}}{\Gamma(n)}\;U\bigl(p,\;p+n,\;\lambda|x|\bigr), & x<0 .
+\end{cases}
+$$
+
+The two branches mirror each other: exchanging the roles of the two
+components maps one into the other. At the branch point $x=0$ the density is
+finite when $p+n>1$ and infinite when $p+n\leq1$.
+
+Bekaert, Engstrom and Ermolov (2015, Appendix A) express the same two
+branches with the Whittaker function $W_{\kappa,m}$, which is related to
+Tricomi's function by
+$W_{\kappa,m}(z)=e^{-z/2}z^{m+1/2}\,U\bigl(\tfrac12+m-\kappa,\,1+2m,\,z\bigr)$,
+so the two representations are equivalent. Writing the density with $U$
+separates the exponential and power factors, which can be combined
+analytically and evaluated on the log scale, from a single special function
+for which established algorithms exist. The package evaluates $\log U$
+directly with the methods of [Gil et al. (2023)](research.md#numerical-methods),
+choosing a series, an expansion or a recurrence according to the parameters,
+and falls back to a rescaled positive integral when none of them applies.
+[How the density is evaluated](examples/synthetic/iid.md#how-the-density-is-evaluated)
+checks the formula against a case with a closed-form answer.
+
+Accuracy and reliability matter as much as speed. A log likelihood sums the
+log density over all $T$ observations, and estimation evaluates it many
+thousands of times, so a single estimation can require millions of density
+evaluations. A routine that returns a wrong value even rarely can mislead the
+optimizer; [numerical behavior](numerics.md) documents the known limits.
+
+### Interactive PDF explorer
+
+The explorer draws the density for any combination of the four parameters,
+together with its variance, skewness and kurtosis.
+
+**The two building blocks.** Each component is a scaled, centered gamma
+variable, $\sigma(G-k)$, whose form depends only on its shape parameter $k$:
+its variance is $k\sigma^2$, its excess kurtosis $6/k$, and its skewness
+$2/\sqrt k$ for the good-environment shock and $-2/\sqrt k$ for the
+bad-environment shock, which enters with a negative sign. Setting one scale
+to zero, a limit outside the model's parameter space, switches the other
+component off, so the explorer can show each building block alone. Click
+*Good-environment shock* or *Bad-environment shock* and then step through
+the shape values. A small shape gives a strongly skewed component, with a
+long tail on one side and a short one on the other, and a shape below one
+makes the density unbounded at its lower end. As the shape grows, the
+component approaches a normal variable.
+
+**Four characteristic cases.** Combining the two components with different
+shapes, at roughly the same variance, gives four characteristic densities.
+Large and equal shapes give the Gaussian limit. Small but equal shapes keep
+the density symmetric but add excess kurtosis: a sharper peak and fatter
+tails. A relatively large bad-environment shape $n$ gives negative skewness,
+a bad environment; a relatively large good-environment shape $p$ gives
+positive skewness, a good environment. The dashed curve is a normal density
+with the same variance.
+
+```{include} _includes/density-explorer.md
+```
+
+## Use the same distribution in Python
 
 ```python
 import numpy as np
 import bege_current.api as bg
 
+parameters = dict(p=2.0, n=1.5, sigma_p=0.5, sigma_n=0.75)
 u = np.linspace(-6, 6, 1000)
-pdf = bg.bege_pdf(u, p=2.0, n=1.5, sigma_p=0.5, sigma_n=0.75)
+pdf = bg.bege_pdf(u, **parameters)
+draws = bg.bege_rvs(**parameters, size=1000, random_state=42)
+moments = bg.bege_moments(**parameters)
 ```
 
-Continue to [large-sample recovery](examples/synthetic.md) to inspect how
-all four estimates change as the number of observations increases to 100,000.
-The shape parameter $n$ is distinct from the sample size $N$.
+The [iid BEGE example](examples/synthetic/iid.md) extends this calculation:
+it draws a sample, estimates all four parameters by maximum likelihood and
+compares the estimates with the values that generated the data.
+[Installation instructions](getting-started.md) are available when you are
+ready to run it.
 
-## Recover the uncentered difference
+## Next: volatility dynamics
 
-Define $x=u+p\sigma_p-n\sigma_n$. This is the difference between the
-two nonnegative gamma amounts. Its sign determines the branch of the
-analytical density.
+Replace the constant shapes with shapes that respond to past shocks, as the
+conditional variance does in a GARCH model. The
+[volatility dynamics](models.md) page writes out the full model, its
+likelihood and each volatility specification in the package.
 
-For the example on the home page,
-$x=-0.25+2(0.50)-1(0.25)=0.50$. If the negative gamma amount is $r$,
-the positive amount must be $r+0.50$. Multiplying their densities and
-integrating gives
-
-$$f_u(-0.25)=\int_0^\infty 16e^{-1}(r+0.50)e^{-6r}\,dr
-=\frac{16}{9e}.$$
-
-## Evaluate arbitrary shapes
-
-The implementation expresses the convolution with Tricomi's function.
-It selects a small-argument series, an expansion, or a recurrence, then
-falls back to a rescaled positive integral for unresolved observations.
-
-```python
-from bege_current.api import DensityRouteTracker, bege_logpdf
-
-tracker = DensityRouteTracker()
-values = bege_logpdf(
-    [-0.25, 0.2], p=2.1, n=1.0,
-    sigma_p=0.50, sigma_n=0.25,
-    route_tracker=tracker,
-)
-print(tracker.counts)
+```{raw} html
+<div class="bege-actions"><a class="md-button" href="index.html">← Home</a><a class="md-button md-button--primary" href="models.html">Next · Volatility dynamics →</a></div>
 ```
-
-Counts describe the accepted route for each observation. They are useful
-diagnostics, and do not certify the accuracy of every finite answer.
-
-## Obtain first derivatives
-
-```python
-from bege_current.api import bege_logpdf_with_partials
-
-log_density, partials = bege_logpdf_with_partials(
-    [-0.25, 0.2], 2.1, 1.0, 0.50, 0.25,
-)
-assert partials.shape == (2, 5)
-```
-
-The last axis contains derivatives with respect to
-`(innovation, p, n, sigma_p, sigma_n)`. These are derivatives of the
-**log density**. A model score also requires derivatives of its forecast
-and shape recursions.
-
-At $x=0$, the density is infinite when $p+n\le1$. The derivative
-interface leaves derivatives at that branch point undefined.
-See [numerical behavior](numerics.md) for further limitations.

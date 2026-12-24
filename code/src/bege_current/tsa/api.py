@@ -3,7 +3,14 @@
 from .bege import BEGE
 from .data import frequency_name, load_timeseries, set_time_index
 from .mean import ARXMean, ConstantMean, ForecastMean, MeanModel, ZeroMean
-from .results import BEGEResult, SimulationResult, compare_results
+from .results import (
+    BEGEResult,
+    SimulationResult,
+    compare_estimates,
+    compare_moments,
+    compare_results,
+)
+from .stattools import describe, ljung_box
 from .volatility import (
     BEGEEGARCH,
     BadGoodBEGE,
@@ -34,4 +41,8 @@ __all__ = [
     "BEGEResult",
     "SimulationResult",
     "compare_results",
+    "compare_estimates",
+    "compare_moments",
+    "describe",
+    "ljung_box",
 ]

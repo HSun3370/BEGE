@@ -23,7 +23,7 @@ def render_inflation_page():
     )
 
 
-DOWNLOADS = "## Downloads\n\n- [Executed Jupyter notebook](../_static/examples/quarterly-inflation.ipynb)\n- [Quarterly inflation data](../_static/examples/quarterly-inflation.csv)\n- [Descriptive statistics](../_static/examples/quarterly-inflation-summary.csv)\n- [All estimation results and paths](../_static/examples/inflation-results.zip)\n- {download}`Command-line estimation script <../../examples/quarterly_inflation.py>`\n\nThe page follows the code-and-output presentation of the\n[statsmodels worked examples](https://www.statsmodels.org/stable/examples/notebooks/generated/markov_autoregression.html).\nAll data, estimates and figures shown here come from the BEGE notebook.\n"
+DOWNLOADS = "```{include} ../_includes/inflation-reference.md\n```\n\n## Downloads\n\n- [Executed Jupyter notebook](../_static/examples/quarterly-inflation.ipynb)\n- [Quarterly inflation data](../_static/examples/quarterly-inflation.csv)\n- [Descriptive statistics](../_static/examples/quarterly-inflation-summary.csv)\n- [All estimation results and paths](../_static/examples/inflation-results.zip)\n- {download}`Command-line estimation script <../../examples/quarterly_inflation.py>`\n\nThe page follows the code-and-output presentation of the\n[statsmodels worked examples](https://www.statsmodels.org/stable/examples/notebooks/generated/markov_autoregression.html).\nAll data, estimates and figures shown here come from the BEGE notebook.\n"
 
 if __name__ == "__main__":
     render_inflation_page()

@@ -1,0 +1,34 @@
+{
+  "description": "Simulated monthly series y with predictor x, drawn from a Full BEGE-GJR model with an ARX mean: y_t = c + rho_1 y_{t-1} + phi_1 x_{t-1} + u_t. x is a Gaussian AR(1) with coefficient 0.9 and unit variance.",
+  "specification": {
+    "endog": "y",
+    "exog": "x",
+    "exog_lags": [
+      1
+    ],
+    "lags": 1,
+    "volatility": "full"
+  },
+  "parameters": {
+    "c": 0.6,
+    "rho_1": 0.1,
+    "phi_1": 0.5,
+    "p0": 0.675,
+    "n0": 0.33,
+    "rho_p": 0.55,
+    "rho_n": 0.45,
+    "phi_p_plus": 0.3,
+    "phi_p_minus": 0.15,
+    "phi_n_plus": 0.15,
+    "phi_n_minus": 0.4,
+    "sigma_p": 1.0,
+    "sigma_n": 1.5
+  },
+  "predictor_ar": 0.9,
+  "nobs": 1200,
+  "burn": 500,
+  "first_date": "1926-01",
+  "seed": 7,
+  "seed_note": "The seed was chosen among ten draws of the same design so that the Full model's estimates are interior and have standard errors. In half of the other draws of this length a parameter was estimated on the boundary or an observation lay at the density's branch point, so standard errors were withheld.",
+  "generator": "scripts/build_example_data.py"
+}

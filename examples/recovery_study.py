@@ -1,7 +1,8 @@
 """Simulation recovery studies for the Examples · Synthetic data pages.
 
-Two designs, each simulating from known parameters and estimating with the
-package's default ``fit`` (screened random starting values):
+Two designs, each simulating from known parameters and estimating with
+``fit`` from screened random starting values, five local searches per sample
+(``--n-starts``):
 
 * ``iid``: an iid BEGE sample, estimated with a zero mean and constant shapes.
 * ``gjr``: a Full BEGE-GJR path with a constant mean.
@@ -40,8 +41,8 @@ DESIGNS = {
     "iid": {
         "description": "iid BEGE sample, zero mean, constant shapes",
         "truth": {"p_bar": 2.0, "n_bar": 1.5, "sigma_p": 0.5, "sigma_n": 0.75},
-        "sizes": [250, 1000, 5000, 20000, 100000],
-        "replications": 10,
+        "sizes": [250, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000],
+        "replications": 100,
     },
     "gjr": {
         "description": "Full BEGE-GJR path with a constant mean",
@@ -59,7 +60,7 @@ DESIGNS = {
             "sigma_n": 0.30,
         },
         "sizes": [500, 1000, 2000, 4000, 8000, 16000, 32000],
-        "replications": 10,
+        "replications": 100,
     },
 }
 
@@ -138,6 +139,7 @@ def replicate(job):
                 "inference_note": fit.inference_error or "",
                 "seconds": seconds,
                 "seed": fit.seed,
+                "n_starts": n_starts,
             }
         )
         pd.DataFrame(estimates).to_csv(estimates_file, index=False)

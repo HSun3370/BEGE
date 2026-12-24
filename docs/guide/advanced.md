@@ -1,23 +1,30 @@
-# Advanced: customize the model
+```{raw} html
+<div class="bege-eyebrow">User manual · Advanced</div>
+```
 
-The prepared specifications cover common cases. This page shows three ways
-to go further while keeping the precise density: use the density alone,
-write a new shape process, or subclass `bg.BEGE` to change the model and
-keep estimation, the summary and the plots.
+# Beyond the precanned models
 
-## Use the density alone
+The precanned specifications cover the common cases. Three levels of
+customization keep the exact density and the estimation machinery: use the
+density inside another model, write a new shape recursion, or change the
+model itself.
 
-`bege_logpdf` evaluates the log density of
+## The density inside another model
+
+When the BEGE distribution is one block of a larger model, such as a
+regime-switching model, a panel, a term-structure model or a Bayesian
+sampler, use the density directly. `bege_logpdf` evaluates the log density of
 $u=\sigma_p(G_p-p)-\sigma_n(G_n-n)$ at any points, and
 `bege_logpdf_with_partials` adds its derivatives with respect to
-$(u, p, n, \sigma_p, \sigma_n)$. Any likelihood can be built from them. Here,
-an iid sample is fitted by scipy with the analytical gradient:
+$(u,p,n,\sigma_p,\sigma_n)$, so any likelihood built from it can have an
+analytical gradient. A minimal example fits an iid sample by maximum
+likelihood:
 
 :::::{container} bege-nb-cell
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [36]:</div>
+<div class="bege-nb-prompt">In [18]:</div>
 ```
 
 ```python
@@ -34,188 +41,254 @@ def negative_loglik(theta):
 
 
 fit = minimize(negative_loglik, np.log([1.0, 1.0, 0.5, 0.5]), jac=True, method="BFGS")
-pd.Series(np.exp(fit.x), index=["p", "n", "sigma_p", "sigma_n"]).round(3)
+pd.Series(np.exp(fit.x), index=["p", "n", "σₚ", "σₙ"]).rename("Estimate").to_frame().round(3)
 ```
 
 
 ```{raw} html
-<div class="bege-nb-prompt bege-nb-out">Out [36]:</div><div class="bege-nb-output"><pre>p          2.255
-n          1.009
-sigma_p    0.469
-sigma_n    0.814
-dtype: float64</pre></div>
+<div class="bege-nb-prompt bege-nb-out">Out [18]:</div><div class="bege-nb-output"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Estimate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>p</th>
+      <td>2.255</td>
+    </tr>
+    <tr>
+      <th>n</th>
+      <td>1.009</td>
+    </tr>
+    <tr>
+      <th>σₚ</th>
+      <td>0.469</td>
+    </tr>
+    <tr>
+      <th>σₙ</th>
+      <td>0.814</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
 ```
 
 :::::
 
-The estimates are close to the values that generated the sample (2, 1, 0.5
-and 0.8). `bege_moments` returns the variance, skewness and kurtosis of any
-parameters.
+The estimates are close to the values that generated the sample, 2, 1, 0.5
+and 0.8.
 
-## A new shape process
+## A new shape recursion
 
-Subclass `bg.ShapeProcess`, name the parameters (the two scales last), and
-write one update step and the first state. This process lets each shape
-respond to the absolute innovation instead of its square:
+A new process is a subclass of `bg.ShapeProcess` that names its parameters,
+with the two scales last. For a recursion of the GJR type, in which each
+shape responds linearly to its own lag and to the squared positive and
+negative shocks, it is enough to say how the parameters map into the four
+rows intercept, persistence, loading on $(u^+)^2$ and loading on $(u^-)^2$,
+one column per shape. The package then filters it with compiled code and
+imposes persistence below one. This process restricts BadGood BEGE to a
+common persistence, so good and bad volatility decay at the same rate:
 
-$$p_t=p_0+\rho_p\,p_{t-1}+\phi_p\,|u_{t-1}|/\sigma_p,\qquad
-n_t=n_0+\rho_n\,n_{t-1}+\phi_n\,|u_{t-1}|/\sigma_n.$$
+$$p_t=p_0+\rho\,p_{t-1}+\phi_p\,\frac{u_{t-1}^2}{2\sigma_p^2},\qquad
+n_t=n_0+\rho\,n_{t-1}+\phi_n\,\frac{u_{t-1}^2}{2\sigma_n^2}.$$
 
 :::::{container} bege-nb-cell
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [37]:</div>
+<div class="bege-nb-prompt">In [19]:</div>
 ```
 
 ```python
-class AbsoluteBEGE(bg.ShapeProcess):
-    """Shapes respond to the absolute value of the last innovation."""
+class CommonPersistenceBEGE(bg.ShapeProcess):
+    """BadGood BEGE with one persistence parameter for both shapes."""
 
-    name = "Absolute-value BEGE"
-    parameter_names = ("p0", "n0", "rho_p", "rho_n", "phi_p", "phi_n", "sigma_p", "sigma_n")
-    start_ranges = {"phi_p": (0.0, 0.5), "phi_n": (0.0, 0.5)}
+    name = "Common-persistence BEGE"
+    parameter_names = ("p0", "n0", "rho", "phi_p", "phi_n", "sigma_p", "sigma_n")
+    descriptions = {"rho": "Persistence of both shapes"}
 
-    def step(self, state, u, params):
-        p0, n0, rho_p, rho_n, phi_p, phi_n, sigma_p, sigma_n = params
-        p = p0 + rho_p * state[0] + phi_p * abs(u) / sigma_p
-        n = n0 + rho_n * state[1] + phi_n * abs(u) / sigma_n
-        return np.maximum([p, n], self.shape_floor)
+    def coefficients(self, a):
+        p0, n0, rho, phi_p, phi_n = a[:5]
+        # Rows: intercept, persistence, loading on (u⁺)², loading on (u⁻)²; columns: p, n
+        return np.array([[p0, n0], [rho, rho], [phi_p, phi_n], [phi_p, phi_n]])
 
-    def initial(self, params):
-        p0, n0, rho_p, rho_n = params[:4]
-        return np.array([p0 / (1 - rho_p), n0 / (1 - rho_n)])
-
-    def constraints(self, params):
-        return 1 - self.margin - np.asarray(params[2:4])  # persistence below one
-
-    def equations(self):
-        return [
-            ("Shapes", "pₜ = p₀ + ρₚ pₜ₋₁ + φₚ |uₜ₋₁| / σₚ",
-             r"p_t = p_0 + \rho_p\,p_{t-1} + \phi_p\,|u_{t-1}|/\sigma_p"),
-            ("", "nₜ = n₀ + ρₙ nₜ₋₁ + φₙ |uₜ₋₁| / σₙ",
-             r"n_t = n_0 + \rho_n\,n_{t-1} + \phi_n\,|u_{t-1}|/\sigma_n"),
-        ]
+    def equations(self):  # how the summary writes the process
+        return [("Shapes", "pₜ = p₀ + ρ pₜ₋₁ + φₚ uₜ₋₁² / (2σₚ²)",
+                 r"p_t = p_0 + \rho\,p_{t-1} + \phi_p\,u_{t-1}^2/(2\sigma_p^2)"),
+                ("", "nₜ = n₀ + ρ nₜ₋₁ + φₙ uₜ₋₁² / (2σₙ²)",
+                 r"n_t = n_0 + \rho\,n_{t-1} + \phi_n\,u_{t-1}^2/(2\sigma_n^2)")]
 ```
 
 :::::
-
-The new process works wherever a prepared one does, including random
-starting values (drawn from `start_ranges` and default ranges by parameter
-name) and the summary:
 
 :::::{container} bege-nb-cell
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [38]:</div>
+<div class="bege-nb-prompt">In [20]:</div>
 ```
 
 ```python
-absolute = bg.BEGE(
-    data, endog="Inflation", exog="SPF", lags=1, volatility=AbsoluteBEGE(), start="1969Q2"
-).fit(seed=20261222)
-print(absolute.summary())
+common = bg.BEGE(data, endog="Inflation", exog="SPF", lags=1, start="1969Q2", volatility=CommonPersistenceBEGE()).fit(seed=20261222)
+print(common.summary())
 ```
 
 
 ```{raw} html
-<div class="bege-nb-output"><pre>====================================================================================
-                           BEGE model results: Inflation
-====================================================================================
+<div class="bege-nb-output"><pre>=======================================================================================
+                             BEGE model results: Inflation
+=======================================================================================
 Model specification
-------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------
 Mean         Inflationₜ = c + ρ₁ Inflationₜ₋₁ + φ₁ SPFₜ + uₜ
 Innovation   uₜ = σₚ(Gₚ,ₜ − pₜ) − σₙ(Gₙ,ₜ − nₜ),   Gₚ,ₜ ~ Γ(pₜ, 1),  Gₙ,ₜ ~ Γ(nₜ, 1)
-Shapes       pₜ = p₀ + ρₚ pₜ₋₁ + φₚ |uₜ₋₁| / σₚ
-             nₜ = n₀ + ρₙ nₜ₋₁ + φₙ |uₜ₋₁| / σₙ
+Shapes       pₜ = p₀ + ρ pₜ₋₁ + φₚ uₜ₋₁² / (2σₚ²)
+             nₜ = n₀ + ρ nₜ₋₁ + φₙ uₜ₋₁² / (2σₙ²)
 Moments      Vₜ = pₜσₚ² + nₜσₙ²
              Sₜ = 2(pₜσₚ³ − nₜσₙ³) / Vₜ^(3/2)
              Kₜ = 3 + 6(pₜσₚ⁴ + nₜσₙ⁴) / Vₜ²
-====================================================================================
+=======================================================================================
 Mean model
-------------------------------------------------------------------------------------
-                           coef   std err       z  P&gt;|z|    [0.025    0.975]
-c      Intercept         0.1521         —       —      —         —         —
-rho_1  Inflation[t-1]    0.2330         —       —      —         —         —
-phi_1  SPF               0.6890         —       —      —         —         —
-====================================================================================
+---------------------------------------------------------------------------------------
+                        coef   std err       z  P&gt;|z|    [0.025    0.975]
+c     Intercept       0.1654         —       —      —         —         —
+ρ₁    Inflationₜ₋₁    0.1581         —       —      —         —         —
+φ₁    SPFₜ            0.7312         —       —      —         —         —
+=======================================================================================
 Volatility model
-------------------------------------------------------------------------------------
-                              coef   std err       z  P&gt;|z|    [0.025    0.975]
-p0       p intercept        1.3098         —       —      —         —         —
-n0       n intercept     1.042e-17         —       —      —         —         —
-rho_p    p persistence      0.0603         —       —      —         —         —
-rho_n    n persistence      0.1780         —       —      —         —         —
-phi_p    p loading          0.6837         —       —      —         —         —
-phi_n    n loading          0.7064         —       —      —         —         —
-sigma_p  positive scale     0.2865         —       —      —         —         —
-sigma_n  negative scale     0.5056         —       —      —         —         —
-====================================================================================
+---------------------------------------------------------------------------------------
+                                      coef   std err       z  P&gt;|z|    [0.025    0.975]
+p₀    Good shape: intercept         0.7378         —       —      —         —         —
+n₀    Bad shape: intercept          0.2195         —       —      —         —         —
+ρ     Persistence of both shapes    0.2606         —       —      —         —         —
+φₚ    Good shape: loading on u²     0.1482         —       —      —         —         —
+φₙ    Bad shape: loading on u²      0.7027         —       —      —         —         —
+σₚ    Good-environment scale        0.3704         —       —      —         —         —
+σₙ    Bad-environment scale         0.3921         —       —      —         —         —
+=======================================================================================
 Estimation
-------------------------------------------------------------------------------------
-Dep. variable:                 Inflation   Log likelihood:                 -177.801
-Mean model:                       ARX(1)   AIC:                             377.603
-Volatility model:    Absolute-value BEGE   BIC:                             415.422
-Distribution:                       BEGE   HQIC:                            392.858
-Method:               Maximum likelihood   Df model:                             11
-Optimizer:                         SLSQP   Converged:                           Yes
-Sample:                  1969Q2 – 2026Q3   Local searches:             5 (best: #2)
-Frequency:                     Quarterly   Screened starts:                     220
-No. observations:                    230   Random seed:                    20261222
-Covariance:                 Not computed   Time:                            18.54 s
-====================================================================================
+---------------------------------------------------------------------------------------
+Dep. variable:                   Inflation   Log likelihood:                   -179.933
+Mean model:                         ARX(1)   AIC:                               379.866
+Volatility model:  Common-persistence BEGE   BIC:                               414.247
+Distribution:                         BEGE   HQIC:                              393.734
+Method:                 Maximum likelihood   Df model:                               10
+Optimizer:                           SLSQP   Converged:                             Yes
+Sample:                    1969Q2 – 2026Q3   Local searches:               2 (best: #1)
+Frequency:                       Quarterly   Screened starts:                       200
+No. observations:                      230   Random seed:                      20261222
+Covariance:                   Not computed   Time:                              58.73 s
+=======================================================================================
 Conditional moments over the sample
-------------------------------------------------------------------------------------
-                        Mean     Min      5%     25%  Median    75%    95%     Max
-Variance               0.391   0.114   0.153   0.220   0.317  0.470  0.891   2.439
-Volatility             0.599   0.338   0.391   0.469   0.563  0.685  0.944   1.562
-Skewness              -0.059  -0.459  -0.386  -0.338  -0.204  0.086  0.684   1.694
-Kurtosis               5.969   3.466   4.264   5.188   5.979  6.864  7.475   7.681
-p (positive shape)     2.487   1.394   1.505   1.770   2.193  2.805  4.403  11.311
-n (negative shape)     0.731   0.000   0.114   0.286   0.536  0.925  2.081   5.908
-====================================================================================
+---------------------------------------------------------------------------------------
+                    Mean      Min       5%      25%  Median     75%     95%     Max
+Variance Vₜ        0.419    0.184    0.189    0.210   0.264   0.400   1.103   7.450
+Volatility √Vₜ     0.599    0.429    0.435    0.458   0.514   0.633   1.050   2.730
+Skewness Sₜ       0.1795  -0.5217  -0.3544  -0.1820  0.1719  0.5331  0.7563  0.8251
+Kurtosis Kₜ        6.036    3.121    3.812    5.196   6.278   7.072   7.494   7.617
+Good shape pₜ      1.292    0.999    1.006    1.033   1.101   1.265   2.166  10.221
+Bad shape nₜ       1.571    0.303    0.332    0.445   0.735   1.470   5.302  39.331
+=======================================================================================
 Notes:
 [1] Optimizer message: Optimization terminated successfully
-[2] Standard errors were not computed: a parameter is at or near a bound, so the
-    finite-difference stencil reaches it.
-[3] Kurtosis includes 3, the normal value. Moment quantiles describe variation over
-    the sample, not parameter uncertainty.
+[2] A point evaluated during the search had a higher log likelihood (-179.887) but did
+    not end any local search, as at a density spike. It is in result.best_evaluated.
+[3] Standard errors were not computed: too close to a branch point for this finite-
+    difference inference.
+[4] Kurtosis includes 3, the normal value. Moment quantiles describe variation over the
+    sample, not parameter uncertainty.
 </pre></div>
 ```
 
 :::::
 
-For a GJR-type recursion, define `coefficients(params)` instead of `step`
-and `initial`, as the prepared processes do. The package then filters it
-with compiled code.
-
-## A new model: subclass `BEGE`
-
-Changes beyond the shape process, such as a mean that depends on risk,
-belong in a subclass of `bg.BEGE`. Declare any new coefficients in
-`extra_parameters` with their bounds, and override `conditional_inputs`,
-which maps a parameter vector to the residuals, conditional means and
-shapes. This BEGE-in-mean model adds $\lambda V_t$ to the mean, so inflation
-can rise with inflation uncertainty:
-
-$$\pi_t=c+\rho_1\pi_{t-1}+\phi_1\mathrm{SPF}_t+\lambda V_t+u_t.$$
-
-The variance $V_t$ depends on past innovations, which depend on past means,
-so the mean and shapes are computed together, one quarter at a time.
+The new process works wherever a precanned one does: random starting values,
+every optimizer, standard errors, the summary and the plots. Because it
+imposes one restriction on BadGood BEGE, $\rho_p=\rho_n$, an interior
+restriction, the likelihood-ratio test has the standard $\chi^2(1)$
+distribution:
 
 :::::{container} bege-nb-cell
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [39]:</div>
+<div class="bege-nb-prompt">In [21]:</div>
+```
+
+```python
+lr, p_value, df = fits["BadGood"].compare_lr_test(common)
+print(f"LR = {lr:.3f}, df = {df}, p-value = {p_value:.3f}")
+```
+
+
+```{raw} html
+<div class="bege-nb-output"><pre>LR = 2.278, df = 1, p-value = 0.131
+</pre></div>
+```
+
+:::::
+
+With these two single fits the test does not reject a common persistence
+($p=0.131$). Both are local maxima, however. At the highest values that 20
+seeds found for each model, −176.565 for BadGood and −179.060 for the
+common persistence, the statistic is 4.99 and the test rejects at the 5%
+level ($p=0.025$): there BadGood makes the upside shape very persistent
+($\rho_p=0.965$) and the downside shape much less so ($\rho_n=0.255$), like
+the Full model. A likelihood-ratio test is only as reliable as the two
+maxima it compares.
+
+For any other recursion, define `step(state, u, params)`, one update of the
+two shapes after a shock, and `initial(params)`, the first state, instead of
+`coefficients`; `constraints` (feasible when positive) and `start_ranges`
+(ranges for the random starts) add restrictions and starting regions, and
+`equations` writes the process into the summary. Such processes are
+filtered in Python and are slower to estimate than compiled GJR-type ones.
+
+## A new model: risk in the mean
+
+Changes beyond the shape process belong in a subclass of `bg.BEGE`. A
+classic question for inflation is whether uncertainty raises inflation
+itself, as in the theory of Cukierman and Meltzer (1986), in which a central
+bank with discretion inflates more when the public is less certain about its
+aims. The in-mean model of Engle, Lilien and Robins (1987) tests this by
+letting the conditional mean depend on the conditional variance,
+
+$$\pi_t=c+\rho_1\,\pi_{t-1}+\phi_1\,\mathrm{SPF}_t+\lambda\,V_{t-1}+u_t .$$
+
+Declare the new coefficient in `extra_parameters` with its bounds and
+override `conditional_inputs`, which maps a parameter vector to the shocks,
+the conditional means and the shapes. Because $V_{t-1}$ depends on past
+shocks, which depend on past means, the mean and the shapes are computed
+together, one period at a time.
+
+:::::{container} bege-nb-cell
+
+
+```{raw} html
+<div class="bege-nb-prompt">In [22]:</div>
 ```
 
 ```python
 class BEGEInMean(bg.BEGE):
     """BEGE model whose conditional mean includes lambda times the variance."""
 
-    extra_parameters = {"lam": (-5.0, 5.0)}  # name: (lower, upper)
+    extra_parameters = {"lam": (-np.inf, np.inf)}  # name: (lower, upper)
 
     def conditional_inputs(self, params):
         mean, extra, vol = self.split_params(params)
@@ -241,23 +314,21 @@ class BEGEInMean(bg.BEGE):
 
 :::::
 
-With $\lambda=0$ the model is the Full BEGE model of step 3, so its estimates
-make a natural starting point; two random starts are added for safety.
+With $\lambda=0$ the model is the Full model of step 3, so its estimates are
+a natural start: the search begins at the Full maximum and can only climb
+from there.
 
 :::::{container} bege-nb-cell
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [40]:</div>
+<div class="bege-nb-prompt">In [23]:</div>
 ```
 
 ```python
-in_mean_model = BEGEInMean(
-    data, endog="Inflation", exog="SPF", lags=1, volatility="full", start="1969Q2"
-)
-start = dict(result.params, lam=0.0)  # step 3 estimates, with lambda = 0
-in_mean = in_mean_model.fit(start_params=start, n_starts=3, seed=20261222)
-print(in_mean.summary())
+in_mean = BEGEInMean(data, endog="Inflation", exog="SPF", lags=1, start="1969Q2", volatility="full")
+in_mean_fit = in_mean.fit(start_params=dict(result.params, lam=0.0))
+print(in_mean_fit.summary())
 ```
 
 
@@ -278,29 +349,29 @@ Moments      Vₜ = pₜσₚ² + nₜσₙ²
 =======================================================================================
 Mean model
 ---------------------------------------------------------------------------------------
-                           coef   std err       z  P&gt;|z|    [0.025    0.975]
-c      Intercept         0.1474         —       —      —         —         —
-rho_1  Inflation[t-1]    0.0768         —       —      —         —         —
-phi_1  SPF               0.7885         —       —      —         —         —
+                        coef   std err       z  P&gt;|z|    [0.025    0.975]
+c     Intercept       0.1474         —       —      —         —         —
+ρ₁    Inflationₜ₋₁    0.0768         —       —      —         —         —
+φ₁    SPFₜ            0.7885         —       —      —         —         —
 =======================================================================================
 Additional parameters
 ---------------------------------------------------------------------------------------
           coef   std err       z  P&gt;|z|    [0.025    0.975]
-lam     0.2388         —       —      —         —         —
+λ       0.2388         —       —      —         —         —
 =======================================================================================
 Volatility model
 ---------------------------------------------------------------------------------------
-                                   coef   std err       z  P&gt;|z|    [0.025    0.975]
-p0           p intercept         0.0570         —       —      —         —         —
-n0           n intercept         0.0484         —       —      —         —         —
-rho_p        p persistence       0.9547         —       —      —         —         —
-rho_n        n persistence       0.4936         —       —      —         —         —
-phi_p_plus   p loading, u &gt; 0    0.0000         —       —      —         —         —
-phi_p_minus  p loading, u ≤ 0    0.0248         —       —      —         —         —
-phi_n_plus   n loading, u &gt; 0    0.9664         —       —      —         —         —
-phi_n_minus  n loading, u ≤ 0    0.0112         —       —      —         —         —
-sigma_p      positive scale      0.2880         —       —      —         —         —
-sigma_n      negative scale      0.5184         —       —      —         —         —
+                                      coef   std err       z  P&gt;|z|    [0.025    0.975]
+p₀    Good shape: intercept         0.0570         —       —      —         —         —
+n₀    Bad shape: intercept          0.0484         —       —      —         —         —
+ρₚ    Good shape: persistence       0.9547         —       —      —         —         —
+ρₙ    Bad shape: persistence        0.4936         —       —      —         —         —
+φₚ⁺   Good shape: loading, u &gt; 0    0.0000         —       —      —         —         —
+φₚ⁻   Good shape: loading, u ≤ 0    0.0248         —       —      —         —         —
+φₙ⁺   Bad shape: loading, u &gt; 0     0.9664         —       —      —         —         —
+φₙ⁻   Bad shape: loading, u ≤ 0     0.0112         —       —      —         —         —
+σₚ    Good-environment scale        0.2880         —       —      —         —         —
+σₙ    Bad-environment scale         0.5184         —       —      —         —         —
 =======================================================================================
 Estimation
 ---------------------------------------------------------------------------------------
@@ -310,20 +381,20 @@ Volatility model:                Full BEGE   BIC:                               
 Distribution:                         BEGE   HQIC:                              389.147
 Method:                 Maximum likelihood   Df model:                               14
 Optimizer:                           SLSQP   Converged:                             Yes
-Sample:                    1969Q2 – 2026Q3   Local searches:               3 (best: #1)
-Frequency:                       Quarterly   Screened starts:                       280
-No. observations:                      230   Random seed:                      20261222
-Covariance:                   Not computed   Time:                               6.21 s
+Sample:                    1969Q2 – 2026Q3   Local searches:               1 (best: #1)
+Frequency:                       Quarterly   Screened starts:                         0
+No. observations:                      230   Random seed:                    2633954631
+Covariance:                   Not computed   Time:                               2.89 s
 =======================================================================================
 Conditional moments over the sample
 ---------------------------------------------------------------------------------------
-                        Mean      Min       5%      25%  Median     75%     95%     Max
-Variance               0.376    0.152    0.160    0.198   0.253   0.398   1.070   2.409
-Volatility             0.577    0.390    0.399    0.445   0.503   0.631   1.034   1.552
-Skewness              0.0199  -0.9126  -0.8525  -0.6369  0.1020  0.6261  0.7636  0.8099
-Kurtosis               6.231    3.647    4.393    5.523   6.359   7.024   7.548   7.833
-p (positive shape)     1.937    1.426    1.469    1.560   1.760   2.066   3.170   4.370
-n (negative shape)     0.803    0.097    0.102    0.137   0.306   0.823   3.526   8.521
+                    Mean      Min       5%      25%  Median     75%     95%     Max
+Variance Vₜ        0.376    0.152    0.160    0.198   0.253   0.398   1.070   2.409
+Volatility √Vₜ     0.577    0.390    0.399    0.445   0.503   0.631   1.034   1.552
+Skewness Sₜ       0.0199  -0.9126  -0.8525  -0.6369  0.1020  0.6261  0.7636  0.8099
+Kurtosis Kₜ        6.231    3.647    4.393    5.523   6.359   7.024   7.548   7.834
+Good shape pₜ      1.937    1.426    1.469    1.560   1.760   2.066   3.170   4.370
+Bad shape nₜ       0.803    0.097    0.102    0.137   0.306   0.823   3.526   8.521
 =======================================================================================
 Notes:
 [1] Optimizer message: Optimization terminated successfully
@@ -336,35 +407,48 @@ Notes:
 
 :::::
 
-The subclass reuses the data handling, the random starts, every
-optimization method, standard errors, the summary (with a table for the
-additional parameters) and every plot. Two methods may need attention in a
-subclass: `simulate` follows the prepared mean and shape recursions, so
-override it for new dynamics; and `constraints` can be extended by calling
-`super().constraints(params)` and appending new restrictions, each feasible
-when positive.
+The estimate of $\lambda$ is positive: a quarter with a conditional variance
+one (pp)² higher would have expected inflation 0.24 pp higher. The loading
+$\phi_p^+$, which the Full model estimates near zero, is now on the
+boundary, so the summary withholds the standard errors and says why
+(note 2). A likelihood-ratio test does not need them, and
+$\lambda=0$ is an interior restriction, so $\chi^2(1)$ is a reasonable
+reference distribution:
 
 :::::{container} bege-nb-cell
 
 
 ```{raw} html
-<div class="bege-nb-prompt">In [41]:</div>
+<div class="bege-nb-prompt">In [24]:</div>
 ```
 
 ```python
-fig = in_mean.plot_moments(units="pp")
+lr, p_value, df = in_mean_fit.compare_lr_test(result)
+print(f"LR = {lr:.3f}, df = {df}, p-value = {p_value:.3f}")
 ```
 
 
 ```{raw} html
-<div class="bege-nb-output bege-nb-figure"><img src="../_static/examples/getting-started-notebook-41-0.png" alt="Plot from executed notebook cell 41: the example data, density, parameter recovery or conditional moments."></div>
+<div class="bege-nb-output"><pre>LR = 1.509, df = 1, p-value = 0.219
+</pre></div>
 ```
 
 :::::
 
+The test does not reject $\lambda=0$: in these data, uncertainty does not
+raise expected inflation beyond what lagged inflation and the SPF forecast
+already predict. The forecasters may already account for it.
+
+The subclass reuses the data handling, the random starts, every
+optimizer, the standard errors, the summary, with a table for the additional
+parameter, and every plot. Two methods may need attention: `simulate`
+follows the precanned recursions, so override it for new dynamics, and
+`constraints` can be extended by appending new restrictions, feasible when
+positive, to `super().constraints(params)`.
+
 
 ```{raw} html
-<div class="bege-actions"><a class="md-button" href="analyze.html">← 5. Analyze conditional paths</a><a class="md-button md-button--primary" href="../examples/inflation.html">Next · Inflation example →</a></div>
+<div class="bege-actions"><a class="md-button" href="analyze.html">← 5. Conditional distributions</a><a class="md-button md-button--primary" href="../examples/index.html">Next · Numerical examples →</a></div>
 ```
 
 The outputs on this page come from the executed [guide notebook](../_static/examples/getting-started.ipynb).

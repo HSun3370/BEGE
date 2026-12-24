@@ -13,47 +13,11 @@ import nbformat as nbf
 from nbclient import NotebookClient
 
 ROOT = Path(__file__).resolve().parents[1]
-SEED = 20261222
-
-PROCESSES = [
-    (
-        "constant",
-        "Constant BEGE",
-        ("Both shapes stay fixed. This baseline has a changing conditional "
-        "mean but constant conditional variance, skewness and kurtosis, so "
-        "its moment paths are flat."),
-    ),
-    (
-        "badgood",
-        "BadGood BEGE",
-        ("Each shape responds to the size of the previous squared innovation, "
-        "with its own loading. Positive and negative surprises of equal size "
-        "have the same effect on a given shape."),
-    ),
-    (
-        "inflationdeflation",
-        "InflationDeflation BEGE",
-        ("Positive surprises update the positive shape and negative surprises "
-        "update the negative shape, which separates upward from downward "
-        "inflation risk."),
-    ),
-    (
-        "full",
-        "Full BEGE",
-        ("Both shapes respond separately to positive and negative surprises: "
-        "four loadings let each sign of surprise move both components."),
-    ),
-    (
-        "egarch",
-        "BEGE-EGARCH",
-        ("The log shapes respond to the size and sign of the standardized "
-        "innovation. Both recursions use the same surprise, scaled by the "
-        "conditional standard deviation."),
-    ),
-]
+SEED = 20261222  # one seed, one optimization per model
 
 
-def build(kernel="python3"):
+def cells():
+    """Return the notebook cells, unexecuted."""
     cells = []
 
     def md(text):
@@ -62,33 +26,27 @@ def build(kernel="python3"):
     def code(text):
         cells.append(nbf.v4.new_code_cell(text.strip()))
 
-    md("""# Quarterly US inflation
+    md("""# 2. Inflation dynamics
 
-This example fits all five BEGE volatility processes to quarterly US
-inflation, with the same five steps as the
-[getting-started guide](../getting-started.md): load the data, specify the
-model, estimate, report and analyze. Each step is one or two calls to the
-package. At the end we compare the fits with the archived research
-estimates shown on the [model illustration page](../models.md).
-
-Install the local package with `pip install -e "./code[plots,performance]"`
-before running the notebook. The tables and figures below are saved outputs
-of an executed run.""")
+This example estimates the five BEGE volatility processes on quarterly US
+CPI inflation, 1969Q2 to 2026Q3. The Full BEGE-GJR model is worked through in
+full; the other four are compared with it in one table of estimates, one
+figure and one table of conditional moments. The
+[user manual](../getting-started.md) uses the same data and explains each
+step in detail. The data, the executed notebook and every result can be
+downloaded at the end of the page.""")
 
     # 1. Data -------------------------------------------------------------------
-    md("""## 1. Load the data
+    md("""## 1. Data
 
-The bundled snapshot is the 2026-10-20 `Inflation_Dynamics` vintage. CPI
-inflation is the percentage change in seasonally adjusted all-items CPI
-between quarter-end months: a quarterly rate, not an annualized one. CPI
-comes from the US Bureau of Labor Statistics via
-[FRED](https://fred.stlouisfed.org/series/CPIAUCSL). The SPF predictor is
-the Philadelphia Fed's median GDP-deflator forecast from the
+CPI inflation is the percentage change in seasonally adjusted all-items CPI
+between quarter-end months, a quarterly rate (BLS, via
+[FRED](https://fred.stlouisfed.org/series/CPIAUCSL)). The predictor is the
+median GDP-deflator forecast of the
 [Survey of Professional Forecasters](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters),
-already aligned with the quarter it forecasts.
-
-`presample=True` adds 1968Q4 and 1969Q1, so the model can build lagged
-inflation for the first estimation quarter, 1969Q2.""")
+aligned with the quarter it forecasts. The bundled snapshot is the
+2026-10-20 vintage; `presample=True` adds the two quarters before 1969Q2 that
+the lags need.""")
     code("""%matplotlib inline
 import json
 from pathlib import Path
@@ -98,171 +56,175 @@ import pandas as pd
 
 import bege_current.api as bg
 
+plt.rcParams.update(bg.journal_rc())  # the style of the package's figures
 data = bg.datasets.load_quarterly_inflation(presample=True)
-data.head()
-""")
-    md("""Summarize the 230 estimation quarters. Kurtosis includes 3, the normal
-value. These are full-sample statistics; the model's conditional moments
-follow later.""")
-    code("""sample = data.loc["1969Q2":, ["Inflation", "SPF"]]
-summary = sample.describe()
-summary.loc["skewness"] = sample.skew()
-summary.loc["kurtosis"] = sample.kurt() + 3
+sample = data.loc["1969Q2":, ["Inflation", "SPF"]]
+summary = bg.describe(sample)
 summary.round(3)
 """)
-    code("""fig, ax = plt.subplots(figsize=(10, 3.6), layout="constrained")
-dates = sample.index.to_timestamp()
-ax.plot(dates, sample["Inflation"], color="#257de0", lw=1.4, label="CPI inflation")
-ax.plot(dates, sample["SPF"], color="#f47230", lw=1.4, label="SPF forecast")
-ax.axhline(0, color="#8f8f8f", lw=0.8, ls=(0, (6, 4)))
-ax.set(ylabel="pp per quarter", title="Quarterly CPI inflation and the SPF forecast")
-ax.legend(frameon=False, loc="upper right")
-ax.spines[["top", "right"]].set_visible(False)
-plt.show()
+    code("""recessions = bg.datasets.nber_recessions()
+fig = bg.plot_series(sample, units="pp per quarter", shade=recessions,
+                     labels={"Inflation": "CPI inflation", "SPF": "SPF forecast"})
 """)
+    md("""Inflation is positively skewed and fat-tailed, and its squares are
+autocorrelated: the conditional distribution changes over time. Shaded
+quarters are NBER recessions.""")
 
-    # 2. Specification ----------------------------------------------------------
-    md(r"""## 2. Specify the model
+    # 2. Specifications ---------------------------------------------------------
+    md(r"""## 2. Five specifications
 
-Every model shares the ARX(1) mean
+Every model has the ARX(1) mean
+$\pi_t=c+\rho_1\pi_{t-1}+\phi_1\mathrm{SPF}_t+u_t$ and BEGE shocks $u_t$;
+they differ in how the good- and bad-environment shapes $p_t$ and $n_t$
+evolve ([Volatility dynamics](../models.md)).
 
-$$\pi_t=c+\rho_1\pi_{t-1}+\phi_1\mathrm{SPF}_t+u_t,$$
+| Model | `volatility=` | Shape dynamics | $k$ |
+|---|---|---|---:|
+| Full BEGE-GJR | `"full"` | both shapes respond to positive and to negative surprises | 13 |
+| BEGE-EGARCH | `"egarch"` | log shapes respond to the size and sign of the standardized surprise | 13 |
+| BadGood | `"badgood"` | each shape responds to the squared surprise | 11 |
+| InflationDeflation | `"inflationdeflation"` | positive surprises move $p_t$, negative ones $n_t$ | 11 |
+| Constant | `"constant"` | both shapes fixed | 7 |
 
-and differs only in how the shapes $p_t$ and $n_t$ of the innovation $u_t$
-evolve. One dictionary holds the common choices; `print` shows a model in
-equations:""")
-    code("""spec = dict(endog="Inflation", exog="SPF", lags=1, start="1969Q2")
-print(bg.BEGE(data, volatility="full", **spec))
-""")
-    md("""| `volatility=` | Shape dynamics |
-|---|---|
-| `"constant"` | both shapes fixed |
-| `"badgood"` | each shape responds to the squared surprise |
-| `"inflationdeflation"` | positive surprises move $p_t$, negative ones move $n_t$ |
-| `"full"` | both shapes respond to both signs (BEGE-GJR) |
-| `"egarch"` | log shapes respond to the standardized surprise |""")
+BadGood, InflationDeflation and Constant are restrictions of the Full model;
+BEGE-EGARCH is not nested in it.""")
 
     # 3. Estimation -------------------------------------------------------------
-    md("""## 3. Estimate all five
+    md("""## 3. Estimation
 
-`fit` screens random feasible starting values, runs five local searches
-from the best of them and keeps the best endpoint. One seed makes the run
-reproducible. Robust standard errors follow each converged fit.""")
-    code(f"""names = ["constant", "badgood", "inflationdeflation", "full", "egarch"]
-results = {{name: bg.BEGE(data, volatility=name, **spec).fit(seed={SEED}) for name in names}}
-comparison = bg.compare_results(results)
-comparison.round(3)
+Each model is estimated by one call to `fit`: one optimization from random
+starting values drawn with a fixed seed, followed by robust standard errors
+([Estimation](../guide/estimate.md)). The likelihood can have several local
+maxima, so a study would compare several seeds and keep the best; the
+manual shows how.""")
+    code(f"""spec = dict(endog="Inflation", exog="SPF", lags=1, start="1969Q2")
+names = {{"Full": "full", "EGARCH": "egarch", "BadGood": "badgood",
+         "InflationDeflation": "inflationdeflation", "Constant": "constant"}}
+results = {{label: bg.BEGE(data, volatility=name, **spec).fit(seed={SEED})
+           for label, name in names.items()}}
 """)
-    md("""All five fits use the same 230 quarters, so their likelihoods and
-information criteria are comparable. Full BEGE and BEGE-EGARCH have the
-highest log likelihood and the lowest AIC. BIC penalizes their two extra
-parameters more heavily and slightly prefers InflationDeflation. Constant
-BEGE trails on every criterion: inflation risk changes over time.""")
 
-    # 4. Results ----------------------------------------------------------------
-    md("""## 4. Results for each process
+    # 4. Full model -------------------------------------------------------------
+    md("""## 4. The Full BEGE-GJR model
 
-Each summary prints the model in equations, the estimates with robust
-standard errors, the estimation statistics and the distribution of the
-conditional moments over the sample. Each figure traces the conditional
-variance, skewness and kurtosis.""")
-    for key, title, description in PROCESSES:
-        md(f"### {title}\n\n{description}")
-        code(f'results["{key}"].summary()')
-        code(f'results["{key}"].plot_moments(units="pp");')
-    md("""The EGARCH notes explain why its standard errors are missing: a few
-innovations sit near a density spike, where finite-difference derivatives
-are unreliable. Its point estimates are still the best endpoint of the
-searches.""")
+The summary gives the model in equations, the estimates with robust standard
+errors, the fit statistics and the distribution of the conditional moments
+over the sample.""")
+    code("""full = results["Full"]
+full.summary()""")
+    md(r"""The SPF forecast carries most of the conditional mean ($\phi_1=0.78$).
+In the shapes one loading stands out: an inflationary surprise raises the
+bad-environment shape ($\phi_n^+=1.08$, standard error 0.17), so the next
+quarter's distribution has more variance and more downside risk. The other
+loadings are small and imprecise. This search ends at the local maximum that
+most seeds reach, $-172.91$; the manual's [Estimation](../guide/estimate.md)
+step shows a higher one, $-171.62$, which differs mainly in the dynamics of
+the good-environment shape.""")
+    code("""fig = full.plot(units="pp", shade=recessions)""")
+    md("""The variance peaks in 1974, 1979–80, 2005–06 and 2021–22, after large
+inflationary surprises, and the skewness turns negative at the same time:
+in the tenth of quarters with the highest variance it lies between −0.76 and
+−0.53, while in other quarters it averages zero. High inflation
+uncertainty comes with downside risk.""")
 
-    # 5. Analysis ---------------------------------------------------------------
-    md("""## 5. Analyze the Full BEGE paths
+    # 5. Comparison -------------------------------------------------------------
+    md("""## 5. Comparing the five models
 
-The plotting methods return Matplotlib figures. `plot_shapes` shows the
-positive and negative shapes, `plot_volatility` the conditional volatility
-against absolute innovations, and `plot_fit` the fitted mean and
-standardized innovations.""")
-    code("""full = results["full"]
-full.plot_shapes();""")
-    code('full.plot_volatility(units="pp");')
-    code('full.plot_fit(units="pp");')
-    md("""`plot()` puts every path on one figure. Pass `start` and `end` to focus
-on a subsample or `columns` to choose the panels.""")
-    code('full.plot(units="pp");')
-    md("""The paths are also available as data, indexed by quarter:""")
-    code('full.paths[["variance", "skewness", "kurtosis", "p", "n"]].tail().round(3)')
+### Estimates
+
+`bg.compare_estimates` sets the estimates side by side, standard errors in
+parentheses; the symbols are those of the summaries above. `print` gives
+text and `.as_latex()` a table for a paper.""")
+    code("""estimates = bg.compare_estimates(results, descriptions=False)
+estimates""")
+    md(r"""The mean coefficients are similar across models. The shape processes
+differ in form but agree on the main fact: surprises raise downside risk.
+In the Full model an inflationary surprise raises $n_t$; BadGood, which
+cannot tell the sign, puts a large loading on the squared surprise for
+$n_t$ (0.69) and a small one for $p_t$; InflationDeflation lets
+disinflationary surprises raise $n_t$ ($\phi_n^-=1.02$). BEGE-EGARCH has the
+highest log likelihood and the lowest AIC; its standard errors are
+withheld because the fit sits next to a density spike (see its summary).
+BIC prefers InflationDeflation, and the Constant model is last on every
+criterion.""")
+    md("""### Conditional moments
+
+`bg.plot_comparison` draws the conditional variance, skewness and kurtosis
+of every model in one figure, and `bg.compare_moments` summarizes their
+distribution over the sample.""")
+    code("""fig = bg.plot_comparison(results, units="pp", shade=recessions)""")
+    code("""moments = bg.compare_moments(results)
+moments.style.format("{:.2f}")""")
+    md("""The variance paths nearly coincide: every model with time-varying shapes
+finds the same calm and volatile periods. The models disagree about the
+shape of the distribution. Full and BadGood keep the kurtosis between about
+4 and 7 and the skewness mostly between −0.8 and 0.6. BEGE-EGARCH and
+InflationDeflation have fatter tails (median kurtosis 8 to 9) and mostly
+negative skewness (median −0.6). The Constant model has one distribution for
+every quarter. Conclusions about the variance are robust to the
+specification; conclusions about skewness and tails depend on it.""")
 
     # Archived estimates --------------------------------------------------------
-    md("""## Compare with the archived research estimates
+    md("""## 6. The archived research estimates
 
-The `Inflation_Dynamics` project estimated the same models with a
-10,000-start search. `fix` evaluates a model at given coefficients, and
-`fit(start_params=...)` starts a single local search from them:""")
+The research project estimated the same models with a 10,000-start search.
+`fix` evaluates a model at given coefficients, and `fit(start_params=...)`
+runs one local search from them:""")
     code("""rows = {}
-for name, result in results.items():
-    archived = bg.datasets.archived_parameters(name, "ARX(1,1)")
-    rows[name] = {
-        "this fit (5 starts)": result.loglikelihood,
-        "archived estimate": result.model.fix(archived).loglikelihood,
-        "fit from archived start": result.model.fit(start_params=archived, cov_type=None).loglikelihood,
+for label, name in names.items():
+    model, archived = results[label].model, bg.datasets.archived_parameters(name, "ARX(1,1)")
+    rows[label] = {
+        "This fit": results[label].llf,
+        "Archived estimate": model.fix(archived).llf,
+        "Search from archived": model.fit(start_params=archived, cov_type=None).llf,
     }
-pd.DataFrame(rows).T.round(3)
+pd.DataFrame(rows).T.style.format("{:.3f}")
 """)
-    md("""The five-start fits match the archived estimate for Constant BEGE,
-come within 0.05 of it for Full BEGE and InflationDeflation (above it for
-InflationDeflation), and fall about one point short for BadGood. A local
-search from an archived estimate returns to it or improves on it slightly.
-For a final estimate, raise `n_starts` or compare several seeds.
-
-The archived EGARCH estimate is about four points higher for another
-reason. In 1986Q4 its shapes sum to less than one, where the density is
-unbounded, and that quarter's innovation lies almost exactly at the spike:""")
-    code("""spike = results["egarch"].model.fix(bg.datasets.archived_parameters("egarch", "ARX(1,1)"))
-print(f"smallest scaled distance to the spike: {spike.diagnostics['minimum_scaled_gap']:.1e}")
-spike.paths.loc[["1986Q3", "1986Q4", "1987Q1"], ["residual", "p", "n", "log_density"]].round(3)
-""")
-    md("""A typical quarter contributes a log density near −0.7; 1986Q4
-contributes 4.1. A routine search does not end at such a point, which is why
-the EGARCH summary above notes a higher value seen during the search.
-
-The illustration page reports the Full BEGE-GJR model with an ARX(2,2) mean,
-which adds a second inflation lag and lagged SPF. `exog_lags=1` adds the
-lagged regressor, and the archived coefficients reproduce the research log
-likelihood:""")
-    code("""arx22 = bg.BEGE(data, endog="Inflation", exog="SPF", lags=2, exog_lags=1,
-                volatility="full", start="1969Q2")
-reference = arx22.fix(bg.datasets.archived_parameters("full", "ARX(2,2)"))
-print(arx22.equations()[0][1])
-print(f"log likelihood {reference.loglikelihood:.5f}, AIC {reference.aic:.3f}, BIC {reference.bic:.3f}")
-""")
+    md("""For Full, BadGood and the Constant model the archived estimates are higher
+than this page's single fits, by 1.3, 2.3 and 1.5, and a local search from
+them returns to them or climbs slightly. For InflationDeflation the single
+fit is slightly higher than the archive. The archived EGARCH estimate is
+about four points higher for another reason: in 1986Q4 its shapes sum to
+less than one, where the density is unbounded, and that quarter's shock lies
+almost exactly at the spike; a search from it climbs further up the spike.
+One fit per model is a first look. A study searches each model over several
+seeds, as the manual shows, or starts from the best values known.""")
 
     # Save ----------------------------------------------------------------------
-    md("""## Save the results
+    md("""## 7. Save the results
 
-Write coefficients, quarterly paths, summaries and diagnostics to an
-`inflation-results` folder in the working directory.""")
+Write the coefficients, quarterly paths, summaries and the comparison tables
+to an `inflation-results` folder.""")
     code(f"""output = Path("inflation-results")
 output.mkdir(exist_ok=True)
-for name, result in results.items():
+for label, name in names.items():
+    result = results[label]
     result.parameter_table.to_csv(output / f"{{name}}_parameters.csv")
     result.paths.to_csv(output / f"{{name}}_paths.csv")
     (output / f"{{name}}_summary.html").write_text(result.summary().as_html())
     (output / f"{{name}}_summary.txt").write_text(str(result.summary()))
     (output / f"{{name}}_diagnostics.json").write_text(json.dumps(result.diagnostics, indent=2))
-    figure = result.plot(units="pp")
-    figure.savefig(output / f"{{name}}_paths.png", dpi=160)
-    plt.close(figure)
-comparison.to_csv(output / "comparison.csv")
-sample.to_csv(output / "quarterly_inflation.csv", index_label="Date")
-summary.to_csv(output / "data_summary.csv", index_label="Statistic")
-settings = dict(specifications=names, mean="ARX(1,1)", method="slsqp", n_starts=5,
-                seed={SEED}, cov_type="robust", output="inflation-results")
+pd.concat({{"Estimate": estimates.estimates, "Std. error": estimates.std_errors}},
+          axis=1).to_csv(output / "estimates.csv")
+(output / "estimates.tex").write_text(estimates.as_latex())
+(output / "estimates.txt").write_text(str(estimates))
+estimates.statistics.to_csv(output / "comparison.csv")
+moments.to_csv(output / "moments.csv")
+fig.savefig(output / "moments_comparison.pdf")
+data[["Inflation", "SPF"]].to_csv(output / "quarterly_inflation.csv", index_label="Date")
+summary.to_csv(output / "data_summary.csv", index_label="Series")
+settings = dict(specifications=list(names.values()), mean="ARX(1,1)", method="slsqp",
+                seed={SEED}, cov_type="robust")
 (output / "run.json").write_text(json.dumps(settings, indent=2))
-print(f"Saved {{len(results)}} models and {{len(sample)}} quarterly observations.")
+print(f"Saved {{len(results)}} models and {{len(sample)}} quarters.")
 """)
+    return cells
 
+
+def build(kernel="python3"):
+    cells_ = cells()
     notebook = nbf.v4.new_notebook(
-        cells=cells,
+        cells=cells_,
         metadata={
             "kernelspec": {
                 "display_name": "Python 3",
@@ -277,7 +239,7 @@ print(f"Saved {{len(results)}} models and {{len(sample)}} quarterly observations
     with tempfile.TemporaryDirectory(prefix="bege-inflation-") as work:
         client = NotebookClient(
             notebook,
-            timeout=900,
+            timeout=3600,
             kernel_name=kernel,
             resources={"metadata": {"path": work}},
         )
@@ -294,7 +256,7 @@ print(f"Saved {{len(results)}} models and {{len(sample)}} quarterly observations
         for path in (Path(work) / "inflation-results").iterdir():
             shutil.copy2(path, saved / path.name)
         nbf.write(notebook, target)
-    print(f"Executed {sum(c.cell_type == 'code' for c in cells)} cells: {target}")
+    print(f"Executed {sum(c.cell_type == 'code' for c in cells_)} cells: {target}")
 
 
 if __name__ == "__main__":

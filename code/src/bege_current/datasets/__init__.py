@@ -1,4 +1,5 @@
-"""Bundled quarterly inflation snapshot and canonical model constructors."""
+"""Bundled data: the quarterly inflation snapshot, a simulated monthly example and
+US recession dates."""
 
 import json
 from importlib.resources import files
@@ -16,6 +17,68 @@ def file_path(name="quarterly_inflation.csv"):
     if not path.is_file():
         raise ValueError(f"No bundled data file named {name!r}")
     return str(path)
+
+
+# US business-cycle peaks and troughs (months) from the NBER Business Cycle
+# Dating Committee, https://www.nber.org/research/business-cycle-dating.
+_NBER = [
+    ("1926-10", "1927-11"),
+    ("1929-08", "1933-03"),
+    ("1937-05", "1938-06"),
+    ("1945-02", "1945-10"),
+    ("1948-11", "1949-10"),
+    ("1953-07", "1954-05"),
+    ("1957-08", "1958-04"),
+    ("1960-04", "1961-02"),
+    ("1969-12", "1970-11"),
+    ("1973-11", "1975-03"),
+    ("1980-01", "1980-07"),
+    ("1981-07", "1982-11"),
+    ("1990-07", "1991-03"),
+    ("2001-03", "2001-11"),
+    ("2007-12", "2009-06"),
+    ("2020-02", "2020-04"),
+]
+
+
+def nber_recessions(freq="M"):
+    """Return US recessions, peak to trough, as defined by the NBER.
+
+    A DataFrame with columns ``peak`` and ``trough`` of monthly periods from
+    1926 on; ``freq="Q"`` converts them to the quarters that contain them.
+    Pass it to ``result.plot(..., shade=bg.datasets.nber_recessions())`` to
+    shade recessions in every panel. Check the NBER chronology for dates
+    announced after this release.
+    """
+    frame = pd.DataFrame(
+        [(pd.Period(a, "M"), pd.Period(b, "M")) for a, b in _NBER],
+        columns=["peak", "trough"],
+    )
+    if freq != "M":
+        frame = frame.apply(lambda column: column.dt.asfreq(freq))
+    return frame
+
+
+def load_simulated_monthly():
+    """Return the simulated monthly series ``y`` and predictor ``x``.
+
+    1,200 months, 1926-01 to 2025-12, drawn from a Full BEGE-GJR model with
+    an ARX mean in which ``x`` enters with one lag: a test case with known
+    parameters, which ``simulated_parameters()`` returns.
+    """
+    frame = pd.read_csv(file_path("simulated_monthly.csv"))
+    frame.index = pd.PeriodIndex(frame.pop("Date"), freq="M", name="Date")
+    return frame
+
+
+def simulated_parameters():
+    """Return the parameters that generated ``simulated_monthly.csv``.
+
+    Keys match ``parameter_names`` of
+    ``BEGE(data, endog="y", exog="x", exog_lags=[1], lags=1, volatility="full")``.
+    """
+    meta = json.loads(files(__package__).joinpath("simulated_monthly.json").read_text())
+    return dict(meta["parameters"])
 
 
 def load_quarterly_inflation(presample=False):

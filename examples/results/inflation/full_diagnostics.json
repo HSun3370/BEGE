@@ -1,8 +1,8 @@
 {
   "optimizer_success": true,
-  "numerical_rejections": 5,
-  "minimum_total_shape": 1.6118149504778538,
-  "minimum_scaled_gap": 0.009416054707688791,
+  "numerical_rejections": 1,
+  "minimum_total_shape": 2.8049567090731737,
+  "minimum_scaled_gap": 0.02625836967903553,
   "shape_floor_dates": 0,
-  "maximum_shape": 10.654429858483315
+  "maximum_shape": 8.737782836306904
 }

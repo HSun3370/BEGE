@@ -1,3 +1,12 @@
+# Simulated monthly data
+
+simulated_monthly.csv holds 1,200 months (1926-01 to 2025-12) of a series y and
+a predictor x, simulated by scripts/build_example_data.py from a Full BEGE-GJR
+model with an ARX mean, y_t = c + rho_1 y_{t-1} + phi_1 x_{t-1} + u_t. The
+predictor is a Gaussian AR(1) with coefficient 0.9 and unit variance.
+simulated_monthly.json records the parameters, the seed and the design. They
+are a test case with known parameters; the website does not use them.
+
 # Quarterly inflation data
 
 Source project: Haoyang Sun, Inflation_Dynamics, data vintage 2026-10-20.

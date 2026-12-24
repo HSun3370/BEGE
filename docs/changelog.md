@@ -1,5 +1,131 @@
 # Change log
 
+## One seed per call, and model comparisons in the package
+
+- `fit` now runs one optimization per call: one local search from the best
+  of its screened random draws, or one differential-evolution run
+  (`n_starts` defaults to 1, previously 5). A search over seeds is a loop,
+  and how to spread it over cores or cluster jobs is left to the user; the
+  Estimation step shows a loop, a process pool and a cluster array, and
+  illustrates differential evolution in one run.
+- New in the package, previously written out in the examples:
+  `result.compare_lr_test(restricted)` (likelihood-ratio test of a nested
+  model, as in statsmodels), `result.test_serial_correlation(lags)`
+  (Ljung–Box tests on the standardized residuals and their squares),
+  `bg.describe` and `bg.ljung_box` for any series, `bg.compare_estimates`
+  (estimates of several models side by side with standard errors in
+  parentheses, as text, HTML or a booktabs LaTeX table),
+  `bg.compare_moments` (conditional moments over the sample, by model),
+  `bg.plot_comparison` (the conditional variance, skewness and kurtosis of
+  several models in one journal-style figure) and `bg.plot_series` (data in
+  the same style). Package structure documents what the package does and
+  what user code does.
+- The user manual and the inflation example estimate each model with one
+  call to `fit`. The manual reports a 20-seed search of the Full model run
+  outside the page, in which only seed 9 reaches the highest maximum, and
+  refits that seed.
+- 2. Inflation dynamics is shorter: the Full model is the worked example,
+  and the five models are compared in one table of estimates, one figure
+  and one table of conditional moments. `examples/quarterly_inflation.py`
+  estimates the five models from the command line, with `--seeds` and
+  `--jobs`.
+
+## General estimation defaults and a rewritten user manual
+
+- `model.bounds` is now the parameter space and nothing more: positive
+  scales, nonnegative shape intercepts and loadings, persistence in
+  $[0,1]$, stationary AR coefficients; intercepts, regressor coefficients and
+  the EGARCH $\omega_j$ and $\gamma_j$ are unrestricted. The limits inherited
+  from the inflation research code (scales at most 2 or 10 standard
+  deviations, shape intercepts and levels at most 10, loadings at most 2,
+  $\omega_j\in[-5,5]$, $\gamma_j\in[-2,2]$, data-scaled boxes for the mean)
+  are gone, and no limit depends on the data or their units.
+- `fit` starts every local search from a screened random draw, or from
+  `start_params`. The deterministic start built from the research code's
+  default shape values is gone. `starting_values()` now returns the center
+  of the random-start region, used only to complete a partial
+  `start_params` dict. Differential evolution searches the range of the
+  random draws, widened by half, where a limit is infinite.
+- Summaries label parameters by the symbols of the printed specification
+  (ρ₁, φₚ⁺, σₙ, typeset in notebooks), regressors as dated variables (yₜ₋₁,
+  xₜ₋₁), parameter descriptions in terms of the good and bad environment,
+  and the conditional-moment rows as Vₜ, √Vₜ, Sₜ, Kₜ, pₜ and nₜ.
+  `parameter_symbols` labels your own tables the same way, and
+  `print(model)` lists each symbol with its name in code. Custom shape
+  processes can describe their parameters through `descriptions`.
+- The user manual (Getting started) explains each modeling choice and its
+  econometrics with little code: what the model assumes about the data, the
+  information set for the mean, what each volatility specification asks of
+  the data, identification and boundaries, why the likelihood needs random
+  starts, sandwich standard errors and when they are withheld, the news
+  impact of shocks, tests of nested specifications with boundary and
+  nuisance-parameter caveats, and residual diagnostics. It uses quarterly
+  inflation throughout and shows how the inflation likelihood's two local
+  maxima differ.
+- Figures of conditional paths follow the conventions of journal figures:
+  serif type, lettered panels, no gridlines, open axes, reference lines for
+  symmetry and normal kurtosis, and optional shaded periods (`shade=`).
+  `bg.journal_rc()` and `bg.journal_style()` give your own figures the same
+  style, and `bg.datasets.nber_recessions()` returns NBER recession dates.
+  The data behind every figure are in `result.paths`.
+- A simulated monthly data set, `simulated_monthly.csv` (1,200 months of a
+  series `y` and a predictor `x`, with `datasets.load_simulated_monthly()`
+  and the true values in `datasets.simulated_parameters()`), is bundled as a
+  test case with known parameters.
+- The inflation example shows its archived estimates in the new summary
+  layout; the numbers are unchanged.
+- Both simulation studies now have 100 replications (the iid study also
+  nine sample sizes, 250 to 100,000). The figures of estimates against T
+  show every replication with the median and bands for the middle 50% and
+  90%, and the RMSE figure a bootstrap band. With 100 replications the
+  coverage of the 95% intervals reaches 0.94 at the largest sizes in both
+  studies.
+- Both simulation studies were rerun with the new defaults. Every Full
+  BEGE-GJR fit reaches the same maximum as before. In the iid study only
+  T = 250 changes: two fits that had stopped at the old upper limit of 10 on
+  a shape now reach higher maxima with much larger shapes.
+
+## Learn BEGE rewritten for economists
+
+- A new opening page introduces the model and the package, with four cards
+  (Learn BEGE, user manual, examples, reference), the authors, the citation
+  and a disclaimer.
+- A new page, The BEGE density, presents the model in paragraphs: notation,
+  the cumulants and their two-factor structure, the Gaussian limit, and the
+  density as a convolution with a positive and a negative branch written
+  with Tricomi's function, linked to the Whittaker form of Bekaert, Engstrom
+  and Ermolov (2015).
+- The interactive density explorer, in the probability-density section, is
+  the only picture of the density on the site. It shows the two building
+  blocks alone (one scale set to zero) and four characteristic cases
+  (Gaussian limit, excess kurtosis, bad and good environment), and compares
+  every density with a normal density of the same variance. The iid example
+  reports the density in tables instead of figures.
+- "BEGE-GARCH and BEGE-EGARCH" and "Other BEGE volatility models" are merged
+  into one page, Volatility dynamics: the model $y_t=\mu_{t-1}+u_t$ with all
+  notation, the log likelihood, Full BEGE-GJR, its three restrictions and
+  BEGE-EGARCH. The archived inflation estimates moved to the inflation example.
+- A new Examples gallery shows a figure for each example.
+- Tables use one booktabs style across the site, and the example notebooks
+  label parameters with their symbols and format every number. The
+  inflation example formats its tables, keeps the model comparison to the
+  information criteria and draws the data in the package's plot style; the
+  research reference figure uses the same palette.
+
+## Examples restructure
+
+- The Examples section now has three entries: 1. Synthetic data, 2.
+  Inflation dynamics and 3. Stock return dynamics (in preparation).
+- Synthetic data has two executed pages, iid BEGE and Full BEGE-GJR. Each
+  simulates from known parameters, estimates the model and compares the
+  estimates with the truth, then shows a ten-replication simulation study
+  (`examples/recovery_study.py`): estimates, bias, RMSE and 95% coverage as
+  the sample size T grows.
+- The iid BEGE page absorbs the density-evaluation page and the earlier
+  density and parameter-recovery examples.
+- The inflation example offers its data download at the top and shows only
+  the columns the model uses.
+
 ## Five-step workflow
 
 - Added `load_timeseries`, `set_time_index` and `frequency_name`, with

@@ -254,33 +254,21 @@ class MeanModel:
         return np.ones(1)
 
     def bounds(self, y, nexog, exog_scale=None):
-        """Finite search bounds, scaled to the data.
+        """The parameter space of the mean coefficients.
 
-        The intercept lies within the largest observation magnitude plus the
-        sample range. AR coefficients lie within the binomial bounds implied
-        by stationarity. A regressor coefficient may reach 10 standard
-        deviations of y per standard deviation of the regressor, and at
-        least 10 in absolute value.
+        The intercept and regressor coefficients are unrestricted. AR
+        coefficients lie within the binomial bounds implied by
+        stationarity, which ``constraints`` imposes exactly. ``y`` and
+        ``exog_scale`` are accepted for compatibility and do not affect the
+        result.
         """
-        y = np.asarray(y, dtype=float)
-        lo, hi = float(np.min(y)), float(np.max(y))
-        span = max(abs(lo), abs(hi)) + (hi - lo)
-        span = span if span > 0 else 1.0
-        result = [(-span, span)] if self.intercept else []
+        result = [(-np.inf, np.inf)] if self.intercept else []
         if self.lags:
             result += [
                 (-float(comb(self.lags, i)), float(comb(self.lags, i)))
                 for i in self.lag_indices
             ]
-        sd = float(np.std(y)) or 1.0
-        scales = np.ones(nexog) if exog_scale is None else np.asarray(exog_scale)
-        for scale in scales:
-            limit = (
-                10.0
-                if not np.isfinite(scale) or scale <= 0
-                else max(10.0, 10 * sd / scale)
-            )
-            result.append((-limit, limit))
+        result += [(-np.inf, np.inf)] * int(nexog)
         return result
 
 
